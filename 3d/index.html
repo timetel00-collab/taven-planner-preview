@@ -78,6 +78,7 @@ label{display:block;font-size:12px;color:#555;margin:9px 0 4px}
 .small{font-size:12px;color:var(--mu);line-height:1.55}
 .modal{position:fixed;inset:0;background:rgba(0,0,0,.45);display:none;align-items:center;justify-content:center;z-index:20}
 .modal.on{display:flex}
+.shotbox{width:min(1100px,96vw)}.shotmsg{margin:2px 0 8px;color:#6b6259;font-size:13.5px}#shotImg{width:100%;aspect-ratio:16/10;object-fit:cover;border-radius:10px;background:#efeae2;display:block}#shotThumbs{display:grid;grid-template-columns:repeat(4,1fr);gap:8px;margin-top:10px}#shotThumbs button{padding:0;border:2px solid transparent;border-radius:9px;overflow:hidden;background:#fff;cursor:pointer;display:flex;flex-direction:column;height:auto}#shotThumbs button.on{border-color:#a07c4c}#shotThumbs img{width:100%;aspect-ratio:16/10;object-fit:cover;display:block}#shotThumbs span{font-size:12px;padding:5px 4px;color:#3a332c}@media(max-width:600px){#shotThumbs{grid-template-columns:1fr 1fr}}
 .box{background:#fff;border-radius:14px;padding:22px;width:min(720px,94vw);max-height:90vh;overflow:auto}
 .box h2{font-family:Georgia,serif;font-weight:400;margin:0 0 4px}
 .starts{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-top:14px}
@@ -119,7 +120,7 @@ label{display:block;font-size:12px;color:#555;margin:9px 0 4px}
   <button data-act="redo" title="다시 실행 (Ctrl+Y)">↷</button>
   <span class="sp"></span>
   <button data-act="share">공유 링크</button>
-  <button data-act="shot">📷 렌더샷</button>
+  <button data-act="shot">📷 완성 이미지</button>
   <button class="gold" data-act="consult">견적 상담</button>
 </header>
 
@@ -204,7 +205,7 @@ label{display:block;font-size:12px;color:#555;margin:9px 0 4px}
 
 <div class="modal" id="mProj"><div class="box"><h2>내 프로젝트</h2><div class="small">이 기기에 저장된 프로젝트예요.</div><div class="plist" id="plist"></div><div class="row" style="margin-top:12px"><button onclick="closeM('mProj')">닫기</button></div></div></div>
 
-<div class="modal" id="mShot"><div class="box"><h2>렌더샷</h2><img id="shotImg" style="width:100%;border-radius:8px;margin-top:8px"><div class="row" style="margin-top:12px"><button id="shotSave">이미지 저장</button><button class="gold" onclick="closeM('mShot');openLead()">이 배치로 견적 상담</button><button onclick="closeM('mShot')">닫기</button></div></div></div>
+<div class="modal" id="mShot"><div class="box shotbox"><h2>완성 이미지</h2><p id="shotMsg" class="shotmsg"></p><img id="shotImg" alt="완성 이미지"><div id="shotThumbs"></div><div class="row" style="margin-top:12px"><button id="shotSave">이미지 저장</button><button class="gold" onclick="closeM('mShot');openLead()">이 배치로 견적 상담</button><button onclick="closeM('mShot')">닫기</button></div></div></div>
 
 <div class="modal" id="mLead"><div class="box" style="width:min(480px,94vw)">
   <h2>견적 상담</h2>
@@ -754,10 +755,76 @@ function listProj(){const all=JSON.parse(localStorage.getItem('taven3d_projects'
 $('#plist').onclick=e=>{const all=JSON.parse(localStorage.getItem('taven3d_projects')||'{}');const o=e.target.dataset.open,r=e.target.dataset.rm;
   if(o){U.s=[];P=all[o].data;sel=null;closeM('mProj');changed();fit();}if(r&&confirm('삭제할까요?')){delete all[r];localStorage.setItem('taven3d_projects',JSON.stringify(all));listProj();}};
 $('#pname').onchange=e=>{P.name=e.target.value||'내 사무실';autosave();props();};
-async function renderShot(){if(view==='2d')setView('3d');await new Promise(r=>setTimeout(r,250));T.helper.visible=false;T.renderer.render(T.scene,T.cam);
-  const src=T.renderer.domElement,cv=document.createElement('canvas');cv.width=src.width;cv.height=src.height;const g=cv.getContext('2d');g.drawImage(src,0,0);
-  const fsz=Math.round(cv.width/40);g.fillStyle='rgba(43,43,43,.72)';g.fillRect(cv.width-fsz*9.6,cv.height-fsz*2.6,fsz*9.6,fsz*2.6);g.fillStyle='#f6f2ec';g.font=`${fsz}px Georgia, serif`;g.textAlign='right';g.fillText('T A V E N',cv.width-fsz*0.8,cv.height-fsz*1.25);g.font=`${Math.round(fsz*0.5)}px sans-serif`;g.fillText('3D 오피스 플래너 · 상담 문의 taven.co.kr',cv.width-fsz*0.8,cv.height-fsz*0.5);
-  const url=cv.toDataURL('image/jpeg',0.92);$('#shotImg').src=url;$('#shotSave').onclick=()=>{const a=document.createElement('a');a.href=url;a.download=(P.name||'TAVEN')+'_렌더샷.jpg';a.click();};openM('mShot');showSel3D();}
+/* ---------- 완성 이미지(렌더샷): 사진처럼 보이게 고화질로 여러 각도 렌더 ---------- */
+let HQ=null;
+async function hqInit(){if(HQ)return HQ;const im=p=>import('three/addons/'+p).catch(()=>null);
+  const [re,ec,rp,sp,op]=await Promise.all([im('environments/RoomEnvironment.js'),im('postprocessing/EffectComposer.js'),im('postprocessing/RenderPass.js'),im('postprocessing/SSAOPass.js'),im('postprocessing/OutputPass.js')]);
+  let env=null;if(re){const pm=new THREE.PMREMGenerator(T.renderer);env=pm.fromScene(new re.RoomEnvironment(),0.04).texture;pm.dispose();}
+  HQ={env,ec,rp,sp,op};return HQ;}
+function woodTex(base){const k='wood'+base;if(texC[k])return texC[k];const cv=document.createElement('canvas');cv.width=512;cv.height=128;const g=cv.getContext('2d');g.fillStyle=base;g.fillRect(0,0,512,128);
+  for(let i=0;i<70;i++){g.strokeStyle=`rgba(${Math.random()<.5?70:255},${Math.random()<.5?45:235},${Math.random()<.5?20:210},${0.04+Math.random()*0.07})`;g.lineWidth=0.6+Math.random()*1.6;g.beginPath();const y=Math.random()*128;g.moveTo(0,y);g.bezierCurveTo(170,y+5*Math.random(),340,y-5*Math.random(),512,y+2);g.stroke();}
+  const t=new THREE.CanvasTexture(cv);t.colorSpace=THREE.SRGBColorSpace;t.wrapS=t.wrapT=THREE.RepeatWrapping;t.anisotropy=8;return texC[k]=t;}
+/* 각도 후보: 지금 화면 · 대각선 전체 · 입구에서 눈높이 · 안쪽 구석에서 눈높이 */
+function shotViews(){const c=T.center,R=T.R||8,xs=[],zs=[];P.walls.forEach(w=>{xs.push(w.x1/1000,w.x2/1000);zs.push(w.y1/1000,w.y2/1000);});
+  const x0=Math.min(...xs),x1=Math.max(...xs),z0=Math.min(...zs),z1=Math.max(...zs),V=[];
+  V.push({n:'지금 보는 화면',pos:T.cam.position.clone(),tgt:view==='walk'?null:T.ctl.target.clone(),q:T.cam.quaternion.clone(),fov:T.cam.fov,eye:view==='walk'});
+  V.push({n:'대각선 전체',pos:new THREE.Vector3(c.x-R*0.62,R*0.78+1.5,c.z+R*0.72),tgt:new THREE.Vector3(c.x,0.4,c.z),fov:42});
+  const door=P.openings.find(o=>o.kind!=='window');let px=x0+0.6,pz=z1-0.6;
+  if(door){const w=getWall(door.wall);px=(w.x1+(w.x2-w.x1)*door.t)/1000;pz=(w.y1+(w.y2-w.y1)*door.t)/1000;const dx=c.x-px,dz=c.z-pz,dl=Math.hypot(dx,dz)||1;px+=dx/dl*0.7;pz+=dz/dl*0.7;}
+  V.push({n:'입구에서 본 모습',pos:new THREE.Vector3(px,1.55,pz),tgt:new THREE.Vector3(c.x+(c.x-px)*0.6,1.0,c.z+(c.z-pz)*0.6),fov:68,eye:true});
+  const cx=px<c.x?x1-0.45:x0+0.45,cz=pz<c.z?z1-0.45:z0+0.45;
+  V.push({n:'안쪽에서 본 모습',pos:new THREE.Vector3(cx,1.6,cz),tgt:new THREE.Vector3(c.x-(cx-c.x)*0.4,0.9,c.z-(cz-c.z)*0.4),fov:68,eye:true});
+  return V;}
+async function renderView(v,W,H){const r=T.renderer,sc=T.scene,dir=T.dir,hq=await hqInit();
+  const cam=new THREE.PerspectiveCamera(v.fov,W/H,0.05,(T.R||8)*6+40);cam.position.copy(v.pos);if(v.tgt)cam.lookAt(v.tgt);else cam.quaternion.copy(v.q);cam.updateMatrixWorld();
+  const save={pr:r.getPixelRatio(),sz:r.getSize(new THREE.Vector2()),exp:r.toneMappingExposure,env:sc.environment,bg:sc.background,ms:dir.shadow.mapSize.x,int:dir.intensity},tmp=[],mats=new Map();
+  const hemi=sc.children.find(o=>o.isHemisphereLight),amb=sc.children.find(o=>o.isAmbientLight),hI=hemi&&hemi.intensity,aI=amb&&amb.intensity;
+  /* 벽: 눈높이는 모두 세우고, 위에서 볼 때는 카메라 쪽 벽만 낮춤 */
+  const c=T.center;T.root.children.forEach(o=>{if(!o.userData.wall)return;o.userData._sy=o.scale.y;let cut=false;
+    if(!v.eye&&!lowWall){const mx=o.position.x-c.x,mz=o.position.z-c.z,ml=Math.hypot(mx,mz)||1,vx=cam.position.x-o.position.x,vz=cam.position.z-o.position.z;cut=(mx*vx+mz*vz)/ml>0.3&&ml>0.4;}o.scale.y=cut?0.06:1;});
+  /* 재질: 목재 결, 금속 다리 광택, 바닥 은은한 반사 */
+  T.root.traverse(o=>{if(!o.isMesh||!o.material||!o.material.isMeshStandardMaterial||mats.has(o))return;const m=o.material;mats.set(o,m);if(m.transparent)return;const m2=m.clone();const hex='#'+m.color.getHexString();
+    if(m.map){m2.roughness=0.55;}
+    else if(hex==='#cfcfcd'||hex==='#4a4a4a'||hex==='#555555'||hex==='#333333'){m2.metalness=0.55;m2.roughness=0.35;}
+    else{const hsl={};m.color.getHSL(hsl);const p=o.geometry.parameters||{};if(hsl.h>0.05&&hsl.h<0.14&&hsl.s>0.18&&p.height<0.06&&(p.width>0.5||p.depth>0.5)){m2.map=woodTex(hex);m2.color.set('#ffffff');m2.roughness=0.5;}else m2.roughness=Math.min(0.85,m.roughness);}
+    o.material=m2;});
+  /* 눈높이: 천장과 조명 패널 */
+  if(v.eye&&!lowWall&&P.walls.length){const xs=[],zs=[];P.walls.forEach(w=>{xs.push(w.x1/1000,w.x2/1000);zs.push(w.y1/1000,w.y2/1000);});const X0=Math.min(...xs),X1=Math.max(...xs),Z0=Math.min(...zs),Z1=Math.max(...zs),Hc=2.7;
+    const ce=new THREE.Mesh(new THREE.PlaneGeometry(X1-X0+0.4,Z1-Z0+0.4),new THREE.MeshStandardMaterial({color:'#f4f2ee',roughness:0.95,side:THREE.DoubleSide}));ce.rotation.x=Math.PI/2;ce.position.set((X0+X1)/2,Hc-0.001,(Z0+Z1)/2);sc.add(ce);tmp.push(ce);
+    const pm=new THREE.MeshStandardMaterial({color:'#ffffff',emissive:'#fffaf0',emissiveIntensity:1.4});
+    for(let x=X0+1.2;x<X1-0.6;x+=2.4)for(let z=Z0+1.2;z<Z1-0.6;z+=2.4){const p=new THREE.Mesh(new THREE.PlaneGeometry(0.6,0.6),pm);p.rotation.x=Math.PI/2;p.position.set(x,Hc-0.01,z);sc.add(p);tmp.push(p);
+      if(tmp.length<14){const l=new THREE.PointLight('#fff6e8',2.2,6,1.6);l.position.set(x,Hc-0.25,z);sc.add(l);tmp.push(l);}}}
+  if(hq.env){sc.environment=hq.env;if(hemi)hemi.intensity=v.eye?0.7:0.9;if(amb)amb.intensity=0.08;}
+  sc.background=new THREE.Color(v.eye?'#f1ede6':'#ece7df');r.toneMappingExposure=v.eye?1.05:1.1;
+  dir.shadow.map&&dir.shadow.map.dispose();dir.shadow.map=null;dir.shadow.mapSize.set(4096,4096);
+  r.setPixelRatio(1);r.setSize(W,H,false);
+  let ok=false;
+  if(hq.ec&&hq.rp&&hq.sp&&hq.op){try{const cp=new hq.ec.EffectComposer(r);cp.setPixelRatio(1);cp.setSize(W,H);cp.addPass(new hq.rp.RenderPass(sc,cam));
+      const ao=new hq.sp.SSAOPass(sc,cam,W,H);ao.kernelRadius=0.45;ao.minDistance=0.0004;ao.maxDistance=0.03;cp.addPass(ao);cp.addPass(new hq.op.OutputPass());cp.render();ok=true;
+      setTimeout(()=>{try{ao.dispose&&ao.dispose();cp.dispose&&cp.dispose();}catch(e){}},0);}catch(e){console.warn('AO 실패',e);}}
+  if(!ok)r.render(sc,cam);
+  const out=document.createElement('canvas');out.width=W;out.height=H;const g=out.getContext('2d');g.filter='contrast(1.06) saturate(1.06)';g.drawImage(r.domElement,0,0,W,H);g.filter='none';
+  const vg=g.createRadialGradient(W/2,H/2,Math.min(W,H)*0.45,W/2,H/2,Math.hypot(W,H)*0.6);vg.addColorStop(0,'rgba(0,0,0,0)');vg.addColorStop(1,'rgba(30,20,10,.22)');g.fillStyle=vg;g.fillRect(0,0,W,H);
+  const fsz=Math.round(W/48);g.fillStyle='rgba(255,255,255,.85)';g.font=`${fsz}px Georgia, serif`;g.textAlign='right';g.shadowColor='rgba(0,0,0,.35)';g.shadowBlur=fsz*0.4;g.fillText('T A V E N',W-fsz,H-fsz*1.6);g.font=`${Math.round(fsz*0.48)}px sans-serif`;g.fillText('사무 공간 배치 예시 · taven.co.kr',W-fsz,H-fsz*0.8);g.shadowBlur=0;
+  /* 원래대로 */
+  tmp.forEach(o=>{sc.remove(o);o.geometry&&o.geometry.dispose();});mats.forEach((m,o)=>{if(o.material!==m){o.material.dispose();o.material=m;}});
+  T.root.children.forEach(o=>{if(o.userData.wall&&o.userData._sy!=null)o.scale.y=o.userData._sy;});
+  sc.environment=save.env;sc.background=save.bg;r.toneMappingExposure=save.exp;if(hemi)hemi.intensity=hI;if(amb)amb.intensity=aI;
+  dir.shadow.map&&dir.shadow.map.dispose();dir.shadow.map=null;dir.shadow.mapSize.set(save.ms,save.ms);
+  r.setPixelRatio(save.pr);r.setSize(save.sz.x,save.sz.y,false);
+  return out.toDataURL('image/jpeg',0.93);}
+let SHOTS=[],shotI=0;
+function shotPick(i){shotI=i;const s=SHOTS[i];if(!s)return;$('#shotImg').src=s.url;$$('#shotThumbs button').forEach((b,k)=>b.classList.toggle('on',k===i));}
+async function renderShot(){if(view==='2d')setView('3d');await new Promise(r=>setTimeout(r,250));T.helper.visible=false;
+  SHOTS=[];$('#shotImg').removeAttribute('src');$('#shotThumbs').innerHTML='';$('#shotMsg').textContent='사진처럼 보이게 만드는 중이에요… (몇 초 걸려요)';openM('mShot');
+  const big=Math.min(2400,Math.max(1600,(T.renderer.capabilities.maxTextureSize||4096)/2)),W=big,H=Math.round(big*0.625);
+  for(const v of shotViews()){await new Promise(r=>setTimeout(r,30));try{SHOTS.push({n:v.n,url:await renderView(v,W,H)});}catch(e){console.warn(e);}
+    $('#shotThumbs').innerHTML=SHOTS.map((s,k)=>`<button type="button" data-i="${k}"><img src="${s.url}" alt=""><span>${s.n}</span></button>`).join('');
+    $$('#shotThumbs button').forEach(b=>b.onclick=()=>shotPick(+b.dataset.i));if(SHOTS.length===1)shotPick(0);else shotPick(shotI);}
+  shotPick(SHOTS.length>1?1:0);
+  $('#shotMsg').textContent=SHOTS.length?'마음에 드는 각도를 골라 저장하세요. 가구를 옮기고 다시 누르면 새로 만들어요.':'이미지를 만들지 못했어요. 다시 눌러주세요.';
+  $('#shotSave').onclick=()=>{const s=SHOTS[shotI];if(!s)return;const a=document.createElement('a');a.href=s.url;a.download=(P.name||'TAVEN')+'_'+s.n.replace(/\s+/g,'')+'.jpg';a.click();};
+  T.renderer.render(T.scene,T.cam);showSel3D();}
 
 /* ---------- 상담 ---------- */
 function callNow(){if(typeof window.tavenCall==='function')return window.tavenCall();location.href='tel:'+CONFIG.phone.slice().reverse().join('');}
