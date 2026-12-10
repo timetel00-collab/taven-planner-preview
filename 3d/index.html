@@ -765,7 +765,8 @@ function woodTex(base){const k='wood'+base;if(texC[k])return texC[k];const cv=do
   for(let i=0;i<70;i++){g.strokeStyle=Math.random()<.6?`rgba(70,45,22,${0.05+Math.random()*0.08})`:`rgba(255,245,228,${0.05+Math.random()*0.08})`;g.lineWidth=0.6+Math.random()*1.6;g.beginPath();const y=Math.random()*128;g.moveTo(0,y);g.bezierCurveTo(170,y+5*Math.random(),340,y-5*Math.random(),512,y+2);g.stroke();}
   const t=new THREE.CanvasTexture(cv);t.colorSpace=THREE.SRGBColorSpace;t.wrapS=t.wrapT=THREE.RepeatWrapping;t.anisotropy=8;return texC[k]=t;}
 /* 각도 후보: 지금 화면 · 대각선 전체 · 입구에서 눈높이 · 안쪽 구석에서 눈높이 */
-function shotViews(){const c=T.center,R=T.R||8,xs=[],zs=[];P.walls.forEach(w=>{xs.push(w.x1/1000,w.x2/1000);zs.push(w.y1/1000,w.y2/1000);});
+function shotViews(){const ws=T.root.children.filter(o=>o.userData.wall),sy=ws.map(o=>o.scale.y);ws.forEach(o=>o.scale.y=1);T.root.updateMatrixWorld(true);try{return shotViews0();}finally{ws.forEach((o,k)=>o.scale.y=sy[k]);T.root.updateMatrixWorld(true);}}
+function shotViews0(){const c=T.center,R=T.R||8,xs=[],zs=[];P.walls.forEach(w=>{xs.push(w.x1/1000,w.x2/1000);zs.push(w.y1/1000,w.y2/1000);});
   const x0=Math.min(...xs),x1=Math.max(...xs),z0=Math.min(...zs),z1=Math.max(...zs),V=[];
   V.push({n:'지금 보는 화면',pos:T.cam.position.clone(),tgt:view==='walk'?null:T.ctl.target.clone(),q:T.cam.quaternion.clone(),fov:T.cam.fov,eye:view==='walk'});
   V.push({n:'대각선 전체',pos:new THREE.Vector3(c.x-R*0.62,R*0.78+1.5,c.z+R*0.72),tgt:new THREE.Vector3(c.x,0.4,c.z),fov:42});
@@ -783,7 +784,7 @@ function shotViews(){const c=T.center,R=T.R||8,xs=[],zs=[];P.walls.forEach(w=>{x
     if(its.some(o=>{const b=new THREE.Box3().setFromObject(o);b.expandByScalar(0.35);return b.containsPoint(new THREE.Vector3(p.x,0.5,p.z));}))return;
     let open=0,near=12;for(let k=0;k<8;k++){const a=k/8*Math.PI*2;ray.set(p,new THREE.Vector3(Math.cos(a),0,Math.sin(a)));ray.far=12;const h=ray.intersectObjects(walls,true)[0];const dd=Math.min(h?h.distance:12,12);open+=dd;near=Math.min(near,dd);}if(near<0.5)return;
     cand.push({p,n,t,s:n+open/8*1.5+Math.min(front,10)*0.5+Math.min(near,2)*2});});
-  cand.sort((a,b)=>b.s-a.s);window.__cand=cand.map(q=>[+q.p.x.toFixed(2),+q.p.z.toFixed(2),q.n,+q.s.toFixed(1)]);window.__box=[x0,x1,z0,z1,GP.length,walls.length];const picked=[];for(const q of cand){if(picked.every(o=>o.p.distanceTo(q.p)>3))picked.push(q);if(picked.length===2)break;}
+  cand.sort((a,b)=>b.s-a.s);const picked=[];for(const q of cand){if(picked.every(o=>o.p.distanceTo(q.p)>3))picked.push(q);if(picked.length===2)break;}
   picked.forEach((q,k)=>V.push({n:k?'다른 쪽에서 본 모습':'안쪽에서 본 모습',pos:q.p,tgt:q.t,fov:66,eye:true}));
   return V;}
 async function renderView(v,W,H){const r=T.renderer,sc=T.scene,dir=T.dir,hq=await hqInit();
