@@ -516,7 +516,7 @@ function props(){
     <div class="stat"><span>1인당 면적</span><b>${seats()?(area/seats()).toFixed(1)+'㎡':'-'}</b></div>
     <h3 style="margin-top:16px">배치한 가구</h3>${Object.entries(g).map(([k,v])=>`<div class="stat"><span>${k}</span><span>${v}개</span></div>`).join('')||'<div class="small">아직 가구가 없어요. 왼쪽에서 끌어다 놓으세요.</div>'}`+ctaHtml();}
 }
-const ctaHtml=()=>`<div class="cta"><b>이 배치, 얼마일까요?</b><p>가구 금액은 공간 조건·수량·설치 환경에 따라 달라져요.<br>도면을 보면서 정확하게 안내해 드려요.</p><button class="gold" onclick="callNow()">📞 전화로 견적 상담</button><button onclick="openLead()">🗓 방문 상담 요청</button><button class="vrcta" onclick="openLead('VR 증강현실 체험 (방문)')"><span class="vrbadge">NEW · 체험 예약</span><b>🥽 VR 증강현실 체험</b><small>시공 전, 우리 사무실을 헤드셋으로 직접 걸어보세요 · 방문 신청</small></button></div>`;
+const ctaHtml=()=>`<div class="cta"><b>이 배치, 얼마일까요?</b><p>가구 금액은 공간 조건·수량·설치 환경에 따라 달라져요.<br>도면을 보면서 정확하게 안내해 드려요.</p><button class="gold" onclick="callNow()">📞 전화로 견적 상담</button><button onclick="openLead('방문 상담 (현장)')">🗓 방문 상담 요청</button><button class="vrcta" onclick="openLead('VR 증강현실 체험 (방문)')"><span class="vrbadge">NEW · 체험 예약</span><b>🥽 VR 증강현실 체험</b><small>시공 전, 우리 사무실을 헤드셋으로 직접 걸어보세요 · 방문 신청</small></button></div>`;
 $('#props').addEventListener('change',e=>{const t=e.target;
   if(t.dataset.p){const it=curItem();if(!it)return;snap();let v=+t.value;if(t.dataset.p==='rot')v=((v%360)+360)%360;else v=Math.max(t.dataset.p==='elev'?0:20,v);it[t.dataset.p]=v;changed();}
   if(t.dataset.wp){const w=getWall(sel.id);snap();w[t.dataset.wp]=Math.max(30,+t.value);changed();}
@@ -992,6 +992,6 @@ buildLib();new ResizeObserver(()=>render2D()).observe(svg);
 })();
 window.__T=()=>({P,sel,view,T,setView,autoLayout,itemAct,makeOffice,genLayout,clashes,fit,goTo,setGhost,NAV,navGrid,navFind,rebuild3D,renderShot,changed:typeof changed==="function"?changed:null});
 </script>
-<script src="../quick/easy.js?v=75" data-page="3d"></script>
+<script src="../quick/easy.js?v=77" data-page="3d"></script>
 </body>
 </html>
