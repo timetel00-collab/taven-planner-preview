@@ -78,7 +78,7 @@ label{display:block;font-size:12px;color:#555;margin:9px 0 4px}
 .small{font-size:12px;color:var(--mu);line-height:1.55}
 .modal{position:fixed;inset:0;background:rgba(0,0,0,.45);display:none;align-items:center;justify-content:center;z-index:20}
 .modal.on{display:flex}
-.shotbox{width:min(1100px,96vw)}.shotmsg{margin:2px 0 8px;color:#6b6259;font-size:13.5px}#shotImg{width:100%;aspect-ratio:16/10;object-fit:cover;border-radius:10px;background:#efeae2;display:block}#shotThumbs{display:grid;grid-template-columns:repeat(4,1fr);gap:8px;margin-top:10px}#shotThumbs button{padding:0;border:2px solid transparent;border-radius:9px;overflow:hidden;background:#fff;cursor:pointer;display:flex;flex-direction:column;height:auto}#shotThumbs button.on{border-color:#a07c4c}#shotThumbs img{width:100%;aspect-ratio:16/10;object-fit:cover;display:block}#shotThumbs span{font-size:12px;padding:5px 4px;color:#3a332c}@media(max-width:600px){#shotThumbs{grid-template-columns:1fr 1fr}}
+.shotbox{width:min(1100px,96vw)}.shotmsg{margin:2px 0 8px;color:#6b6259;font-size:13.5px}#shotImg{width:100%;aspect-ratio:16/10;object-fit:cover;border-radius:10px;background:#efeae2;display:block}#shotThumbs{display:grid;grid-template-columns:repeat(5,1fr);gap:8px;margin-top:10px}#shotThumbs button{padding:0;border:2px solid transparent;border-radius:9px;overflow:hidden;background:#fff;cursor:pointer;display:flex;flex-direction:column;height:auto}#shotThumbs button.on{border-color:#a07c4c}#shotThumbs img{width:100%;aspect-ratio:16/10;object-fit:cover;display:block}#shotThumbs span{font-size:12px;padding:5px 4px;color:#3a332c}@media(max-width:600px){#shotThumbs{grid-template-columns:1fr 1fr}}
 .box{background:#fff;border-radius:14px;padding:22px;width:min(720px,94vw);max-height:90vh;overflow:auto}
 .box h2{font-family:Georgia,serif;font-weight:400;margin:0 0 4px}
 .starts{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-top:14px}
@@ -772,8 +772,14 @@ function shotViews(){const c=T.center,R=T.R||8,xs=[],zs=[];P.walls.forEach(w=>{x
   const door=P.openings.find(o=>o.kind!=='window');let px=x0+0.6,pz=z1-0.6;
   if(door){const w=getWall(door.wall);px=(w.x1+(w.x2-w.x1)*door.t)/1000;pz=(w.y1+(w.y2-w.y1)*door.t)/1000;const dx=c.x-px,dz=c.z-pz,dl=Math.hypot(dx,dz)||1;px+=dx/dl*0.7;pz+=dz/dl*0.7;}
   V.push({n:'입구에서 본 모습',pos:new THREE.Vector3(px,1.55,pz),tgt:new THREE.Vector3(c.x+(c.x-px)*0.6,1.0,c.z+(c.z-pz)*0.6),fov:68,eye:true});
-  const cx=px<c.x?x1-0.45:x0+0.45,cz=pz<c.z?z1-0.45:z0+0.45;
-  V.push({n:'안쪽에서 본 모습',pos:new THREE.Vector3(cx,1.6,cz),tgt:new THREE.Vector3(c.x-(cx-c.x)*0.4,0.9,c.z-(cz-c.z)*0.4),fov:68,eye:true});
+  /* 가구가 가장 많이 보이는 자리(벽에 안 가리는 곳)를 골라 눈높이 각도 2개 추가 */
+  const walls=T.root.children.filter(o=>o.userData.wall),its=T.root.children.filter(o=>o.userData.id),ray=new THREE.Raycaster(),cand=[];
+  const m=0.5,mx=(x0+x1)/2,mz=(z0+z1)/2;[[x0+m,z0+m],[x1-m,z0+m],[x0+m,z1-m],[x1-m,z1-m],[mx,z0+m],[mx,z1-m],[x0+m,mz],[x1-m,mz]].forEach(([ax,az])=>{
+    const p=new THREE.Vector3(ax,1.55,az);if(Math.hypot(ax-px,az-pz)<1.5)return;let n=0,sx=0,sz=0;
+    its.forEach(o=>{const t=new THREE.Box3().setFromObject(o).getCenter(new THREE.Vector3());const d=t.clone().sub(p),L=d.length();if(L<0.8)return;ray.set(p,d.normalize());ray.far=L;if(!ray.intersectObjects(walls,true).length){n++;sx+=t.x;sz+=t.z;}});
+    if(n)cand.push({p,n,t:new THREE.Vector3(sx/n,0.85,sz/n)});});
+  cand.sort((a,b)=>b.n-a.n);const picked=[];for(const q of cand){if(picked.every(o=>o.p.distanceTo(q.p)>3))picked.push(q);if(picked.length===2)break;}
+  picked.forEach((q,k)=>V.push({n:k?'다른 쪽에서 본 모습':'안쪽에서 본 모습',pos:q.p,tgt:q.t,fov:66,eye:true}));
   return V;}
 async function renderView(v,W,H){const r=T.renderer,sc=T.scene,dir=T.dir,hq=await hqInit();
   const cam=new THREE.PerspectiveCamera(v.fov,W/H,0.05,(T.R||8)*6+40);cam.position.copy(v.pos);if(v.tgt)cam.lookAt(v.tgt);else cam.quaternion.copy(v.q);cam.updateMatrixWorld();
@@ -790,7 +796,7 @@ async function renderView(v,W,H){const r=T.renderer,sc=T.scene,dir=T.dir,hq=awai
     o.material=m2;});
   /* 눈높이: 천장과 조명 패널 */
   if(v.eye&&!lowWall&&P.walls.length){const xs=[],zs=[];P.walls.forEach(w=>{xs.push(w.x1/1000,w.x2/1000);zs.push(w.y1/1000,w.y2/1000);});const X0=Math.min(...xs),X1=Math.max(...xs),Z0=Math.min(...zs),Z1=Math.max(...zs),Hc=2.7;
-    const ce=new THREE.Mesh(new THREE.PlaneGeometry(X1-X0+0.4,Z1-Z0+0.4),new THREE.MeshStandardMaterial({color:'#f4f2ee',roughness:0.95,side:THREE.DoubleSide}));ce.rotation.x=Math.PI/2;ce.position.set((X0+X1)/2,Hc-0.001,(Z0+Z1)/2);sc.add(ce);tmp.push(ce);
+    const ce=new THREE.Mesh(new THREE.PlaneGeometry(X1-X0+0.4,Z1-Z0+0.4),new THREE.MeshStandardMaterial({color:'#f4f2ee',emissive:'#efebe4',emissiveIntensity:0.55,roughness:0.95,side:THREE.DoubleSide}));ce.rotation.x=Math.PI/2;ce.position.set((X0+X1)/2,Hc-0.001,(Z0+Z1)/2);sc.add(ce);tmp.push(ce);
     const pm=new THREE.MeshStandardMaterial({color:'#ffffff',emissive:'#fffaf0',emissiveIntensity:1.4});
     for(let x=X0+1.2;x<X1-0.6;x+=2.4)for(let z=Z0+1.2;z<Z1-0.6;z+=2.4){const p=new THREE.Mesh(new THREE.PlaneGeometry(0.6,0.6),pm);p.rotation.x=Math.PI/2;p.position.set(x,Hc-0.01,z);sc.add(p);tmp.push(p);
       if(tmp.length<14){const l=new THREE.PointLight('#fff6e8',2.2,6,1.6);l.position.set(x,Hc-0.25,z);sc.add(l);tmp.push(l);}}}
