@@ -66,6 +66,7 @@ label{display:block;font-size:12px;color:#555;margin:9px 0 4px}
 #ibar button{padding:6px 9px;font-size:12px}
 #hint{position:absolute;top:10px;left:12px;background:rgba(43,43,43,.88);color:#fff;font-size:12px;padding:7px 11px;border-radius:8px;display:none;max-width:60%}
 #walk{position:absolute;right:60px;bottom:14px;display:none;grid-template-columns:repeat(3,44px);gap:4px}
+#mmap{position:absolute;top:10px;right:10px;width:180px;height:140px;display:none;background:rgba(255,255,255,.94);border-radius:12px;box-shadow:0 4px 16px rgba(0,0,0,.18);cursor:pointer;z-index:5}#wpill{position:absolute;left:50%;bottom:16px;transform:translateX(-50%);display:none;background:rgba(43,38,34,.86);color:#f3ead9;font-size:12.5px;padding:8px 16px;border-radius:999px;white-space:nowrap;z-index:5;pointer-events:none;letter-spacing:.01em}@media(max-width:760px){#mmap{width:128px;height:100px;top:56px}#wpill{bottom:auto;top:10px;font-size:11.5px;padding:6px 12px;max-width:92%;white-space:normal;text-align:center}}
 #walk button{height:44px;padding:0;font-size:16px;opacity:.9}
 #right{width:290px;background:#fff;border-left:1px solid var(--line);overflow:auto;padding:14px}
 #right h3{font-family:Georgia,serif;font-size:15px;margin:0 0 10px;letter-spacing:.03em}
@@ -159,7 +160,7 @@ label{display:block;font-size:12px;color:#555;margin:9px 0 4px}
     <svg id="svg" xmlns="http://www.w3.org/2000/svg"></svg>
     <div id="three" hidden></div>
     <div id="mobTog"><button class="dark" id="openLib">＋ 가구</button></div>
-    <div id="hint"></div>
+    <div id="hint"></div><canvas id="mmap" width="360" height="280" title="작은 지도: 누르면 그 자리로 이동"></canvas><div id="wpill"></div>
     <div id="ibar">
       <button data-ia="rot">⟳ 회전</button><button data-ia="flip">⇋ 반전</button><button data-ia="dup">복사</button>
       <button data-ia="arr">배열</button><button data-ia="lock">잠금</button><button data-ia="hide">숨김</button><button data-ia="del">삭제</button>
@@ -579,7 +580,7 @@ function init3D(){
     if(view==='walk'){T.root.children.forEach(o=>{if(o.userData.wall)o.scale.y=1;});const k=T.keys,sp=2.2*dt;let f=(k.f?1:0)-(k.b?1:0),s=(k.r?1:0)-(k.l?1:0);
       if(f||s){cam.position.x+=(Math.sin(T.yaw)*-f+Math.cos(T.yaw)*s)*sp;cam.position.z+=(Math.cos(T.yaw)*-f-Math.sin(T.yaw)*s)*sp;}
       if(T.stepA){const a=T.stepA;a.t=Math.min(1,a.t+dt/0.4);const e2=a.t<.5?2*a.t*a.t:1-Math.pow(-2*a.t+2,2)/2;cam.position.x=a.fx+(a.tx-a.fx)*e2;cam.position.z=a.fz+(a.tz-a.fz)*e2;if(a.t>=1)T.stepA=null;}
-      cam.rotation.set(T.pitch,T.yaw,0,'YXZ');}
+      cam.rotation.set(T.pitch,T.yaw,0,'YXZ');T._mm=(T._mm||0)+1;if(T._mm%3===0)drawMini();}
     else{ctl.update();if(!lowWall&&T.center){const c=T.center;T.root.children.forEach(o=>{if(!o.userData.wall)return;const mx=o.position.x-c.x,mz=o.position.z-c.z,ml=Math.hypot(mx,mz)||1;
       const vx=cam.position.x-o.position.x,vz=cam.position.z-o.position.z;const cut=(mx*vx+mz*vz)/ml>0.3&&ml>0.4;const tgt=cut?0.06:1;o.scale.y+= (tgt-o.scale.y)*0.25;});}}
     if(helper.visible)helper.update();renderer.render(scene,cam);});
@@ -680,11 +681,27 @@ function setView(v){
   rebuild3D(v==='3d'&&T.placed);
   if(v==='walk'){T.ctl.enabled=false;const door=P.openings.find(o=>o.kind!=='window'),c=T.center;let px=c.x,pz=c.z;
     if(door){const w=getWall(door.wall);const L=Math.hypot(w.x2-w.x1,w.y2-w.y1);px=(w.x1+(w.x2-w.x1)*door.t)/1000;pz=(w.y1+(w.y2-w.y1)*door.t)/1000;const dx=c.x-px,dz=c.z-pz,dl=Math.hypot(dx,dz)||1;px+=dx/dl*0.8;pz+=dz/dl*0.8;}
-    T.cam.position.set(px,1.55,pz);T.yaw=Math.atan2(-(c.x-px),-(c.z-pz));T.pitch=-0.08;$('#hint').style.display='block';$('#hint').textContent='화면을 끌어 둘러보고, 방향키·WASD·오른쪽 아래 버튼으로 걸어요. 가고 싶은 곳을 두 번 누르면 한 걸음씩 가요';setTimeout(()=>{if(view==='walk')$('#hint').style.display='none';},4500);}
+    T.cam.position.set(px,1.55,pz);T.yaw=Math.atan2(-(c.x-px),-(c.z-pz));T.pitch=-0.08;}
   else{T.ctl.enabled=true;if(T._walked){T.placed=false;rebuild3D(false);}$('#hint').style.display='none';}
   T._walked=v==='walk';
+  $('#mmap').style.display=v==='walk'?'block':'none';$('#wpill').style.display=v==='walk'?'block':'none';if(v==='walk'){$('#wpill').textContent=matchMedia('(pointer:coarse)').matches?'끌어서 둘러보기 · 버튼으로 걷기 · 두 번 탭하면 한 걸음':'끌어서 둘러보기 · 방향키/WASD로 걷기 · 두 번 클릭하면 한 걸음 · 작은 지도를 누르면 이동';drawMini();}
 }
-$$('[data-view]').forEach(b=>b.onclick=()=>setView(b.dataset.view));
+/* ---------- 둘러보기 작은 지도 ---------- */
+let MM=null;
+function mmBox(){const xs=[],ys=[];P.walls.forEach(w=>{xs.push(w.x1,w.x2);ys.push(w.y1,w.y2);});if(!xs.length)return null;const x0=Math.min(...xs),x1=Math.max(...xs),y0=Math.min(...ys),y1=Math.max(...ys),cv=$('#mmap'),pad=24,s=Math.min((cv.width-pad*2)/(x1-x0||1),(cv.height-pad*2)/(y1-y0||1));return{x0,y0,s,ox:(cv.width-(x1-x0)*s)/2,oy:(cv.height-(y1-y0)*s)/2};}
+function drawMini(){const cv=$('#mmap');if(!cv||!T||view!=='walk')return;const b=MM=mmBox();const g=cv.getContext('2d');g.clearRect(0,0,cv.width,cv.height);if(!b)return;
+  const X=v=>b.ox+(v-b.y0*0+0-b.x0)*b.s,Y=v=>b.oy+(v-b.y0)*b.s;
+  (P.rooms||[]).forEach(r=>{g.beginPath();r.pts.forEach((p,k)=>k?g.lineTo(X(p[0]),Y(p[1])):g.moveTo(X(p[0]),Y(p[1])));g.closePath();g.fillStyle='#f4efe6';g.fill();});
+  g.fillStyle='#cdbda3';P.items.forEach(i=>{const a=aabb(i);g.fillRect(X(a.x),Y(a.y),Math.max(2,a.w*b.s),Math.max(2,a.h*b.s));});
+  g.strokeStyle='#2b2b2b';g.lineCap='round';P.walls.forEach(w=>{g.lineWidth=Math.max(2,(w.t||150)*b.s);g.beginPath();g.moveTo(X(w.x1),Y(w.y1));g.lineTo(X(w.x2),Y(w.y2));g.stroke();});
+  g.strokeStyle='#f4efe6';g.lineWidth=5;P.openings.filter(o=>o.kind!=='window').forEach(o=>{const w=getWall(o.wall);if(!w)return;const L=Math.hypot(w.x2-w.x1,w.y2-w.y1)||1,ux=(w.x2-w.x1)/L,uy=(w.y2-w.y1)/L,cx=w.x1+(w.x2-w.x1)*o.t,cy=w.y1+(w.y2-w.y1)*o.t;g.beginPath();g.moveTo(X(cx-ux*o.w/2),Y(cy-uy*o.w/2));g.lineTo(X(cx+ux*o.w/2),Y(cy+uy*o.w/2));g.stroke();});
+  const px=X(T.cam.position.x*1000),py=Y(T.cam.position.z*1000),fx=-Math.sin(T.yaw),fz=-Math.cos(T.yaw),R=34,A=0.55,ang=Math.atan2(fz,fx);
+  const gr=g.createRadialGradient(px,py,2,px,py,R);gr.addColorStop(0,'rgba(192,138,62,.55)');gr.addColorStop(1,'rgba(192,138,62,0)');g.fillStyle=gr;g.beginPath();g.moveTo(px,py);g.arc(px,py,R,ang-A,ang+A);g.closePath();g.fill();
+  g.fillStyle='#c08a3e';g.strokeStyle='#fff';g.lineWidth=3;g.beginPath();g.arc(px,py,7,0,Math.PI*2);g.fill();g.stroke();}
+$('#mmap').addEventListener('click',e=>{if(!MM||!T||view!=='walk')return;const cv=e.currentTarget,r=cv.getBoundingClientRect(),sx=(e.clientX-r.left)*cv.width/r.width,sy=(e.clientY-r.top)*cv.height/r.height;
+  let x=(MM.x0+(sx-MM.ox)/MM.s)/1000,z=(MM.y0+(sy-MM.oy)/MM.s)/1000;const xs=P.walls.flatMap(w=>[w.x1,w.x2]),ys=P.walls.flatMap(w=>[w.y1,w.y2]);
+  x=Math.max(Math.min(...xs)/1000+0.35,Math.min(Math.max(...xs)/1000-0.35,x));z=Math.max(Math.min(...ys)/1000+0.35,Math.min(Math.max(...ys)/1000-0.35,z));
+  T.stepA={fx:T.cam.position.x,fz:T.cam.position.z,tx:x,tz:z,t:0};});$$('[data-view]').forEach(b=>b.onclick=()=>setView(b.dataset.view));
 $('#lowWall').onclick=e=>{lowWall=!lowWall;e.target.classList.toggle('on',lowWall);if(view!=='2d')rebuild3D(true);};
 $('#dimTog').onclick=e=>{dims=!dims;e.target.classList.toggle('on',dims);render2D();};
 $$('[data-z]').forEach(b=>b.onclick=()=>{const z=b.dataset.z;if(z==='fit')return fit();const f=z==='in'?1/1.25:1.25,cx=vb.x+vb.w/2,cy=vb.y+vbH()/2;vb.w*=f;vb.x=cx-vb.w/2;vb.y=cy-vbH()/2;render2D();});
