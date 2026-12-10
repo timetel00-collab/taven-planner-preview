@@ -240,7 +240,7 @@ const closeM=id=>$('#'+id).classList.remove('on'),openM=id=>$('#'+id).classList.
 
 const COLORS={white:['화이트','#eeebe5'],oak:['라이트오크','#d2b58c'],walnut:['월넛','#74553a'],beige:['베이지','#d8ccb6'],gray:['그레이','#9d9d9a'],charcoal:['차콜','#3e3e3e'],black:['블랙','#232323'],navy:['네이비','#2f3b54'],green:['그린','#58705c']};
 const col=k=>(COLORS[k]||COLORS.gray)[1];
-const FLOORS={carpet:['타일카펫 그레이','#8f9193',500,500],carpetC:['타일카펫 차콜','#55575a',500,500],oak:['데코타일 오크','#c9a97f',1260,1260],walnut:['데코타일 월넛','#87674b',1260,1260],tile:['포세린 타일','#e3e0db',600,600],epoxy:['에폭시','#b9bdc0',2000,2000]};
+const FLOORS={carpet:['타일카펫 그레이','#8f9193',500,500],carpetC:['타일카펫 차콜','#55575a',500,500],oak:['데코타일 오크','#d4b892',1260,1260],walnut:['데코타일 월넛','#87674b',1260,1260],tile:['포세린 타일','#e3e0db',600,600],epoxy:['에폭시','#b9bdc0',2000,2000]};
 const WALLC={white:['화이트','#f1eee8'],warm:['웜그레이','#d8d3cb'],beige:['베이지','#e4d7c2'],sage:['세이지','#b9c4b2'],navy:['네이비','#45516b']};
 const LIB=[
  ['책상',[['desk','일반 책상',1200,700,720,'oak'],['desk','일반 책상',1400,700,720,'oak'],['desk','일반 책상',1600,800,720,'white'],['desk','일반 책상',1800,800,720,'walnut'],['ldesk','ㄱ자 책상',1600,1600,720,'white'],['execdesk','대표 책상',2000,900,750,'walnut'],['standdesk','높이조절 책상',1400,700,720,'white'],['side','보조 테이블',1000,500,720,'oak']]],
@@ -565,11 +565,11 @@ function floorTex(key){if(texC[key])return texC[key];const [,c,tw,th]=FLOORS[key
   else if(key==='oak'||key==='walnut'){/* 마루: 7줄 판재, 이음매 엇갈림, 판마다 색·결 다르게 (이음 없이 반복) */
     cv.width=cv.height=1024;const S=1024,rh=S/7,base=new THREE.Color(c);g.fillStyle=c;g.fillRect(0,0,S,S);
     for(let r=0;r<7;r++){const off=((r*0.37)%1)*S,joints=[off,(off+S/2)%S].sort((a,b)=>a-b);const segs=[[joints[0],joints[1]],[joints[1],joints[0]+S]];
-      segs.forEach(([a,b],si)=>{const k=0.86+((r*7+si*3)%5)*0.06,col=base.clone().multiplyScalar(k);const fill=`rgb(${col.r*255|0},${col.g*255|0},${col.b*255|0})`;
+      segs.forEach(([a,b],si)=>{const k=0.95+((r*7+si*3)%5)*0.03,col=base.clone().multiplyScalar(k);const fill=`rgb(${col.r*255|0},${col.g*255|0},${col.b*255|0})`;
         for(const sh of [0,-S]){const x0=a+sh,x1=b+sh;if(x1<0||x0>S)continue;g.fillStyle=fill;g.fillRect(x0,r*rh,x1-x0,rh);
-          for(let n=0;n<14;n++){g.strokeStyle=`rgba(50,32,16,${0.04+((n*37+r*11)%9)/120})`;g.lineWidth=1+(n%3);g.beginPath();const y=r*rh+4+((n*53+r*17)%(rh-8|0));g.moveTo(x0,y);g.bezierCurveTo(x0+(x1-x0)*0.3,y+3,x0+(x1-x0)*0.7,y-3,x1,y+1);g.stroke();}
-          g.fillStyle='rgba(30,20,10,.35)';g.fillRect(x0,r*rh,2,rh);}});
-      g.fillStyle='rgba(30,20,10,.28)';g.fillRect(0,r*rh,S,2);}}
+          for(let n=0;n<14;n++){g.strokeStyle=`rgba(90,60,30,${0.03+((n*37+r*11)%9)/220})`;g.lineWidth=1+(n%2);g.beginPath();const y=r*rh+4+((n*53+r*17)%(rh-8|0));g.moveTo(x0,y);g.bezierCurveTo(x0+(x1-x0)*0.3,y+3,x0+(x1-x0)*0.7,y-3,x1,y+1);g.stroke();}
+          g.fillStyle='rgba(60,40,20,.25)';g.fillRect(x0,r*rh,2,rh);}});
+      g.fillStyle='rgba(60,40,20,.2)';g.fillRect(0,r*rh,S,2);}}
   else if(key==='tile'){g.strokeStyle='rgba(0,0,0,.12)';g.lineWidth=2;g.strokeRect(0,0,256,256);}
   const t=new THREE.CanvasTexture(cv);t.wrapS=t.wrapT=THREE.RepeatWrapping;t.colorSpace=THREE.SRGBColorSpace;t.repeat.set(1000/tw,1000/th);t.anisotropy=8;return texC[key]=t;}
 function init3D(){
