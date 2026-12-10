@@ -770,15 +770,15 @@ function navFind(G,sx,sz,tx,tz){const cl=(x,z)=>[Math.max(0,Math.min(G.nx-1,Math
   if(from[ti]<0&&ti!==si)return null;const cells=[];for(let k=ti;k>=0;k=from[k]){cells.push([G.x0+((k%G.nx)+0.5)*G.cs,G.z0+(((k/G.nx)|0)+0.5)*G.cs]);if(k===si)break;}cells.reverse();
   const free=(a,b)=>{const L=Math.hypot(b[0]-a[0],b[1]-a[1]),n=Math.ceil(L/(G.cs*0.4));for(let k=0;k<=n;k++){const x=a[0]+(b[0]-a[0])*k/n,z=a[1]+(b[1]-a[1])*k/n,gx=Math.floor((x-G.x0)/G.cs),gz=Math.floor((z-G.z0)/G.cs);if(G.bl[gz*G.nx+gx])return false;}return true;};
   const pts=[[sx,sz]];let a=0;const all=[[sx,sz],...cells];while(a<all.length-1){let b=all.length-1;while(b>a+1&&!free(all[a],all[b]))b--;pts.push(all[b]);a=b;}return pts;}
-const pathDot=new THREE.CircleGeometry(0.04,16),pathMat=new THREE.MeshBasicMaterial({color:'#c08a3e',transparent:true,opacity:0.6,depthWrite:false});
+const pathDot=new THREE.CircleGeometry(0.05,18),pathMat=new THREE.MeshBasicMaterial({color:'#c08a3e',transparent:true,opacity:0.6,depthWrite:false});
 function clearPath(){if(T&&T.pathG){T.scene.remove(T.pathG);T.pathG=null;}if(T)T.pathA=null;}
 function goTo(x,z){if(!T)return;clearPath();const G=navGrid(),pts=navFind(G,T.cam.position.x,T.cam.position.z,x,z);if(!pts||pts.length<2){toast('그 자리는 가구나 벽이 막고 있어요. 통로 쪽을 눌러 주세요');return;}
   const g=new THREE.Group();let tot=0;for(let k=1;k<pts.length;k++){const [ax,az]=pts[k-1],[bx,bz]=pts[k],L=Math.hypot(bx-ax,bz-az);for(let s=(k===1?0.6:0);s<L;s+=0.32){const m=new THREE.Mesh(pathDot,pathMat);m.rotation.x=-Math.PI/2;m.position.set(ax+(bx-ax)*s/L,0.006,az+(bz-az)*s/L);g.add(m);}tot+=L;}
   const end=pts[pts.length-1],ring=new THREE.Mesh(new THREE.RingGeometry(0.17,0.22,40),pathMat);ring.rotation.x=-Math.PI/2;ring.position.set(end[0],0.007,end[1]);g.add(ring);
-  T.scene.add(g);T.pathG=g;pathMat.opacity=0.6;T.stepA=null;T.pathA={pts,k:1,len:tot};drawMini();}
+  const fc=new THREE.Color(FLOORS[(P.rooms[0]&&P.rooms[0].floor)||'carpet'][1]),lum=0.299*fc.r+0.587*fc.g+0.114*fc.b;pathMat.color.set(lum>0.62?'#b27a33':'#fff1d6');T.scene.add(g);T.pathG=g;pathMat.opacity=0.85;T.stepA=null;T.pathA={pts,k:1,len:tot};drawMini();}
 function pathStep(dt){const A=T.pathA,cam=T.cam;if(!A)return;const [tx,tz]=A.pts[A.k],dx=tx-cam.position.x,dz=tz-cam.position.z,d=Math.hypot(dx,dz),sp=1.35*dt;
   const want=Math.atan2(-dx,-dz);let df=want-T.yaw;df=Math.atan2(Math.sin(df),Math.cos(df));T.yaw+=df*Math.min(1,dt*3.2);T.pitch+=(-0.08-T.pitch)*Math.min(1,dt*2);
-  if(d<=sp){cam.position.x=tx;cam.position.z=tz;A.k++;if(A.k>=A.pts.length){T.pathA=null;const g=T.pathG;let o=0.6;const fade=setInterval(()=>{o-=0.06;pathMat.opacity=Math.max(0,o);if(o<=0){clearInterval(fade);if(T.pathG===g){T.scene.remove(g);T.pathG=null;}pathMat.opacity=0.6;}},60);}}
+  if(d<=sp){cam.position.x=tx;cam.position.z=tz;A.k++;if(A.k>=A.pts.length){T.pathA=null;const g=T.pathG;let o=0.85;const fade=setInterval(()=>{o-=0.06;pathMat.opacity=Math.max(0,o);if(o<=0){clearInterval(fade);if(T.pathG===g){T.scene.remove(g);T.pathG=null;}pathMat.opacity=0.6;}},60);}}
   else{const slow=Math.abs(df)>0.9?0.35:1;cam.position.x+=dx/d*sp*slow;cam.position.z+=dz/d*sp*slow;}}$$('[data-view]').forEach(b=>b.onclick=()=>setView(b.dataset.view));
 $('#lowWall').onclick=e=>{lowWall=!lowWall;e.target.classList.toggle('on',lowWall);if(view!=='2d')rebuild3D(true);};
 $('#dimTog').onclick=e=>{dims=!dims;e.target.classList.toggle('on',dims);render2D();};
