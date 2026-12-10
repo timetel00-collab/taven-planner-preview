@@ -1055,6 +1055,43 @@ createApp({
           if (Math.abs(s1 - a0) < 700 && s0 < a0) r[j] = a0 - s0; else if (Math.abs(s0 - a1) < 700 && s1 > a1) { r[i] = a1; r[j] = s1 - a1; } }); });
       return { ...p, W, D, walls, cols, doors, recItems: null };
     }
+    /* --- 말·글로 시작 (Planner 5D 방식): "30평에 12명, 회의실 하나" → 평수·인원·요청 가구를 읽어 바로 배치 --- */
+    const nl = reactive({ t: '', on: false, msg: '' }); let NLR = null;
+    function nlParse(s) {
+      s = (s || '').replace(/,/g, ' '); const o = {}; let m;
+      m = s.match(/(\d+(?:\.\d+)?)\s*평/); if (m) o.py = +m[1];
+      m = s.match(/(\d+(?:\.\d+)?)\s*(?:㎡|m2|m²|제곱미터|제곱|헤베)/i); if (m && !o.py) o.py = +m[1] / 3.3058;
+      m = s.match(/(\d+)\s*(?:명|인(?!치)|사람)/); if (m) o.n = +m[1];
+      const kn = { 한: 1, 두: 2, 세: 3, 네: 4, 다섯: 5, 여섯: 6, 일곱: 7, 여덟: 8, 아홉: 9, 열: 10, 스무: 20 };
+      if (!o.n) { m = s.match(/(스무|열|아홉|여덟|일곱|여섯|다섯|한|두|세|네)\s*(?:명|사람)/); if (m) o.n = kn[m[1]]; }
+      o.noMeet = /회의(?:실|테이블)?\s*(?:은|는)?\s*(?:없|필요\s*없|안\s*필요|빼)/.test(s);
+      o.meet = !o.noMeet && /회의/.test(s); o.sofa = /응접|소파|손님|접견|대기/.test(s); o.consult = /상담/.test(s);
+      o.lock = /사물함|옷장|락커|라커/.test(s); o.store = /수납|서류|캐비닛|캐비넷|문서/.test(s);
+      return o;
+    }
+    function nlStart() {
+      const o = nlParse(nl.t);
+      if (!o.py && !o.n) { nl.msg = '평수나 인원을 넣어주세요. 예: 30평에 12명, 회의실 하나'; return; }
+      const n = Math.max(1, Math.min(120, o.n || Math.round(o.py * 3.3058 / 9))), py = o.py || Math.max(5, Math.round(n * 9 / 3.3058));
+      f.py = +(+py).toFixed(1); f.area = +(f.py * 3.3058).toFixed(1); ui.ppl = n; quickStart();
+      const p = { ...ui.picks }; let ch = false;
+      if (o.meet && !p.m4 && !p.m6) { p.m6 = 1; ch = true; } if (o.noMeet && (p.m4 || p.m6)) { p.m4 = 0; p.m6 = 0; ch = true; }
+      if (o.sofa && !p.sf) { p.sf = 1; ch = true; } if (o.consult && !p.rd) { p.rd = 1; ch = true; }
+      if (o.lock && !p.lk) { p.lk = 1; ch = true; } if (o.store) { p.cb = (p.cb || 0) + 2; ch = true; }
+      if (ch) { ui.picks = p; relayout(true); }
+      const add = [o.meet && '회의', o.sofa && '응접', o.consult && '상담', o.lock && '사물함', o.store && '수납'].filter(Boolean);
+      nl.msg = `${f.py}평 · ${n}명` + (add.length ? ' · ' + add.join('·') + ' 포함' : '') + '으로 배치했어요' + (o.py ? '' : ' (평수는 1인당 약 9㎡로 잡았어요)') + (o.n ? '' : ' (인원은 평수에 맞췄어요)');
+    }
+    function nlVoice() {
+      const R = window.SpeechRecognition || window.webkitSpeechRecognition;
+      if (!R) { nl.msg = '이 브라우저는 음성 입력이 안 돼요. 글로 적어주세요'; return; }
+      if (nl.on && NLR) { NLR.stop(); return; }
+      const r = new R(); r.lang = 'ko-KR'; r.interimResults = true; nl.t = '';
+      r.onresult = e => { nl.t = [...e.results].map(x => x[0].transcript).join(''); };
+      r.onerror = () => { nl.on = false; nl.msg = '음성을 듣지 못했어요. 마이크 권한을 확인하거나 글로 적어주세요'; };
+      r.onend = () => { nl.on = false; if (nl.t.trim()) nlStart(); };
+      NLR = r; nl.on = true; nl.msg = '듣고 있어요. 말이 끝나면 바로 배치해요'; r.start();
+    }
     function quickStart() {
       const area = Math.max(10, +f.area || (+f.py || 20) * 3.3058), n = Math.max(1, Math.min(120, +ui.ppl || 1));
       const base = LIB.slice().sort((x, y) => Math.abs(Math.log(x.W * x.D / 1e6 / area)) - Math.abs(Math.log(y.W * y.D / 1e6 / area)))[0];
@@ -1185,7 +1222,7 @@ createApp({
       });
       const P3 = { v: 1, name: S.addr ? S.addr.slice(0, 40) : '내 사무실', walls, openings, rooms: [{ id: id(), name: '사무실', pts, floor: 'carpet', walls: ids }], items, wallColor: 'white', bg: null, addr: S.addr || '' };
       const code = 'j' + btoa(unescape(encodeURIComponent(JSON.stringify(P3)))).replace(/\+/g, '-').replace(/\//g, '_').replace(/=+$/, '');
-      const url = new URL('../3d/?v=69', location.href).href + '#d=' + code;
+      const url = new URL('../3d/?v=70', location.href).href + '#d=' + code;
       ui.v3d = url; S.sel = -1; /* 새 창 대신 같은 화면 위에 3D를 열기 */
     }
     function open3DTab() { const u = ui.v3d; if (u) window.open(u, '_blank'); }
@@ -1278,7 +1315,7 @@ createApp({
     function freshStart() { ui.restored = false; try { localStorage.removeItem('taven_plan'); } catch (e) { } S.addr = ''; S.items = []; S.W = 0; ui.step = 1; ui.done = [false, false, false]; ui.fin = false; ui.fitKey = null; ui.left = 'space'; if (ui.cat === PCAT) ui.cat = 0; update(true); toast('새 배치로 시작해요'); }
     onBeforeUnmount(() => { document.removeEventListener('keydown', onKey); document.removeEventListener('pointermove', onDocMove); });
 
-    return {
+    return { nl, nlStart, nlVoice,
       rep,
       mp, openMap, mapSearch, mapGo, mapUse, quickStart, LIB, libList, libPy, libThumb, thumbFill, loadLib, useRec,
       planQuery, calClick, calLen, calPlain, calApply, detectPlan, bgRect, doorPosV, doorNum, isBlk, isStr,

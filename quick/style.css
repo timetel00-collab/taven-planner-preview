@@ -401,3 +401,13 @@ label.chk input{accent-color:var(--ac);width:16px;height:16px}
 .dens .bar em{position:absolute;top:50%;width:12px;height:12px;border-radius:50%;background:#2b2622;border:2px solid #fff;transform:translate(-50%,-50%);box-shadow:0 1px 3px rgba(0,0,0,.3);transition:left .3s}
 .dens .dk{display:flex;justify-content:space-between;font-size:10.5px;color:var(--mu)}
 .rnote{margin:6px 0 0;font-size:10.5px;color:var(--mu);line-height:1.4}
+
+/* 말로 시작 */
+.nlbox{position:relative;margin:10px 0 6px;padding:12px 10px 10px;border:1.5px solid #d6ab68;border-radius:12px;background:#fffaf1}
+.nltag{position:absolute;top:-9px;left:10px;font-size:10.5px;font-weight:700;padding:2px 8px;border-radius:999px;background:linear-gradient(135deg,#d6ab68,#b8863f);color:#fff}
+.nlrow{display:flex;gap:6px;margin-bottom:8px}.nlrow input{flex:1;min-width:0;padding:9px 10px;border:1px solid var(--line);border-radius:10px;font:inherit;font-size:14px;background:#fff}
+.mic{width:40px;border:1px solid var(--line);border-radius:10px;background:#fff;font-size:17px;cursor:pointer}.mic.on{background:#b5482a;border-color:#b5482a;animation:micp 1.2s ease-in-out infinite}
+@keyframes micp{50%{box-shadow:0 0 0 5px rgba(181,72,42,.18)}}
+.nlmsg{margin:6px 0 0;color:#7a5a2a}.nlor{text-align:center;margin:6px 0}
+.autotag{font-style:normal;font-size:10.5px;font-weight:700;padding:2px 7px;margin-left:4px;border-radius:999px;background:#26241f;color:#e9cf9f;vertical-align:1px}
+.seo{position:absolute;left:-10000px;top:auto;width:1px;height:1px;overflow:hidden}
