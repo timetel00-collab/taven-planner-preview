@@ -16,7 +16,7 @@
 <meta name="twitter:card" content="summary_large_image">
 <link rel="preconnect" href="https://cdn.jsdelivr.net">
 <link rel="stylesheet" href="https://cdn.jsdelivr.net/gh/orioncactus/pretendard@v1.3.9/dist/web/variable/pretendardvariable.min.css">
-<link rel="stylesheet" href="style.css?v=45">
+<link rel="stylesheet" href="style.css?v=46">
 <script src="https://cdn.jsdelivr.net/npm/vue@3.4.38/dist/vue.global.prod.js"></script>
 </head>
 <body>
@@ -31,7 +31,7 @@
     <form class="search" @submit.prevent="search">
       <svg class="sicon" viewBox="0 0 24 24"><circle cx="11" cy="11" r="7" fill="none" stroke="currentColor" stroke-width="2"/><path d="M20 20l-4-4" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></svg>
       <input v-model="srch.q" placeholder="사무실 주소나 건물명 + 층·호수  (예: 센텀사이언스파크 5층)">
-      <button class="btn gold" :disabled="srch.busy">{{ srch.busy ? '찾는 중' : '면적 불러오기' }}</button>
+      <button type="button" class="btn ghost mapbtn" @click="openMap" title="지도에서 건물 찾기">지도</button><button class="btn gold" :disabled="srch.busy">{{ srch.busy ? '찾는 중' : '면적 불러오기' }}</button>
       <div class="drop" v-if="srch.msg || srch.stage">
         <div class="dmsg">{{ srch.msg }}<button type="button" class="x" @click="closeSearch">✕</button></div>
         <template v-if="srch.stage==='addr'">
@@ -426,8 +426,17 @@
       <div class="two btns"><button class="btn gold" @click="ui.aisle=null">확인</button><button class="btn ghost" @click="undoAisle">놓기 전으로</button></div>
     </div>
   </div>
-  <div class="modal" v-if="ui.libOpen" @click.self="ui.libOpen=false">
-    <div class="sheet libsheet">
+  <div class="modal" v-if="ui.map" @click.self="ui.map=false">
+    <div class="sheet mapsheet">
+      <div class="phd"><h3>지도에서 건물 찾기</h3><button class="x" @click="ui.map=false" aria-label="닫기">✕</button></div>
+      <form class="mapq" @submit.prevent="mapSearch"><input type="search" v-model="mp.q" placeholder="건물명이나 주소 (예: 센텀사이언스파크)"><button class="btn gold sm" :disabled="mp.busy">찾기</button></form>
+      <div class="maplist" v-if="mp.list.length"><button type="button" v-for="(r,i) in mp.list" :key="i" @click="mapGo(r)"><b>{{ r.name || r.label.split(',')[0] }}</b><span>{{ r.label }}</span></button></div>
+      <div id="tmap"></div>
+      <p class="hint small">{{ mp.msg }}</p>
+      <div class="mappick" v-if="mp.pick"><div><span class="tag">고른 건물</span><b>{{ mp.pick.label }}</b></div><button class="btn gold" :disabled="!mp.pick.addr && !mp.pick.name" @click="mapUse">이 건물 면적 불러오기</button></div>
+    </div>
+  </div>
+  <div class="modal" v-if="ui.libOpen" @click.self="ui.libOpen=false">    <div class="sheet libsheet">
       <div class="phd"><h3>{{ ui.libTab==='plan' ? '표준 도면 고르기' : '추천 배치 보기' }}</h3><button class="x" @click="ui.libOpen=false" aria-label="닫기">✕</button></div>
       <div class="seg libseg"><button :class="{on:ui.libTab==='plan'}" @click="ui.libTab='plan'">도면</button><button :class="{on:ui.libTab==='rec'}" @click="ui.libTab='rec'">추천 배치</button></div>
       <p class="hint small" v-if="ui.libTab==='plan'">상가·사무실에서 많이 쓰는 형태로 만든 표준 도면이에요. 실제 건물과 다른 곳은 불러온 뒤 벽·문을 눌러 옮기거나, 도면 사진을 올려 맞춰주세요.<span v-if="S.addr"> 지금 면적({{ f.py }}평)과 가까운 순이에요.</span></p>
@@ -504,6 +513,6 @@
   </div>
 </div>
 </script>
-<script src="app.js?v=45"></script>
+<script src="app.js?v=46"></script>
 </body>
 </html>

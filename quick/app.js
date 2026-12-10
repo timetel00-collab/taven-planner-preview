@@ -206,7 +206,7 @@ createApp({
     const S = reactive({ W: 0, D: 0, items: [], sel: -1, layout: 'B', bg: null, bgT: null, addr: '', rot: false, warn: [], dirty: false, mode: 'select', vb: null, placing: null, ghost: null, draft: null, guides: [], target: null, dragI: -1, push: null, wguide: null, wallHov: null });
     const auto = reactive({});
     const srch = reactive({ q: '', msg: '', list: [], floors: [], hos: [], floor: null, base: null, stage: '', busy: false, query: null });
-    const ui = reactive({ libOpen: false, libTab: 'plan', libq: '', libfx: false, libfy: false, cal: null, detect: null, prod: null, ppl: 8, v3d: null, msheet: false, left: 'space', cat: 0, toast: '', toastOn: false, lead: false, badge: { x: 0, y: 0 }, coarse: window.matchMedia('(pointer:coarse)').matches, help: false, mag: true, menu: null, guide: false, restored: false, aisle: null, step: 1, done: [false, false, false], fin: false, fitKey: null, picks: {}, custom: false });
+    const ui = reactive({ map: false, libOpen: false, libTab: 'plan', libq: '', libfx: false, libfy: false, cal: null, detect: null, prod: null, ppl: 8, v3d: null, msheet: false, left: 'space', cat: 0, toast: '', toastOn: false, lead: false, badge: { x: 0, y: 0 }, coarse: window.matchMedia('(pointer:coarse)').matches, help: false, mag: true, menu: null, guide: false, restored: false, aisle: null, step: 1, done: [false, false, false], fin: false, fitKey: null, picks: {}, custom: false });
     const lead = reactive({ name: '', tel: '', type: '방문 상담 (현장)', when: '', memo: '', agree: false });
     const svg = ref(null);
     const HIST = [], FUT = [];
@@ -1061,7 +1061,38 @@ createApp({
       /* 자리가 모자라면 응접 소파·사물함처럼 없어도 되는 것부터 빼고 다시 배치 */
       for (const k of ['sf', 'lk']) if (S.warn.length && ui.picks[k]) { ui.picks[k] = 0; relayout(true); }
       setTimeout(() => toast(`${(+f.py).toFixed(1)}평 · ${n}명에 맞춰 배치했어요 (${base.kind} ${base.name} 도면 기준) · 벽·문은 눌러서 옮길 수 있어요`), 90);
-    }    /* --- 공유 코드 --- */
+    }    /* --- 지도에서 건물 찾기 (OpenStreetMap 지도, 키 불필요) --- */
+    const mp = reactive({ q: '', list: [], pick: null, msg: '', busy: false });
+    let LMAP = null, LMK = null; const NOM = 'https://nominatim.openstreetmap.org';
+    function loadLeaflet() { if (window.L) return Promise.resolve(); return new Promise((ok, no) => { const l = document.createElement('link'); l.rel = 'stylesheet'; l.href = 'https://cdn.jsdelivr.net/npm/leaflet@1.9.4/dist/leaflet.css'; document.head.appendChild(l); const s = document.createElement('script'); s.src = 'https://cdn.jsdelivr.net/npm/leaflet@1.9.4/dist/leaflet.js'; s.onload = ok; s.onerror = no; document.head.appendChild(s); }); }
+    async function openMap() {
+      ui.map = true; mp.pick = null; mp.list = []; mp.msg = '지도를 불러오고 있어요...';
+      try { await loadLeaflet(); } catch (e) { mp.msg = '지도를 불러오지 못했어요. 위 검색창에 주소를 넣어주세요'; return; }
+      await nextTick(); const el = document.getElementById('tmap'); if (!el) return; if (LMAP) { LMAP.remove(); LMAP = null; LMK = null; }
+      LMAP = window.L.map(el).setView([35.1696, 129.1300], 15);
+      window.L.tileLayer('https://tile.openstreetmap.org/{z}/{x}/{y}.png', { maxZoom: 19, attribution: '© OpenStreetMap' }).addTo(LMAP);
+      LMAP.on('click', e => mapPick(e.latlng.lat, e.latlng.lng)); setTimeout(() => LMAP && LMAP.invalidateSize(), 200);
+      mp.msg = '지도에서 사무실 건물을 눌러주세요. 위에서 건물명으로 찾아도 돼요.';
+      if (S.addr) { mp.q = planQuery.value; mapSearch(); }
+    }
+    async function mapSearch() {
+      const q = mp.q.trim(); if (!q || !LMAP) return; mp.busy = true; mp.msg = '찾는 중...';
+      try { const j = await (await fetch(`${NOM}/search?format=jsonv2&countrycodes=kr&accept-language=ko&limit=6&q=${encodeURIComponent(q)}`)).json();
+        mp.list = j.map(r => ({ lat: +r.lat, lon: +r.lon, name: r.name || '', label: r.display_name }));
+        mp.msg = mp.list.length ? '목록에서 고르거나 지도에서 건물을 직접 눌러주세요' : '못 찾았어요. 지도를 옮겨서 건물을 직접 눌러주세요';
+        if (mp.list[0]) LMAP.setView([mp.list[0].lat, mp.list[0].lon], 18);
+      } catch (e) { mp.msg = '검색이 잠시 안 돼요. 지도에서 직접 눌러주세요'; } finally { mp.busy = false; }
+    }
+    function mapGo(r) { LMAP.setView([r.lat, r.lon], 18); mp.list = []; mapPick(r.lat, r.lon); }
+    async function mapPick(lat, lon) {
+      if (LMK) LMK.remove(); LMK = window.L.marker([lat, lon]).addTo(LMAP); mp.pick = { lat, lon, label: '주소를 찾는 중...', addr: '', name: '' };
+      try { const r = await (await fetch(`${NOM}/reverse?format=jsonv2&accept-language=ko&zoom=18&addressdetails=1&lat=${lat}&lon=${lon}`)).json(), a = r.address || {};
+        const addr = [a.city || a.province || a.state || '', a.borough || a.county || a.city_district || '', a.road || '', a.house_number || ''].filter(Boolean).join(' ');
+        const name = a.building || r.name || '';
+        mp.pick = { lat, lon, name, addr, label: (name ? name + ' · ' : '') + (addr || r.display_name || '주소 없음') };
+      } catch (e) { mp.pick = { lat, lon, name: '', addr: '', label: '주소를 찾지 못했어요. 옆 건물을 눌러보세요' }; }
+    }
+    function mapUse() { const p = mp.pick; if (!p || (!p.addr && !p.name)) return; srch.q = p.addr && /\d/.test(p.addr) ? p.addr : (p.name || p.addr); ui.map = false; search(); toast('이 건물 주소로 찾았어요. 위 목록에서 건물·층·호수를 골라주세요'); }    /* --- 공유 코드 --- */
     function planCode() { const d = { W: S.W, D: S.D, r: S.rot ? 1 : 0, a: S.addr, i: S.items.map(t => t.k === 'door' ? [t.k, t.x, t.y, t.w, t.h, t.n, t.u ? 1 : 0, { dw: t.dw, hz: t.hz, L: t.L, s: t.s, io: t.io, m: t.m || 0 }] : t.g ? [t.k, t.x, t.y, t.w, t.h, t.n, t.u ? 1 : 0, { g: t.g, gn: t.gn }] : [t.k, t.x, t.y, t.w, t.h, t.n, t.u ? 1 : 0]) }; return btoa(unescape(encodeURIComponent(JSON.stringify(d)))).replace(/=+$/, ''); }
     function loadCode(c) { try { const d = JSON.parse(decodeURIComponent(escape(atob(c)))); S.W = d.W; S.D = d.D; S.rot = !!d.r; S.addr = d.a || ''; S.items = d.i.map(a => ({ k: a[0], x: a[1], y: a[2], w: a[3], h: a[4], n: a[5], u: a[6] || 0, ...(a[7] || {}) })); if (!S.items.some(t => t.k === 'door')) S.items.push(defaultDoor()); S.warn = []; return true; } catch (e) { return false; } }
 
@@ -1151,7 +1182,7 @@ createApp({
       });
       const P3 = { v: 1, name: S.addr ? S.addr.slice(0, 40) : '내 사무실', walls, openings, rooms: [{ id: id(), name: '사무실', pts, floor: 'carpet', walls: ids }], items, wallColor: 'white', bg: null, addr: S.addr || '' };
       const code = 'j' + btoa(unescape(encodeURIComponent(JSON.stringify(P3)))).replace(/\+/g, '-').replace(/\//g, '_').replace(/=+$/, '');
-      const url = new URL('../3d/?v=45', location.href).href + '#d=' + code;
+      const url = new URL('../3d/?v=46', location.href).href + '#d=' + code;
       ui.v3d = url; S.sel = -1; /* 새 창 대신 같은 화면 위에 3D를 열기 */
     }
     function open3DTab() { const u = ui.v3d; if (u) window.open(u, '_blank'); }
@@ -1245,7 +1276,7 @@ createApp({
     onBeforeUnmount(() => { document.removeEventListener('keydown', onKey); document.removeEventListener('pointermove', onDocMove); });
 
     return {
-      quickStart, LIB, libList, libPy, libThumb, thumbFill, loadLib, useRec,
+      mp, openMap, mapSearch, mapGo, mapUse, quickStart, LIB, libList, libPy, libThumb, thumbFill, loadLib, useRec,
       planQuery, calClick, calLen, calPlain, calApply, detectPlan, bgRect, doorPosV, doorNum, isBlk, isStr,
       PROD, prodPick, planKinds, prodSheet, openProd, prodOfSel, choose, prodUrl, cateUrl,
       TPLS, useTpl, byPeople, setPpl, pickHo, chairBack, dims, dimFs, copyLink, printPlan, open3DTab, goPicks, goCanvas, CAT, TYPES, typeName, lblFs, onSize, selGroup, ungroup, UNITS, unitSize, pickSeats, pickTotal, addPick, relayout, STEPS, PCAT, fitSeats, goStep, nextStep, canGo, aisleList, undoAisle, setAisle, palName, palSize, recs, startRec, barDown, slotView, isSnapSlot, clickSlot, fillChairs, slotCount, selPos, selbarEl, closeGuide, freshStart, to3D, closeMenu, menuCopy, menuDel, menuRot, f, S, auto, srch, ui, lead, svg, ratioLabel, viewBox, bad, gridX, gridY, doorX, seats, fp, groups, added, addedTotal, sel, ghostState,
