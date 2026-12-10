@@ -1058,6 +1058,8 @@ createApp({
       const area = Math.max(10, +f.area || (+f.py || 20) * 3.3058), n = Math.max(1, Math.min(120, +ui.ppl || 1));
       const base = LIB.slice().sort((x, y) => Math.abs(Math.log(x.W * x.D / 1e6 / area)) - Math.abs(Math.log(y.W * y.D / 1e6 / area)))[0];
       const keepAddr = S.addr; loadLib(scaledPlan(base, area), true); S.addr = keepAddr; goStep(2); ui.ppl = n; byPeople();
+      /* 자리가 모자라면 응접 소파·사물함처럼 없어도 되는 것부터 빼고 다시 배치 */
+      for (const k of ['sf', 'lk']) if (S.warn.length && ui.picks[k]) { ui.picks[k] = 0; relayout(true); }
       setTimeout(() => toast(`${(+f.py).toFixed(1)}평 · ${n}명에 맞춰 배치했어요 (${base.kind} ${base.name} 도면 기준) · 벽·문은 눌러서 옮길 수 있어요`), 90);
     }    /* --- 공유 코드 --- */
     function planCode() { const d = { W: S.W, D: S.D, r: S.rot ? 1 : 0, a: S.addr, i: S.items.map(t => t.k === 'door' ? [t.k, t.x, t.y, t.w, t.h, t.n, t.u ? 1 : 0, { dw: t.dw, hz: t.hz, L: t.L, s: t.s, io: t.io, m: t.m || 0 }] : t.g ? [t.k, t.x, t.y, t.w, t.h, t.n, t.u ? 1 : 0, { g: t.g, gn: t.gn }] : [t.k, t.x, t.y, t.w, t.h, t.n, t.u ? 1 : 0]) }; return btoa(unescape(encodeURIComponent(JSON.stringify(d)))).replace(/=+$/, ''); }
