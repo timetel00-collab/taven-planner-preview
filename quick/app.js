@@ -503,6 +503,23 @@ createApp({
     const gridY = computed(() => { const a = []; for (let y = 1000; y < S.D; y += 1000) a.push(y); return a; });
     const doorX = computed(() => S.items.some(t => t.n === '수납장' && (S.rot ? t.y < 10 : t.x < 10)) ? 1500 : 600);
     const seats = computed(() => S.items.filter(t => t.k === 'desk').length);
+    const dragDist = computed(() => {
+      let b, ex = new Set();
+      if (S.placing && S.ghost) { const g = S.ghost; b = { x: g.x, y: g.y, w: g.w, h: g.h }; }
+      else if (S.dragI >= 0 && S.items[S.dragI]) { const t = S.items[S.dragI]; if (t.k === 'door' || isW(t)) return []; const ks = kidsOf(S.dragI); ex = new Set([S.dragI, ...ks]);
+        let x0 = t.x, y0 = t.y, x1 = t.x + t.w, y1 = t.y + t.h; ks.forEach(j => { const c = S.items[j]; x0 = Math.min(x0, c.x); y0 = Math.min(y0, c.y); x1 = Math.max(x1, c.x + c.w); y1 = Math.max(y1, c.y + c.h); }); b = { x: x0, y: y0, w: x1 - x0, h: y1 - y0 }; }
+      else return [];
+      const fr = { l: b.x, r: S.W - (b.x + b.w), t: b.y, b: S.D - (b.y + b.h) };
+      S.items.forEach((o, k) => { if (ex.has(k) || o.k === 'door') return;
+        if (o.y < b.y + b.h && o.y + o.h > b.y) { if (o.x + o.w <= b.x + 1) fr.l = Math.min(fr.l, b.x - (o.x + o.w)); if (o.x >= b.x + b.w - 1) fr.r = Math.min(fr.r, o.x - (b.x + b.w)); }
+        if (o.x < b.x + b.w && o.x + o.w > b.x) { if (o.y + o.h <= b.y + 1) fr.t = Math.min(fr.t, b.y - (o.y + o.h)); if (o.y >= b.y + b.h - 1) fr.b = Math.min(fr.b, o.y - (b.y + b.h)); } });
+      const cx = b.x + b.w / 2, cy = b.y + b.h / 2, out = [];
+      if (fr.l > 20) out.push({ x1: b.x - fr.l, y1: cy, x2: b.x, y2: cy, v: fr.l });
+      if (fr.r > 20) out.push({ x1: b.x + b.w, y1: cy, x2: b.x + b.w + fr.r, y2: cy, v: fr.r });
+      if (fr.t > 20) out.push({ x1: cx, y1: b.y - fr.t, x2: cx, y2: b.y, v: fr.t });
+      if (fr.b > 20) out.push({ x1: cx, y1: b.y + b.h, x2: cx, y2: b.y + b.h + fr.b, v: fr.b });
+      return out.map(d => ({ ...d, mx: (d.x1 + d.x2) / 2, my: (d.y1 + d.y2) / 2, lb: d.v >= 1000 ? (d.v / 1000).toFixed(2) + 'm' : Math.round(d.v / 10) + 'cm', warn: d.v < 900 && d.v > 20 }));
+    });
     const rep = computed(() => { const m2 = S.W * S.D / 1e6, n = seats.value, per = n ? m2 / n : 0; const lv = !n ? '' : per < 5 ? '빽빽해요' : per < 9 ? '적당해요' : '여유 있어요'; const pos = !n ? 0 : Math.max(3, Math.min(97, (per - 3) / (13 - 3) * 100)); return { m2, py: m2 / 3.3058, n, per, perPy: per / 3.3058, lv, pos, cls: per < 5 ? 'd' : per < 9 ? 'e' : 's', free: Math.max(0, 100 - fp.value) }; });
     const fp = computed(() => S.W ? S.items.reduce((a, t) => a + (isW(t) || t.k === 'door' || t.k === 'col' ? 0 : t.w * t.h), 0) / (S.W * S.D) * 100 : 0);
     const groups = computed(() => { const g = {}; S.items.forEach(t => { if (t.k === 'door' || t.k === 'col') return; const key = t.k === 'wall' ? '풀커버 파티션' : t.k === 'hwall' ? '반커버 파티션' : t.k === 'iwall' ? '벽' : t.n; g[key] = (g[key] || 0) + (isW(t) ? Math.max(t.w, t.h) / 1000 : 1); }); return g; });
@@ -1185,7 +1202,7 @@ createApp({
       });
       const P3 = { v: 1, name: S.addr ? S.addr.slice(0, 40) : '내 사무실', walls, openings, rooms: [{ id: id(), name: '사무실', pts, floor: 'carpet', walls: ids }], items, wallColor: 'white', bg: null, addr: S.addr || '' };
       const code = 'j' + btoa(unescape(encodeURIComponent(JSON.stringify(P3)))).replace(/\+/g, '-').replace(/\//g, '_').replace(/=+$/, '');
-      const url = new URL('../3d/?v=60', location.href).href + '#d=' + code;
+      const url = new URL('../3d/?v=61', location.href).href + '#d=' + code;
       ui.v3d = url; S.sel = -1; /* 새 창 대신 같은 화면 위에 3D를 열기 */
     }
     function open3DTab() { const u = ui.v3d; if (u) window.open(u, '_blank'); }
@@ -1279,6 +1296,7 @@ createApp({
     onBeforeUnmount(() => { document.removeEventListener('keydown', onKey); document.removeEventListener('pointermove', onDocMove); });
 
     return {
+      dragDist,
       rep,
       mp, openMap, mapSearch, mapGo, mapUse, quickStart, LIB, libList, libPy, libThumb, thumbFill, loadLib, useRec,
       planQuery, calClick, calLen, calPlain, calApply, detectPlan, bgRect, doorPosV, doorNum, isBlk, isStr,
