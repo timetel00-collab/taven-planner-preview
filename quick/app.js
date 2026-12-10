@@ -1083,8 +1083,10 @@ createApp({
       nl.msg = `${f.py}평 · ${n}명` + (add.length ? ' · ' + add.join('·') + ' 포함' : '') + '으로 배치했어요'
         + (r.seats < n ? ` · 이 넓이에는 ${r.seats}석까지 들어가요` : '') + (drop.length ? ` · 자리가 부족해 ${drop.join('·')}는 뺐어요` : '')
         + (o.py ? '' : ' (평수는 1인당 약 9㎡로 잡았어요)') + (o.n ? '' : ' (인원은 평수에 맞췄어요)');
-      toast(nl.msg);
+      toast(nl.msg); if (ui.coarse) setTimeout(goCanvas, 150);
     }
+    /* 휴대폰: 아래 막대의 '글로 시작'을 누르면 입력칸으로 바로 이동 */
+    function goEasy() { ui.left = 'space'; nextTick(() => { const el = document.querySelector('.nlbox'); if (!el) return; el.scrollIntoView({ block: 'center', behavior: 'smooth' }); setTimeout(() => { const i = el.querySelector('input'); i && i.focus(); }, 450); }); }
     function nlVoice() {
       const R = window.SpeechRecognition || window.webkitSpeechRecognition;
       if (!R) { nl.msg = '이 브라우저는 음성 입력이 안 돼요. 글로 적어주세요'; return; }
@@ -1340,7 +1342,7 @@ createApp({
     function freshStart() { ui.restored = false; try { localStorage.removeItem('taven_plan'); } catch (e) { } S.addr = ''; S.items = []; S.W = 0; ui.step = 1; ui.done = [false, false, false]; ui.fin = false; ui.fitKey = null; ui.left = 'space'; if (ui.cat === PCAT) ui.cat = 0; update(true); toast('새 배치로 시작해요'); }
     onBeforeUnmount(() => { document.removeEventListener('keydown', onKey); document.removeEventListener('pointermove', onDocMove); });
 
-    return { nl, nlStart, nlVoice,
+    return { nl, nlStart, nlVoice, goEasy,
       rep,
       mp, openMap, mapSearch, mapGo, mapUse, quickStart, LIB, libList, libPy, libThumb, thumbFill, loadLib, useRec,
       planQuery, calClick, calLen, calPlain, calApply, detectPlan, bgRect, doorPosV, doorNum, isBlk, isStr,

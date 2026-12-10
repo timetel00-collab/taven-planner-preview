@@ -20,7 +20,7 @@
 <meta name="twitter:card" content="summary_large_image">
 <link rel="preconnect" href="https://cdn.jsdelivr.net">
 <link rel="stylesheet" href="https://cdn.jsdelivr.net/gh/orioncactus/pretendard@v1.3.9/dist/web/variable/pretendardvariable.min.css">
-<link rel="stylesheet" href="style.css?v=73">
+<link rel="stylesheet" href="style.css?v=74">
 <script src="https://cdn.jsdelivr.net/npm/vue@3.4.38/dist/vue.global.prod.js"></script>
 </head>
 <body>
@@ -426,7 +426,7 @@
   <div class="mbar">
     <template v-if="ui.fin"><button class="btn ghost" @click="copyLink">링크 공유</button><button class="btn dark" @click="to3D">3D</button><button class="btn gold" @click="ui.lead=true">견적 상담</button></template>
     <template v-else-if="ui.step===1"><button class="btn ghost" :class="{on:S.mode==='wallH'}" @click="setMode(S.mode==='wallH'?'select':'wallH');goCanvas()">가로 벽</button><button class="btn ghost" :class="{on:S.mode==='wallV'}" @click="setMode(S.mode==='wallV'?'select':'wallV');goCanvas()">세로 벽</button><button class="btn ghost" :class="{on:S.mode==='door'}" @click="setMode(S.mode==='door'?'select':'door');goCanvas()">문</button><button class="btn gold" @click="nextStep">다음 →</button></template>
-    <template v-else><button class="btn ghost" @click="goPicks">{{ ui.step===2 ? '가구 고르기' : '파티션 고르기' }}</button><button class="btn dark" @click="to3D">3D</button><button class="btn gold" @click="nextStep">{{ ui.step===2 ? '다음 →' : '완료' }}</button></template>
+    <template v-else><button v-if="ui.step===2" class="btn ghost ezgo" @click="goEasy">✍ 글로 시작</button><button class="btn ghost" @click="goPicks">{{ ui.step===2 ? '가구 고르기' : '파티션 고르기' }}</button><button class="btn dark" @click="to3D">3D</button><button class="btn gold" @click="nextStep">{{ ui.step===2 ? '다음 →' : '완료' }}</button></template>
   </div>
 
   <div class="pbadge" v-if="S.placing && !ui.coarse" :style="{left:ui.badge.x+'px',top:ui.badge.y+'px'}">{{ S.placing.n }} · 클릭해서 놓기</div>
@@ -549,7 +549,7 @@
   </div>
 </div>
 </script>
-<script src="app.js?v=73"></script>
-<script src="easy.js?v=73" data-page="quick"></script>
+<script src="app.js?v=74"></script>
+<script src="easy.js?v=74" data-page="quick"></script>
 </body>
 </html>

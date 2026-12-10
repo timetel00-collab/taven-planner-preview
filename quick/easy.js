@@ -52,7 +52,7 @@
   function show(i) {
     clear(); k = i; const s = STEPS[i]; if (!s) return close();
     if (s[2] === 'space' && !find(s[0])) { const tb = [...document.querySelectorAll('.side.left button')].find(b => b.textContent.trim() === '공간'); if (tb && !s._r) { tb.click(); s._r = 1; return setTimeout(() => { show(i); s._r = 0; }, 150); } }
-    const el = find(s[0]); if (el) { hi = el; el.classList.add('ezhi'); el.scrollIntoView({ block: 'center', behavior: 'smooth' }); }
+    const el = find(s[0]); if (el) { hi = el; el.classList.add('ezhi'); el.scrollIntoView({ block: 'center', behavior: matchMedia('(prefers-reduced-motion: reduce)').matches ? 'auto' : 'smooth' }); }
     let b = document.getElementById('ezbox'); if (!b) { b = document.createElement('div'); b.id = 'ezbox'; b.setAttribute('role', 'dialog'); b.setAttribute('aria-live', 'polite'); document.body.appendChild(b); }
     const last = i === STEPS.length - 1;
     b.innerHTML = `<div class="n">따라하기 ${i + 1} / ${STEPS.length}</div><div class="t"></div><div class="b">${i ? '<button type="button" data-z="prev">◀ 이전</button>' : ''}<button type="button" data-z="say">🔊 읽어주기</button><button type="button" data-z="end">그만 보기</button><button type="button" class="go" data-z="next">${last ? '다 알았어요 ✓' : '다음 ▶'}</button></div>`;
