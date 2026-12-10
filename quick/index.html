@@ -216,14 +216,6 @@
                 <line v-else x1="-200" :y1="g.at" :x2="S.W+200" :y2="g.at" stroke="#c08a3e" stroke-width="22" stroke-dasharray="110 80"/>
               </template>
             </g>
-            <g v-if="dragDist.length" pointer-events="none" class="ddist">
-              <template v-for="(d,di) in dragDist" :key="'dd'+di">
-                <line :x1="d.x1" :y1="d.y1" :x2="d.x2" :y2="d.y2" :stroke="d.warn?'#b5482a':'#3e6f86'" stroke-width="18" stroke-dasharray="60 45"/>
-                <line v-if="d.y1===d.y2" :x1="d.x1" :y1="d.y1-90" :x2="d.x1" :y2="d.y1+90" :stroke="d.warn?'#b5482a':'#3e6f86'" stroke-width="18"/><line v-if="d.y1===d.y2" :x1="d.x2" :y1="d.y2-90" :x2="d.x2" :y2="d.y2+90" :stroke="d.warn?'#b5482a':'#3e6f86'" stroke-width="18"/>
-                <line v-if="d.x1===d.x2" :x1="d.x1-90" :y1="d.y1" :x2="d.x1+90" :y2="d.y1" :stroke="d.warn?'#b5482a':'#3e6f86'" stroke-width="18"/><line v-if="d.x1===d.x2" :x1="d.x2-90" :y1="d.y2" :x2="d.x2+90" :y2="d.y2" :stroke="d.warn?'#b5482a':'#3e6f86'" stroke-width="18"/>
-                <text :x="d.mx" :y="d.my" dy=".35em" text-anchor="middle" :font-size="dimFs*1.05" font-weight="700" :fill="d.warn?'#b5482a':'#2f5d70'" stroke="#fff" :stroke-width="dimFs*0.35" paint-order="stroke">{{ d.lb }}</text>
-              </template>
-            </g>
             <rect v-if="selGroup && !S.placing" :x="selGroup.x-90" :y="selGroup.y-90" :width="selGroup.w+180" :height="selGroup.h+180" rx="60" fill="rgba(192,138,62,.06)" stroke="#c08a3e" stroke-width="22" stroke-dasharray="110 70" pointer-events="none"/>
             <g v-if="aisleList.length && !S.placing && ui.step>1" pointer-events="none" class="aisle">
               <template v-for="(a,ai) in aisleList" :key="'as'+ai">
@@ -532,6 +524,6 @@
   </div>
 </div>
 </script>
-<script src="app.js?v=61"></script>
+<script src="app.js?v=62"></script>
 </body>
 </html>
