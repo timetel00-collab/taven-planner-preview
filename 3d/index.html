@@ -615,7 +615,8 @@ function init3D(){
   renderer.setAnimationLoop(()=>{const dt=Math.min(0.05,clock.getDelta());
     if(view==='walk'){T.root.children.forEach(o=>{if(o.userData.wall)o.scale.y=1;});const k=T.keys,sp=3.0*dt;let f=(k.f?1:0)-(k.b?1:0),s=(k.r?1:0)-(k.l?1:0);
       if((f||s)&&T.pathA)clearPath();if(T.pathA)pathStep(dt);
-      if(f||s){cam.position.x+=(Math.sin(T.yaw)*-f+Math.cos(T.yaw)*s)*sp;cam.position.z+=(Math.cos(T.yaw)*-f-Math.sin(T.yaw)*s)*sp;}
+      if(f||s){const mx=(Math.sin(T.yaw)*-f+Math.cos(T.yaw)*s)*sp,mz=(Math.cos(T.yaw)*-f-Math.sin(T.yaw)*s)*sp,px=cam.position.x,pz=cam.position.z;if(!navHit(px+mx,pz+mz)){cam.position.x+=mx;cam.position.z+=mz;}else if(!navHit(px+mx,pz)){cam.position.x+=mx;}else if(!navHit(px,pz+mz)){cam.position.z+=mz;}}
+      if(T.stepA&&T.stepA.t===0&&navHit(T.stepA.tx,T.stepA.tz))T.stepA=null;
       if(T.stepA){const a=T.stepA;a.t=Math.min(1,a.t+dt/0.4);const e2=a.t<.5?2*a.t*a.t:1-Math.pow(-2*a.t+2,2)/2;cam.position.x=a.fx+(a.tx-a.fx)*e2;cam.position.z=a.fz+(a.tz-a.fz)*e2;if(a.t>=1)T.stepA=null;}
       cam.rotation.set(T.pitch,T.yaw,0,'YXZ');T._mm=(T._mm||0)+1;if(T._mm%3===0)drawMini();}
     else{ctl.update();if(!lowWall&&T.center){const c=T.center;T.root.children.forEach(o=>{if(!o.userData.wall)return;const mx=o.position.x-c.x,mz=o.position.z-c.z,ml=Math.hypot(mx,mz)||1;
@@ -763,6 +764,7 @@ function navGrid(){const xs=P.walls.flatMap(w=>[w.x1,w.x2]),ys=P.walls.flatMap(w
       if(d>(w.t||150)/2000+NAV.pad)continue;if(P.openings.some(o=>o.wall===w.id&&o.kind!=='window'&&Math.abs(u-o.t*L)<o.w/2000-0.12))continue;b=true;break;}
     bl[gz*nx+gx]=b?1:0;}
   return {x0,z0,nx,nz,cs,bl};}
+function navHit(x,z){if(!T||!P.walls.length)return false;const key=JSON.stringify([P.walls.length,P.items.map(i=>[i.x,i.y,i.w,i.d,i.rot]),P.openings.map(o=>o.t)]);if(!T.navG||T.navK!==key){T.navG=navGrid();T.navK=key;}const G=T.navG,gx=Math.floor((x-G.x0)/G.cs),gz=Math.floor((z-G.z0)/G.cs);if(gx<0||gz<0||gx>=G.nx||gz>=G.nz)return true;const cur=T.cam,cx=Math.floor((cur.position.x-G.x0)/G.cs),cz=Math.floor((cur.position.z-G.z0)/G.cs);if(cx===gx&&cz===gz)return false;return !!G.bl[gz*G.nx+gx];}
 function navFind(G,sx,sz,tx,tz){const cl=(x,z)=>[Math.max(0,Math.min(G.nx-1,Math.floor((x-G.x0)/G.cs))),Math.max(0,Math.min(G.nz-1,Math.floor((z-G.z0)/G.cs)))];
   const near=([gx,gz])=>{if(!G.bl[gz*G.nx+gx])return [gx,gz];for(let r=1;r<12;r++){let best=null,bd=1e9;for(let dz=-r;dz<=r;dz++)for(let dx=-r;dx<=r;dx++){const x=gx+dx,z=gz+dz;if(x<0||z<0||x>=G.nx||z>=G.nz||G.bl[z*G.nx+x])continue;const d=dx*dx+dz*dz;if(d<bd){bd=d;best=[x,z];}}if(best)return best;}return null;};
   const s=near(cl(sx,sz)),t=near(cl(tx,tz));if(!s||!t)return null;const N=G.nx*G.nz,gs=new Float32Array(N).fill(1e9),from=new Int32Array(N).fill(-1),done=new Uint8Array(N),si=s[1]*G.nx+s[0],ti=t[1]*G.nx+t[0];gs[si]=0;
