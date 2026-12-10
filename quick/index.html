@@ -1,0 +1,472 @@
+<!doctype html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>TAVEN 공간 플래너 · 우리 사무실에 가구 놓아보기</title>
+<meta name="description" content="주소만 넣으면 면적을 불러와 사무실 가구 배치안을 만들어 드려요. 직접 옮겨보고 견적은 상담으로 받아보세요.">
+<meta name="theme-color" content="#26241f">
+<meta property="og:type" content="website">
+<meta property="og:site_name" content="TAVEN 공간 플래너">
+<meta property="og:title" content="TAVEN 공간 플래너 · 우리 사무실에 가구 놓아보기">
+<meta property="og:description" content="주소나 평수만 넣으면 사무실 가구 배치안을 만들어 드려요. 휴대폰에서도 바로.">
+<meta property="og:url" content="https://taven-office.pages.dev/quick/">
+<meta property="og:image" content="https://taven-office.pages.dev/og.jpg">
+<meta property="og:image:width" content="1200"><meta property="og:image:height" content="630">
+<meta name="twitter:card" content="summary_large_image">
+<link rel="preconnect" href="https://cdn.jsdelivr.net">
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/gh/orioncactus/pretendard@v1.3.9/dist/web/variable/pretendardvariable.min.css">
+<link rel="stylesheet" href="style.css?v=38">
+<script src="https://cdn.jsdelivr.net/npm/vue@3.4.38/dist/vue.global.prod.js"></script>
+</head>
+<body>
+<div id="app"><div class="boot">TAVEN</div></div>
+
+<script type="text/x-template" id="tpl">
+<div class="shell" :class="{placing:!!S.placing}">
+  <!-- 상단 바 -->
+  <header class="top">
+    <a class="brand" href="../" title="홈으로"><span class="logo">TAVEN</span><span class="sub">공간 플래너</span></a>
+    <a class="homebtn" href="../" title="홈으로 가기"><svg viewBox="0 0 16 16" width="14" height="14" aria-hidden="true"><path d="M2 7.5 8 2.5l6 5M3.8 6.3V13.5h3V10h2.4v3.5h3V6.3" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linejoin="round" stroke-linecap="round"/></svg><span>홈</span></a>
+    <form class="search" @submit.prevent="search">
+      <svg class="sicon" viewBox="0 0 24 24"><circle cx="11" cy="11" r="7" fill="none" stroke="currentColor" stroke-width="2"/><path d="M20 20l-4-4" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></svg>
+      <input v-model="srch.q" placeholder="사무실 주소나 건물명 + 층·호수  (예: 센텀사이언스파크 5층)">
+      <button class="btn gold" :disabled="srch.busy">{{ srch.busy ? '찾는 중' : '면적 불러오기' }}</button>
+      <div class="drop" v-if="srch.msg || srch.stage">
+        <div class="dmsg">{{ srch.msg }}<button type="button" class="x" @click="closeSearch">✕</button></div>
+        <template v-if="srch.stage==='addr'">
+          <button type="button" class="ditem" v-for="(a,i) in srch.list" :key="i" @click="pickAddr(a)"><b>{{ a.bdNm || '(건물명 없음)' }}</b><span>{{ a.roadAddr }}</span></button>
+        </template>
+        <template v-if="srch.stage==='floor'">
+          <button type="button" class="ditem" v-for="(x,i) in srch.floors" :key="i" @click="pickFloor(x)"><b>{{ x.dongNm }} {{ x.flrNoNm }}</b><span>층 전체 약 {{ (x.area/3.3058).toFixed(1) }}평 · 공용 포함</span></button>
+        </template>
+        <template v-if="srch.stage==='ho'">
+          <button type="button" class="ditem whole" @click="pickHo(null)"><b>층 전체 사용</b><span>약 {{ (srch.floor.area/3.3058).toFixed(1) }}평 · 복도·화장실 등 공용 포함</span></button>
+          <button type="button" class="ditem" v-for="(h,i) in srch.hos" :key="'h'+i" @click="pickHo(h)"><b>{{ h.dongNm }} {{ h.hoNm }}</b><span>전용 약 {{ (h.area/3.3058).toFixed(1) }}평 · {{ (+h.area).toFixed(1) }}㎡</span></button>
+        </template>
+      </div>
+    </form>
+    <button class="btn line3d" @click="to3D">3D로 보기</button>
+    <button class="btn gold cta-top" @click="ui.lead=true">견적 상담</button>
+  </header>
+
+  <div class="body">
+    <!-- 왼쪽: 공간·조건 -->
+    <aside class="side left">
+      <div class="seg">
+        <button :class="{on:ui.left==='space'}" @click="ui.left='space'">공간</button>
+        <button :class="{on:ui.left==='auto'}" @click="ui.left='auto'">가구 크기</button>
+      </div>
+      <div class="pane" v-show="ui.left==='space'">
+        <div class="addr" v-if="S.addr"><span class="tag">불러온 공간</span><b>{{ S.addr }}</b></div>
+        <p class="hint" v-else>위에서 주소를 검색하거나, 평수를 직접 넣어주세요.</p>
+        <div class="two">
+          <label>평수<input type="number" v-model.number="f.py" min="2" step="0.5" @input="onPy"></label>
+          <label>㎡<input type="number" v-model.number="f.area" min="5" step="0.1" @input="onArea"></label>
+        </div>
+        <label>가로 : 세로 모양 <em>{{ ratioLabel }}</em>
+          <input type="range" min="1" max="3" step="0.1" v-model.number="f.ratio" @input="update(true)"></label>
+        <label class="chk"><input type="checkbox" v-model="f.manual" @change="update(true)"> 실제 치수를 알고 있어요</label>
+        <div class="two" v-if="f.manual">
+          <label>가로 (m)<input type="number" step="0.1" v-model.number="f.mW" @input="update(true)"></label>
+          <label>세로 (m)<input type="number" step="0.1" v-model.number="f.mD" @input="update(true)"></label>
+        </div>
+        <label class="aislef">이동경로 확보 <em>의자 뒤로 사람이 지나갈 공간</em>
+          <span class="aislein"><input type="number" v-model.number="f.aisle" min="0" max="3" step="0.1" @change="setAisle(0)"> m</span></label>
+        <p class="hint small aislehint" v-if="f.aisle>0">{{ aisleList.length ? '빨간 표시: 의자 뒤 통로가 '+f.aisle+'m보다 좁은 곳 '+aisleList.length+'군데' : '모든 자리 의자 뒤 통로가 '+f.aisle+'m 이상이에요' }}</p>
+        <div class="planbox">
+          <b>도면으로 벽·문 정확하게</b>
+          <p class="hint small">분양·임대 안내도면이나 부동산 매물 평면도 사진을 올리면 방 크기에 맞추고 벽·문·기둥을 자동으로 찾아요.</p>
+          <label class="file">도면 사진 올리기<input type="file" accept="image/*" @change="onBg"><span>{{ S.bg ? (S.bgT ? '도면을 맞췄어요 · 다시 올리기' : '사진을 깔았어요 · 다시 올리기') : '사진 선택' }}</span></label>
+          <button v-if="S.bgT" class="btn ghost wide sm" @click="detectPlan">벽·문 다시 자동으로 찾기</button>
+          <div class="findplan" v-if="S.addr"><span>도면 찾기</span>
+            <a :href="'https://search.naver.com/search.naver?where=image&query='+encodeURIComponent(planQuery+' 평면도')" target="_blank" rel="noopener">네이버 이미지</a>
+            <a :href="'https://www.google.com/search?tbm=isch&q='+encodeURIComponent(planQuery+' 평면도')" target="_blank" rel="noopener">구글 이미지</a>
+            <a :href="'https://m.land.naver.com/search/result/'+encodeURIComponent(planQuery)" target="_blank" rel="noopener">네이버 부동산</a>
+          </div>
+        </div>
+      </div>
+      <div class="pane" v-show="ui.left==='auto'">
+        <p class="hint">자동 배치(기본·랜덤·최대한 많이)에 쓰는 책상·의자 크기예요.</p>
+        <div class="two">
+          <label>책상 가로<select v-model.number="f.deskW" @change="onSize"><option v-for="v in [1000,1200,1400,1600,1800]" :value="v">{{ v }}</option></select></label>
+          <label>책상 깊이<select v-model.number="f.deskD" @change="onSize"><option v-for="v in [600,700,800]" :value="v">{{ v }}</option></select></label>
+        </div>
+        <label>의자 크기<select v-model.number="f.chairS" @change="onSize"><option :value="550">컴팩트 (550)</option><option :value="620">표준 (620)</option><option :value="700">중역·대형 (700)</option></select></label>
+      </div>
+      <div class="stat">
+        <div><span>좌석</span><b>{{ ui.step===1 ? '-' : seats+'석' }}</b></div>
+        <div><span>가구 점유</span><b :class="{warn:fp>45}">{{ fp.toFixed(0) }}%</b></div>
+        <div><span>추정 크기</span><b>{{ (S.W/1000).toFixed(1) }}×{{ (S.D/1000).toFixed(1) }}m</b></div>
+      </div>
+    </aside>
+
+    <!-- 가운데: 도면 -->
+    <section class="stage">
+      <div class="steps">
+        <button v-for="(s,si) in STEPS" :key="si" class="stp" :class="{on:ui.step===si+1, done:ui.done[si], lock:!canGo(si+1)}" :disabled="!canGo(si+1)" @click="goStep(si+1)">
+          <i>{{ ui.done[si] && ui.step!==si+1 ? '✓' : si+1 }}</i><span>{{ s }}</span>
+        </button>
+      </div>
+      <div class="stepbox" :class="{fin:ui.fin}">
+        <div class="sx" v-if="ui.fin"><b class="t">배치가 완성됐어요</b><span>3D로 둘러보거나, 이 배치도로 바로 상담을 받아보세요.</span></div>
+        <div class="sx" v-else-if="ui.step===1"><b class="t">1단계 · 벽</b><span>주소를 찾거나 평수를 넣고, 방을 나누는 <b>가로 벽·세로 벽</b>과 <b>문</b>을 그려요. 나눌 벽이 없으면 바로 다음으로 가도 돼요.</span></div>
+        <div class="sx" v-else-if="ui.step===2"><b class="t">2단계 · 가구 배치</b><span><b>직원 수·업종</b>으로 바로 배치하거나, <b>가구 수</b>를 정하고 <b>배치 버튼</b>을 눌러요. 가구를 하나씩 직접 놓아도 돼요.</span></div>
+        <div class="sx" v-else><b class="t">3단계 · 파티션 배치</b><span>책상 앞·사이에 파티션을 놓아요. <b>풀커버</b>는 바닥부터 막고, <b>반커버</b>는 책상 위에 올려요.</span></div>
+        <div class="sb">
+          <template v-if="ui.fin"><button class="btn ghost" @click="ui.fin=false">더 고치기</button><button class="btn dark" @click="to3D">3D로 보기</button><button class="btn gold" @click="ui.lead=true">견적 상담</button></template>
+          <template v-else><button v-if="ui.step>1" class="btn ghost" @click="goStep(ui.step-1)">이전</button>
+          <button class="btn gold" @click="nextStep">{{ ui.step===1 ? '벽 완료 · 다음' : ui.step===2 ? '가구 완료 · 다음' : '파티션 완료' }}</button></template>
+        </div>
+      </div>
+      <div class="bar">
+        <div class="chips" v-if="false">
+          <template v-for="(n,t) in TYPES" :key="t">
+            <button v-if="fitSeats[t]" class="chip" :class="{on:S.layout===t && !ui.custom}" @click="pick(t)">{{ n }}<small>{{ fitSeats[t] }}석</small></button>
+            <button v-else class="chip off" disabled>{{ n }}<small>공간 부족</small></button>
+          </template>
+        </div>
+        <div class="tools">
+          <button class="tb" :class="{on:S.mode==='select'}" @click="setMode('select')" title="선택·이동">↖<span>선택</span></button>
+          <template v-if="ui.step===1"><button class="tb wallbtn" :class="{on:S.mode==='wallH'}" @click="setMode(S.mode==='wallH'?'select':'wallH')" title="가로 벽 (H)"><svg viewBox="0 0 16 16" width="15" height="15"><rect x="1" y="6.5" width="14" height="3" fill="currentColor"/></svg><span>가로 벽</span></button>
+          <button class="tb wallbtn" :class="{on:S.mode==='wallV'}" @click="setMode(S.mode==='wallV'?'select':'wallV')" title="세로 벽 (V)"><svg viewBox="0 0 16 16" width="15" height="15"><rect x="6.5" y="1" width="3" height="14" fill="currentColor"/></svg><span>세로 벽</span></button>
+          <button class="tb doorbtn" :class="{on:S.mode==='door'}" @click="setMode(S.mode==='door'?'select':'door')" title="문 추가 (D)"><svg viewBox="0 0 16 16" width="15" height="15"><path d="M3 14V3h7v11M3 14h10M10 3a7 7 0 0 1 0 0" fill="none" stroke="currentColor" stroke-width="1.6"/><circle cx="8" cy="8.6" r=".9" fill="currentColor"/></svg><span>문 추가</span></button><button class="tb" :class="{on:S.mode==='col'}" @click="setMode(S.mode==='col'?'select':'col')" title="기둥·막힌 곳"><svg viewBox="0 0 16 16" width="15" height="15"><rect x="4" y="4" width="8" height="8" fill="currentColor"/></svg><span>기둥</span></button></template>
+          <button v-if="ui.step>1" class="tb mag" :class="{on:ui.mag}" @click="toggleMag" title="자석 배치 (M)">⌖<span>자석 {{ ui.mag ? 'ON' : 'OFF' }}</span></button>
+          <i></i>
+          <button class="tb" @click="undo" title="되돌리기 (Ctrl+Z)">↶</button>
+          <button class="tb" @click="redo" title="다시 (Ctrl+Y)">↷</button>
+        </div>
+      </div>
+      <div class="canvas">
+        <div class="aislebar" v-if="ui.step===2" :class="{bad:aisleList.length}" title="의자 뒤로 사람이 지나갈 공간">
+          <span class="al">이동경로 확보</span>
+          <button @click="setAisle(-0.1)" aria-label="줄이기">−</button>
+          <input type="number" v-model.number="f.aisle" min="0" max="3" step="0.1" inputmode="decimal" @change="setAisle(0)" aria-label="이동경로 확보 (m)">
+          <span class="u">m</span>
+          <button @click="setAisle(0.1)" aria-label="늘리기">+</button>
+          <span class="st" v-if="f.aisle>0">{{ aisleList.length ? '부족 '+aisleList.length+'곳' : '충분' }}</span><span class="st" v-else>끔</span>
+        </div>
+        <svg ref="svg" class="plan" :class="{wall:/^wall/.test(S.mode),door:S.mode==='door'}" xmlns="http://www.w3.org/2000/svg" :viewBox="viewBox" preserveAspectRatio="xMidYMid meet"
+             @pointerdown="down" @pointermove="move" @pointerup="up" @pointercancel="up" @dblclick="dbl" @contextmenu="ctx">
+          <template v-if="S.W">
+            <rect :x="0" :y="0" :width="S.W" :height="S.D" fill="#fffdfa"/>
+            <line v-for="x in gridX" :key="'gx'+x" :x1="x" y1="0" :x2="x" :y2="S.D" stroke="#efe9e1" stroke-width="10"/>
+            <line v-for="y in gridY" :key="'gy'+y" x1="0" :y1="y" :x2="S.W" :y2="y" stroke="#efe9e1" stroke-width="10"/>
+            <image v-if="S.bg" :href="S.bg" v-bind="bgRect" preserveAspectRatio="none" :opacity="S.bgT ? 0.5 : 0.45"/>
+            <text :x="S.W/2" :y="S.D/2" text-anchor="middle" font-family="Georgia,serif" :font-size="Math.min(S.W,S.D)/5" fill="#2b2b2b" opacity="0.035" letter-spacing="400">TAVEN</text>
+            <rect x="0" y="0" :width="S.W" :height="S.D" fill="none" stroke="#2b2b2b" stroke-width="150"/>
+            <template v-for="(t,i) in S.items" :key="i"><g v-if="t.k!=='door'" :data-i="i" class="it" :class="{dim:ui.step===1 && !isBlk(t), lock:ui.step>1 && isBlk(t)}">
+              <rect v-if="isW(t)" :x="t.x-120" :y="t.y-120" :width="t.w+240" :height="t.h+240" fill="transparent"/>
+              <ellipse v-if="t.k==='round'" :cx="t.x+t.w/2" :cy="t.y+t.h/2" :rx="t.w/2" :ry="t.h/2" :fill="fill(t.k)" :stroke="strokeOf(t,i)" :stroke-width="swOf(i)"/>
+              <template v-else-if="t.k==='hwall'">
+                <rect :x="t.x" :y="t.y" :width="t.w" :height="t.h" fill="rgba(255,253,250,.55)" :stroke="i===S.sel?'#c08a3e':'#6f655a'" :stroke-width="i===S.sel?22:12" stroke-dasharray="60 40"/>
+                <line :x1="t.w>=t.h?t.x:t.x+t.w/2" :y1="t.w>=t.h?t.y+t.h/2:t.y" :x2="t.w>=t.h?t.x+t.w:t.x+t.w/2" :y2="t.w>=t.h?t.y+t.h/2:t.y+t.h" :stroke="i===S.sel?'#c08a3e':'#4a443c'" stroke-width="10"/>
+              </template>
+              <rect v-else :x="t.x" :y="t.y" :width="t.w" :height="t.h" :rx="rxOf(t)" :fill="fill(t.k)" :stroke="strokeOf(t,i)" :stroke-width="swOf(i)"/>
+              <template v-if="showLabel(t)">
+                <text :x="t.x+t.w/2" :y="t.y+t.h/2+(typeName(t,i)?-lblFs(t)*0.15:lblFs(t)*0.35)" text-anchor="middle" :font-size="lblFs(t)" fill="#5a4a37" pointer-events="none">{{ sizeText(t) }}</text>
+                <text v-if="typeName(t,i)" :x="t.x+t.w/2" :y="t.y+t.h/2+lblFs(t)*1.05" text-anchor="middle" :font-size="Math.min(lblFs(t)*0.92, t.w/(typeName(t,i).length*1.05+0.6), t.w>=t.h?9999:9999)" font-weight="700" fill="#3d3127" pointer-events="none">{{ typeName(t,i) }}</text>
+              </template>
+              <rect v-else-if="/chair/.test(t.k) && chairBack[i]" :x="chairBack[i].x" :y="chairBack[i].y" :width="chairBack[i].w" :height="chairBack[i].h" :rx="Math.min(chairBack[i].w,chairBack[i].h)/2" :fill="t.k==='chair'?'#16150f':'#544b42'" pointer-events="none"/>
+              <text v-else-if="t.k==='wall' && Math.min(t.w,t.h)>=250" :x="t.x+t.w/2" :y="t.y+t.h/2+Math.min(150,Math.min(t.w,t.h)*0.4)*0.35" text-anchor="middle" :font-size="Math.min(150,Math.min(t.w,t.h)*0.4)" font-weight="700" fill="#fff" pointer-events="none">{{ typeName(t,i) }}</text>
+              <text v-else-if="t.k==='hwall'" :x="t.x+t.w/2" :y="t.y+t.h/2+36" text-anchor="middle" font-size="100" font-weight="700" fill="#4a443c" stroke="#fffdfa" stroke-width="28" paint-order="stroke" :transform="t.w>=t.h?'':`rotate(-90 ${t.x+t.w/2} ${t.y+t.h/2})`" pointer-events="none">{{ typeName(t,i) }}</text>
+              <text v-if="t.k==='col' && Math.min(t.w,t.h)>=300" :x="t.x+t.w/2" :y="t.y+t.h/2+Math.min(140,Math.min(t.w,t.h)*0.3)*0.35" text-anchor="middle" :font-size="Math.min(140,Math.min(t.w,t.h)*0.3)" font-weight="700" fill="#fff" pointer-events="none">기둥</text>
+              <text v-if="t.k==='iwall' && (i===S.sel || Math.max(t.w,t.h)>=1500)" :x="t.x+t.w/2+(t.w<t.h?180:0)" :y="t.y+t.h/2+(t.w>=t.h?-150:60)" :text-anchor="t.w<t.h?'start':'middle'" font-size="170" fill="#2b2b2b" pointer-events="none">{{ (Math.max(t.w,t.h)/1000).toFixed(2) }}m</text>
+            </g></template>
+            <g v-for="(t,i) in S.items" :key="'d'+i" v-show="t.k==='door'" :data-i="i" class="it door" :class="{lock:ui.step>1}">
+              <template v-if="t.k==='door'">
+              <rect :x="t.x-80" :y="t.y-80" :width="t.w+160" :height="t.h+160" fill="transparent"/>
+              <rect v-bind="{x:doorGap(t).x,y:doorGap(t).y,width:doorGap(t).w,height:doorGap(t).h}" fill="#fffdfa"/>
+              <path :d="doorPath(t)" :fill="i===S.sel?'rgba(192,138,62,.12)':'rgba(138,111,78,.05)'" :stroke="bad.has(i)?'#b5482a':i===S.sel?'#c08a3e':'#8a6f4e'" :stroke-width="i===S.sel?36:20"/>
+              <text :x="t.x+t.w/2" :y="t.y+t.h/2+70" text-anchor="middle" font-size="190" :fill="i===S.sel?'#c08a3e':'#8a6f4e'" pointer-events="none">문</text>
+              </template>
+            </g>
+            <g class="slots" :class="{click:slotView.click}">
+              <g v-for="(p,si) in slotView.list" :key="'s'+si" :data-slot="slotView.click ? si : null" :pointer-events="slotView.click ? 'all' : 'none'">
+                <rect :x="p.x" :y="p.y" :width="p.w" :height="p.h" :rx="p.w*0.22" :fill="isSnapSlot(p) ? 'rgba(192,138,62,.28)' : 'rgba(192,138,62,.07)'" stroke="#c08a3e" :stroke-width="isSnapSlot(p) ? 34 : 20" stroke-dasharray="70 50"/>
+                <text v-if="slotView.click" :x="p.x+p.w/2" :y="p.y+p.h/2+90" text-anchor="middle" font-size="260" fill="#c08a3e" font-weight="700">+</text>
+              </g>
+            </g>
+            <g pointer-events="none">
+              <rect v-if="S.target" :x="S.target.x-60" :y="S.target.y-60" :width="S.target.w+120" :height="S.target.h+120" rx="40" fill="rgba(192,138,62,.12)" stroke="#c08a3e" stroke-width="30" stroke-dasharray="90 60"/>
+              <template v-for="(g,gi) in S.guides" :key="'gd'+gi">
+                <line v-if="g.v==='x'" :x1="g.at" y1="-200" :x2="g.at" :y2="S.D+200" stroke="#c08a3e" stroke-width="22" stroke-dasharray="110 80"/>
+                <line v-else x1="-200" :y1="g.at" :x2="S.W+200" :y2="g.at" stroke="#c08a3e" stroke-width="22" stroke-dasharray="110 80"/>
+              </template>
+            </g>
+            <rect v-if="selGroup && !S.placing" :x="selGroup.x-90" :y="selGroup.y-90" :width="selGroup.w+180" :height="selGroup.h+180" rx="60" fill="rgba(192,138,62,.06)" stroke="#c08a3e" stroke-width="22" stroke-dasharray="110 70" pointer-events="none"/>
+            <g v-if="aisleList.length && !S.placing && ui.step>1" pointer-events="none" class="aisle">
+              <template v-for="(a,ai) in aisleList" :key="'as'+ai">
+                <rect :x="a.r.x" :y="a.r.y" :width="a.r.w" :height="a.r.h" fill="#b5482a" fill-opacity=".14" stroke="#b5482a" stroke-width="18" stroke-dasharray="70 50"/>
+                <text :x="a.r.x+a.r.w/2" :y="a.r.y+a.r.h/2+55" text-anchor="middle" font-size="150" font-weight="700" fill="#b5482a">통로 {{ (a.free/1000).toFixed(2) }}m</text>
+              </template>
+            </g>
+            <g v-if="dims.length" pointer-events="none" class="dims">
+              <template v-for="(d,di) in dims" :key="'dm'+di">
+                <line :x1="d.x1" :y1="d.y1" :x2="d.x2" :y2="d.y2" stroke="#2f6f8f" :stroke-width="dimFs*0.12" :stroke-dasharray="`${dimFs*0.5} ${dimFs*0.3}`"/>
+                <line v-if="d.hz" :x1="d.x1" :y1="d.y1-dimFs*0.4" :x2="d.x1" :y2="d.y1+dimFs*0.4" stroke="#2f6f8f" :stroke-width="dimFs*0.12"/><line v-if="d.hz" :x1="d.x2" :y1="d.y2-dimFs*0.4" :x2="d.x2" :y2="d.y2+dimFs*0.4" stroke="#2f6f8f" :stroke-width="dimFs*0.12"/>
+                <line v-if="!d.hz" :x1="d.x1-dimFs*0.4" :y1="d.y1" :x2="d.x1+dimFs*0.4" :y2="d.y1" stroke="#2f6f8f" :stroke-width="dimFs*0.12"/><line v-if="!d.hz" :x1="d.x2-dimFs*0.4" :y1="d.y2" :x2="d.x2+dimFs*0.4" :y2="d.y2" stroke="#2f6f8f" :stroke-width="dimFs*0.12"/>
+                <rect :x="d.tx-dimFs*1.55" :y="d.ty-dimFs*0.62" :width="dimFs*3.1" :height="dimFs*1.24" :rx="dimFs*0.3" fill="#fff" stroke="#2f6f8f" :stroke-width="dimFs*0.08"/>
+                <text :x="d.tx" :y="d.ty+dimFs*0.36" text-anchor="middle" :font-size="dimFs" font-weight="700" fill="#2f6f8f">{{ d.d }}</text>
+              </template>
+            </g>
+            <g v-if="S.ghost && ghostState" pointer-events="none">
+              <rect v-if="S.ghost.parts.length>1" :x="S.ghost.x" :y="S.ghost.y" :width="S.ghost.w" :height="S.ghost.h" fill="none" :stroke="ghostState.col" stroke-width="30" stroke-dasharray="120 70"/>
+              <template v-for="(a,ai) in S.ghost.parts" :key="'gp'+ai">
+                <ellipse v-if="a.k==='round'" :cx="S.ghost.x+a.x+a.w/2" :cy="S.ghost.y+a.y+a.h/2" :rx="a.w/2" :ry="a.h/2" :fill="fill(a.k)" opacity="0.75" :stroke="ghostState.col" stroke-width="35"/>
+                <rect v-else :x="S.ghost.x+a.x" :y="S.ghost.y+a.y" :width="a.w" :height="a.h" :rx="/chair/.test(a.k)?a.w*0.22:15" :fill="fill(a.k)" opacity="0.75" :stroke="ghostState.col" stroke-width="35" :stroke-dasharray="S.ghost.parts.length>1?'':'120 70'"/>
+              </template>
+              <text :x="S.ghost.x+S.ghost.w/2" :y="S.ghost.y-120" text-anchor="middle" font-size="180" :fill="ghostState.col">{{ ghostState.label }}</text>
+            </g>
+            <g v-if="/^wall/.test(S.mode)" pointer-events="none" class="wguide">
+              <template v-if="S.wallHov && !S.draft">
+                <template v-if="S.mode==='wallH'">
+                <line :x1="S.wallHov.h[0]" :y1="S.wallHov.y" :x2="S.wallHov.h[1]" :y2="S.wallHov.y" :stroke="S.wallHov.y<350||S.wallHov.y>S.D-350?'#b5482a':'#c08a3e'" stroke-width="22" stroke-dasharray="110 70"/>
+                <text :x="(S.wallHov.h[0]+S.wallHov.h[1])/2" :y="S.wallHov.y-160" text-anchor="middle" font-size="190" :fill="S.wallHov.y<350||S.wallHov.y>S.D-350?'#b5482a':'#c08a3e'">{{ S.wallHov.y<350||S.wallHov.y>S.D-350 ? '외벽이에요' : '가로 '+((S.wallHov.h[1]-S.wallHov.h[0])/1000).toFixed(2)+'m' }}</text>
+                </template>
+                <template v-else>
+                <line :x1="S.wallHov.x" :y1="S.wallHov.v[0]" :x2="S.wallHov.x" :y2="S.wallHov.v[1]" :stroke="S.wallHov.x<350||S.wallHov.x>S.W-350?'#b5482a':'#c08a3e'" stroke-width="22" stroke-dasharray="110 70"/>
+                <text :x="S.wallHov.x+160" :y="(S.wallHov.v[0]+S.wallHov.v[1])/2" font-size="190" :fill="S.wallHov.x<350||S.wallHov.x>S.W-350?'#b5482a':'#c08a3e'">{{ S.wallHov.x<350||S.wallHov.x>S.W-350 ? '외벽이에요' : '세로 '+((S.wallHov.v[1]-S.wallHov.v[0])/1000).toFixed(2)+'m' }}</text>
+                </template>
+                <circle :cx="S.wallHov.x" :cy="S.wallHov.y" r="70" fill="#c08a3e"/>
+              </template>
+              <template v-if="S.wguide">
+                <line v-if="S.wguide.hz" :x1="S.wguide.a" :y1="S.wguide.at" :x2="S.wguide.b" :y2="S.wguide.at" stroke="#c08a3e" stroke-width="22" stroke-dasharray="110 70"/>
+                <line v-else :x1="S.wguide.at" :y1="S.wguide.a" :x2="S.wguide.at" :y2="S.wguide.b" stroke="#c08a3e" stroke-width="22" stroke-dasharray="110 70"/>
+              </template>
+            </g>
+            <g v-if="S.draft" pointer-events="none">
+              <rect :x="S.draft.x" :y="S.draft.y" :width="S.draft.w" :height="S.draft.h" fill="#2b2b2b" opacity="0.6"/>
+              <text :x="S.draft.x+S.draft.w/2" :y="S.draft.y+S.draft.h/2-180" text-anchor="middle" font-size="220" fill="#c08a3e">{{ (Math.max(S.draft.w,S.draft.h)/1000).toFixed(2) }}m</text>
+            </g>
+            <text :x="S.W/2" y="-330" text-anchor="middle" font-size="230" fill="#2b2b2b">{{ (S.W/1000).toFixed(1) }} m</text>
+            <text :x="S.rot?S.W+380:-380" :y="S.D/2" text-anchor="middle" font-size="230" fill="#2b2b2b" :transform="`rotate(-90 ${S.rot?S.W+380:-380} ${S.D/2})`">{{ (S.D/1000).toFixed(1) }} m</text>
+          </template>
+        </svg>
+
+        <!-- 선택한 가구 편집 -->
+        <div class="selbar" ref="selbarEl" @pointerdown="barDown" v-if="sel && !S.placing && !ui.menu" :class="{below:selPos.below}" :style="{left:selPos.x+'px',top:selPos.y+'px','--ax':selPos.ax+'px',visibility:selPos.ok?'visible':'hidden'}">
+          <span class="grip" title="잡고 끌면 이동">⠿</span><b class="nm">{{ selGroup ? (selGroup.gn||'세트')+' · '+(selGroup.w/1000).toFixed(1)+'×'+(selGroup.h/1000).toFixed(1)+'m' : sel.n }}</b>
+          <template v-if="sel.k==='door'"><label>폭<input type="number" step="50" :value="sel.dw" @change="doorNum('w',$event.target.value)"></label><label>{{ sel.hz ? '왼쪽에서' : '위에서' }}<input type="number" step="50" :value="doorPosV" @change="doorNum('p',$event.target.value)"></label></template>
+          <template v-if="!selGroup"><label v-if="sel.k!=='door'">{{ isW(sel) ? '길이' : '가로' }}<input type="number" step="50" :value="selLen" @change="selLen=$event.target.value"></label>
+          <label v-if="!isW(sel) && sel.k!=='door'">세로<input type="number" step="50" :value="selDep" @change="selDep=$event.target.value"></label></template>
+          <button @click="rotateSel">⟳ {{ sel.k==='door' ? '방향 바꾸기' : '회전' }}</button><button v-if="slotCount" class="fill" @click="fillChairs">의자 채우기 {{ slotCount }}</button><button v-if="prodOfSel" class="prodb" @click="openProd(prodOfSel)">TAVEN 제품</button><button @click="dupSel">복제</button><button v-if="selGroup" @click="ungroup" title="세트를 풀어 하나씩 움직이기">세트 풀기</button><button class="del" @click="delSel">{{ selGroup ? '세트 삭제' : '삭제' }}</button>
+        </div>
+        <div class="guide" v-if="ui.guide && !S.placing">
+          <b>처음이세요? 3단계면 끝나요</b>
+          <ol><li>위 검색창에 <b>주소</b>를 넣거나 왼쪽에 <b>평수</b>를 적어요</li><li>오른쪽 <b>추천 세트</b>를 누르고 도면을 클릭해요</li><li>다 됐으면 <b>견적 상담</b>을 눌러요</li></ol>
+          <button @click="closeGuide">알겠어요</button>
+        </div>
+        <div class="restored" v-if="ui.restored && !ui.guide && !sel">전에 만들던 배치를 불러왔어요 <button @click="freshStart">새로 시작</button><button class="x" @click="ui.restored=false">✕</button></div>
+        <div class="emptyhint" v-if="ui.step===2 && !S.placing && !S.items.some(o=>!isStr(o))"><b>아직 가구가 없어요</b><span>{{ ui.coarse ? '아래' : '오른쪽' }} <b>가구 고르고 배치</b>에서 넣을 가구 수를 정하고<br>아래 배치 버튼(기본·랜덤·최대한 많이)을 눌러주세요</span></div>
+        <div class="modehint" v-if="S.mode==='door'">문을 달 벽 근처를 {{ ui.coarse ? '눌러' : '클릭해' }} 주세요 · 다시 누르면 취소</div>
+        <div class="modehint" v-if="/^wall/.test(S.mode)">{{ S.mode==='wallH' ? '가로 벽' : '세로 벽' }} · {{ ui.coarse ? '톡 누르면 점선 폭 전체 · 끌면 원하는 길이' : '클릭하면 점선 폭 전체 · 끌면 원하는 길이 · Esc 끝' }}</div>
+
+        <button class="go3d" @click="to3D">3D로 보기<small>입체로 확인</small></button>
+        <div class="zoom">
+          <button @click="zoomBy(0.8)" title="확대">＋</button>
+          <button @click="zoomBy(1.25)" title="축소">－</button>
+          <button @click="fitView" title="전체 보기">⤢</button>
+        </div>
+        <div class="warns" v-if="S.warn.length || bad.size">
+          <div v-for="w in S.warn">{{ w }}</div>
+          <div v-if="bad.size">겹치거나 벽 밖으로 나간 가구가 {{ bad.size }}개 있어요 (빨간 테두리)</div>
+        </div>
+      </div>
+      <div class="foot">
+        자석: 의자는 책상 앞에, 가구는 벽·다른 가구 옆에 자동으로 붙어요 (Alt 누르면 자유 배치) · 책상을 옮기면 의자도 같이 따라와요 · 빈 곳을 끌면 화면 이동, 휠로 확대 ·
+        <a href="#" @click.prevent="ui.help=!ui.help">단축키</a>
+        <span v-if="ui.help" class="keys">방향키 이동 · M 자석 켜기/끄기 · H 가로 벽 · V 세로 벽 · D 문 추가 · R 회전 · Ctrl+D 복제 · Delete 삭제 · Ctrl+Z 되돌리기  · Esc 취소</span>
+      </div>
+    </section>
+
+    <!-- 오른쪽: 가구 · 내 배치 · 상담 -->
+    <aside class="side right">
+      <div class="block" v-if="ui.step===1">
+        <h3>1단계 · 벽 그리기</h3>
+        <ol class="howto"><li>위 검색창에 <b>주소</b>를 넣거나 왼쪽에 <b>평수</b>를 적어요</li><li>도면 위 <b>가로 벽 / 세로 벽</b>을 누르고 도면을 클릭하면 점선 폭 전체로 벽이 생겨요</li><li><b>문 추가</b>로 출입문 위치를 맞춰요 (문을 누르면 폭·위치를 mm로 입력)</li><li>도면 사진이 있으면 왼쪽 <b>도면 사진 올리기</b>로 벽·문·기둥을 자동으로 넣어요</li><li><b>벽 완료 · 다음</b>을 누르고 업종·인원으로 가구를 고르면 벽에 맞춰 놓아드려요</li></ol>
+        <p class="hint small">그린 벽 {{ S.items.filter(o=>o.k==='iwall').length }}개 · 문 {{ S.items.filter(o=>o.k==='door').length }}개</p>
+        <div class="detbox" v-if="ui.detect">
+          <template v-if="ui.detect.low"><b>자동으로 찾지 않았어요</b><p>도면 사진이 작아서(사진 1칸 = 약 {{ ui.detect.mmpp }}mm) 벽과 문을 정확히 구분할 수 없어요. 호실 부분만 크게 확대해 캡처한 사진을 올리거나, 깔린 사진을 보면서 벽·문을 직접 그려주세요.</p></template>
+          <template v-else-if="ui.detect.noisy"><b>자동 결과를 넣지 않았어요</b><p>도면에 글씨·가구 선이 많아 벽을 확실히 구분하지 못했어요. 깔린 사진을 보면서 직접 그려주세요.</p></template>
+          <template v-else><b>도면에서 찾은 것</b><p>벽 {{ ui.detect.w }}개 · 문 {{ ui.detect.d }}개 · 기둥 {{ ui.detect.c }}개. 사진과 겹쳐 보고 틀린 곳은 눌러서 옮기거나 지워주세요. 문은 누르면 폭·위치를 mm로 고칠 수 있어요.</p><button class="btn ghost sm" @click="undo();ui.detect=null">자동 결과 취소</button></template>
+        </div>
+        <button class="btn gold wide" @click="nextStep">벽 완료 · 가구 배치로</button>
+      </div>
+      <div class="block picks" v-if="ui.step===2">
+        <h3>빠른 시작</h3>
+        <div class="ppl">
+          <span class="pl">직원</span>
+          <span class="q"><button @click="setPpl(-1)" aria-label="인원 빼기">−</button><input type="number" inputmode="numeric" min="1" max="120" v-model.number="ui.ppl" aria-label="직원 수"><button @click="setPpl(1)" aria-label="인원 더하기">+</button></span>
+          <button class="btn gold" @click="byPeople">인원에 맞게 배치</button>
+        </div>
+        <div class="tpls">
+          <button v-for="(t,ti) in TPLS" :key="'tp'+ti" class="tpl" @click="useTpl(t)"><b>{{ t[0] }}</b><small>{{ t[1] }}</small></button>
+        </div>
+        <h3 class="mt">가구 직접 고르고 배치</h3>
+        <p class="hint small">넣을 가구 수를 직접 고르세요. 버튼을 누르기 전에는 가구가 놓이지 않아요. 벽·문·의자 뒤 통로({{ f.aisle }}m)를 피해서 공간에 맞게 놓아드려요.</p>
+        <div class="pk" v-for="u in UNITS" :key="u[0]" :class="{has:ui.picks[u[0]]}">
+          <span class="pn"><b>{{ u[1] }}</b><small>{{ unitSize(u[0]) }}{{ u[2] ? ' · '+u[2]+'석' : '' }}</small></span>
+          <span class="q"><button @click="addPick(u[0],-1)" aria-label="빼기">−</button><b>{{ ui.picks[u[0]] || 0 }}</b><button @click="addPick(u[0],1)" aria-label="더하기">+</button></span>
+        </div>
+        <div class="pksum">좌석 <b>{{ pickSeats }}석</b> · 총 {{ pickTotal }}묶음</div>
+        <div class="packbtns">
+          <button class="pb" :class="{on:ui.packMode==='each'}" @click="relayout('each')"><b>기본 배치</b><small>방마다 1개씩, 방 가운데에</small></button>
+          <button class="pb" :class="{on:ui.packMode==='rand'}" @click="relayout('rand')"><b>랜덤 배치</b><small>방 크기에 맞게 · 누를 때마다 새로</small></button>
+          <button class="pb" :class="{on:ui.packMode==='max'}" @click="relayout('max')"><b>최대한 많이</b><small>들어가는 만큼 빽빽하게</small></button>
+        </div>
+      </div>
+      <div class="block" v-if="ui.step>1">
+        <h3>{{ ui.step===3 ? '파티션 추가' : '가구 하나씩 추가' }}</h3>
+        <div class="cats" v-if="ui.step===2">
+          <template v-for="(c,ci) in CAT" :key="ci"><button v-if="ci!==PCAT" :class="{on:ui.cat===ci}" @click="ui.cat=ci">{{ c[0] }}</button></template>
+        </div>
+        <div class="recs" v-if="recs.length">
+          <div class="rt">★ 지금 배치에 맞는 추천</div>
+          <button v-for="(r,ri) in recs" :key="'r'+ri" class="ritem" :class="{on:S.placing && S.placing.key==='r'+ui.cat+'-'+ri}" @click="startRec(ri)">
+            <svg viewBox="0 0 48 48" class="pic"><template v-for="(ic,ii) in icon(r[0])" :key="ii"><ellipse v-if="ic.k==='round'" :cx="ic.x+ic.w/2" :cy="ic.y+ic.h/2" :rx="ic.w/2" :ry="ic.h/2" :fill="ic.fill" :stroke="ic.stroke" stroke-width="1.2"/><rect v-else :x="ic.x" :y="ic.y" :width="ic.w" :height="ic.h" :rx="ic.rx" :fill="ic.fill" :stroke="ic.stroke" stroke-width="1.2"/></template></svg>
+            <span class="rx"><b>{{ palName(r[0]) }} <em>{{ palSize(r[0]) }}</em></b><small>{{ r[1] }}</small></span>
+            <span class="radd">놓기</span>
+          </button>
+        </div>
+        <div class="rt2" v-if="recs.length">전체 사이즈</div>
+        <div class="pal">
+          <button v-for="(p,pi) in CAT[ui.cat][1]" :key="pi" class="pitem" :class="{on:S.placing && S.placing.key===ui.cat+'-'+pi}" @click="startPlace(ui.cat,pi)">
+            <svg viewBox="0 0 48 48" class="pic"><template v-for="(ic,ii) in icon(p)" :key="ii"><ellipse v-if="ic.k==='round'" cx="24" cy="24" :rx="ic.w/2" :ry="ic.h/2" :fill="ic.fill" :stroke="ic.stroke" stroke-width="1.2"/><rect v-else :x="ic.x" :y="ic.y" :width="ic.w" :height="ic.h" :rx="ic.rx" :fill="ic.fill" :stroke="ic.stroke" stroke-width="1.2"/></template></svg>
+            <span class="pn">{{ palName(p) }}</span>
+            <span class="ps">{{ palSize(p) }}</span>
+          </button>
+        </div>
+        <p class="hint small" v-if="ui.step===3">풀커버는 책상 사이에 넣으면 건너편 책상을 두께(500mm)만큼 밀어요. 반커버는 책상을 밀지 않아요.</p>
+        <p class="hint small" v-else>어렵다면 <b>추천 세트</b>를 골라 보세요. 책상과 의자가 한 번에 놓여요. 누른 뒤 도면을 클릭하면 끝 (R 돌리기 · Esc 취소). 사이즈는 실제 판매 가구의 대표 규격이에요.</p>
+      </div>
+
+      <div class="block">
+        <h3>내가 넣은 가구 <small v-if="addedTotal">총 {{ addedTotal }}개</small></h3>
+        <div v-if="addedTotal" class="rows">
+          <div class="r" v-for="(c,n) in added" :key="n"><span>{{ n }}</span><span class="q">{{ c }}개<button @click="removeOne(n)" title="하나 빼기">－</button></span></div>
+        </div>
+        <p v-else class="hint small">아직 직접 넣은 가구가 없어요.</p>
+      </div>
+
+      <div class="block">
+        <h3>전체 배치</h3>
+        <div class="rows">
+          <div class="r" v-for="(c,n) in groups" :key="n"><span>{{ n }}</span><span class="q">{{ fmtQty(n,c) }}</span></div>
+          <p v-if="!S.items.length" class="hint small">가구가 없어요</p>
+        </div>
+        <div class="tprod" v-if="planKinds.length">
+          <div class="qt">TAVEN 제품으로 골라보기</div>
+          <p class="hint small">도면의 가구를 실제 TAVEN 제품으로 고르면 상담 때 함께 전달돼요.</p>
+          <button class="pr" v-for="k in planKinds" :key="'p'+k" @click="openProd(k)">
+            <img v-if="prodPick[k]" :src="prodPick[k].img" alt="" loading="lazy"><span class="ph" v-else>+</span>
+            <span class="pt"><b>{{ PROD[k].n }}</b><small>{{ prodPick[k] ? prodPick[k].name : '제품 고르기' }}</small></span><span class="go">›</span>
+          </button>
+          <a class="shoplink" :href="'https://taven.co.kr/'" target="_blank" rel="noopener">TAVEN 쇼핑몰 전체 보기 ↗</a>
+        </div>
+        <div class="quote">
+          <div class="qt">이 배치, 얼마일까요?</div>
+          <p>가구 금액은 공간 조건·수량·설치 환경에 따라 달라져요. 배치도를 보면서 상담으로 정확하게 안내해 드려요.</p>
+          <button class="btn gold wide" @click="callNow">전화로 견적 상담</button>
+          <button class="btn dark wide" @click="ui.lead=true">방문 상담 요청</button>
+          <div class="two qx"><button class="btn ghost" @click="printPlan">품목리스트·PDF</button><button class="btn ghost" @click="copyLink">배치도 링크 공유</button></div>
+        </div>
+      </div>
+    </aside>
+  </div>
+
+  <div class="mbar">
+    <template v-if="ui.fin"><button class="btn ghost" @click="copyLink">링크 공유</button><button class="btn dark" @click="to3D">3D</button><button class="btn gold" @click="ui.lead=true">견적 상담</button></template>
+    <template v-else-if="ui.step===1"><button class="btn ghost" :class="{on:S.mode==='wallH'}" @click="setMode(S.mode==='wallH'?'select':'wallH');goCanvas()">가로 벽</button><button class="btn ghost" :class="{on:S.mode==='wallV'}" @click="setMode(S.mode==='wallV'?'select':'wallV');goCanvas()">세로 벽</button><button class="btn ghost" :class="{on:S.mode==='door'}" @click="setMode(S.mode==='door'?'select':'door');goCanvas()">문</button><button class="btn gold" @click="nextStep">다음 →</button></template>
+    <template v-else><button class="btn ghost" @click="goPicks">{{ ui.step===2 ? '가구 고르기' : '파티션 고르기' }}</button><button class="btn dark" @click="to3D">3D</button><button class="btn gold" @click="nextStep">{{ ui.step===2 ? '다음 →' : '완료' }}</button></template>
+  </div>
+
+  <div class="pbadge" v-if="S.placing && !ui.coarse" :style="{left:ui.badge.x+'px',top:ui.badge.y+'px'}">{{ S.placing.n }} · 클릭해서 놓기</div>
+  <div class="mback" v-if="ui.menu" @pointerdown.self="closeMenu" @contextmenu.prevent="closeMenu">
+    <div class="pmenu" :style="{left:ui.menu.x+'px',top:ui.menu.y+'px'}">
+      <div class="pmt">{{ ui.menu.name }}</div>
+      <template v-if="ui.menu.kids.length">
+        <button @click="menuCopy(true)"><i>⧉</i>{{ ui.menu.grp ? '세트 통째로 복사' : '의자까지 복사' }}<small>{{ ui.menu.kids.length+1 }}개</small></button>
+        <button @click="menuCopy(false)"><i>⧉</i>이것만 복사</button>
+      </template>
+      <button v-else @click="menuCopy(false)"><i>⧉</i>복사</button>
+      <button @click="menuRot"><i>⟳</i>회전</button>
+      <template v-if="ui.menu.kids.length">
+        <button class="del" @click="menuDel(true)"><i>🗑</i>{{ ui.menu.grp ? '세트 통째로 삭제' : '의자까지 삭제' }}</button>
+        <button class="del" @click="menuDel(false)"><i>🗑</i>이것만 삭제</button>
+      </template>
+      <button v-else class="del" @click="menuDel(false)"><i>🗑</i>삭제</button>
+    </div>
+  </div>
+  <div class="toast" :class="{on:ui.toastOn}">{{ ui.toast }}</div>
+
+  <!-- 3D: 새 창 대신 같은 화면 위에 -->
+  <div class="v3d" v-if="ui.v3d">
+    <div class="v3dbar"><button class="btn gold" @click="ui.v3d=null">← 2D 도면으로</button><span>3D에서 둘러보기 · 끌면 회전, 두 손가락으로 확대</span><button class="btn ghost" @click="open3DTab">크게 보기</button></div>
+    <iframe :src="ui.v3d" title="3D 보기" allow="fullscreen"></iframe>
+  </div>
+
+  <div class="modal" v-if="ui.aisle" @click.self="ui.aisle=null">
+    <div class="sheet aislebox">
+      <div class="aico">!</div>
+      <h3>이동경로 확보 공간이 부족합니다</h3>
+      <p class="hint">의자 뒤 통로가 <b>{{ (ui.aisle.free/1000).toFixed(2) }}m</b>예요. 지정한 기준은 <b>{{ f.aisle }}m</b>예요.<br>도면의 빨간 표시를 보고 책상을 조금 옮겨주세요.</p>
+      <div class="two btns"><button class="btn gold" @click="ui.aisle=null">확인</button><button class="btn ghost" @click="undoAisle">놓기 전으로</button></div>
+    </div>
+  </div>
+  <div class="modal" v-if="ui.cal">
+    <div class="sheet calsheet">
+      <h3>도면을 실제 크기에 맞추기</h3>
+      <p class="hint" v-if="ui.cal.pts.length===0"><b>1.</b> 우리 사무실(호실)의 <b>왼쪽 위 안쪽 모서리</b>를 눌러주세요. (벽 두께 안쪽)</p>
+      <p class="hint" v-else-if="ui.cal.pts.length===1"><b>2.</b> 이제 <b>오른쪽 아래 안쪽 모서리</b>를 눌러주세요.</p>
+      <p class="hint" v-else>호실 면적 <b>{{ f.area }}㎡</b>에 맞춰 계산했어요. 도면에 적힌 치수를 알면 한 변만 넣어도 더 정확해져요.</p>
+      <div class="calimg" @click="calClick">
+        <img :src="ui.cal.src" alt="도면">
+        <div v-if="ui.cal.pts.length===2" class="calbox" :style="{left:ui.cal.pts[0][0]*100+'%',top:ui.cal.pts[0][1]*100+'%',width:(ui.cal.pts[1][0]-ui.cal.pts[0][0])*100+'%',height:(ui.cal.pts[1][1]-ui.cal.pts[0][1])*100+'%'}"></div>
+        <i v-for="(p,k) in ui.cal.pts" :key="k" class="calpt" :style="{left:p[0]*100+'%',top:p[1]*100+'%'}">{{ k+1 }}</i>
+      </div>
+      <div class="two" v-if="ui.cal.pts.length===2">
+        <label>가로 (m)<input type="number" step="0.05" :value="(ui.cal.W/1000).toFixed(2)" @change="calLen('W',$event.target.value)"></label>
+        <label>세로 (m)<input type="number" step="0.05" :value="(ui.cal.D/1000).toFixed(2)" @change="calLen('D',$event.target.value)"></label>
+      </div>
+      <label class="chk small" v-if="ui.cal.pts.length===2"><input type="checkbox" v-model="ui.cal.auto"> 벽·문·기둥 자동으로 찾기</label>
+      <div class="two btns"><button class="btn gold" :disabled="ui.cal.pts.length<2" @click="calApply">이대로 맞추기</button><button class="btn ghost" @click="ui.cal.pts=[]">다시 찍기</button></div>
+      <p class="hint small"><a href="#" @click.prevent="calPlain">맞추지 않고 사진만 깔기</a> · <a href="#" @click.prevent="ui.cal=null">취소</a></p>
+    </div>
+  </div>
+  <div class="modal" v-if="prodSheet" @click.self="ui.prod=null">
+    <div class="sheet prodsheet">
+      <div class="phd"><h3>{{ prodSheet.n }} · TAVEN 제품</h3><button class="x" @click="ui.prod=null" aria-label="닫기">✕</button></div>
+      <p class="hint small">마음에 드는 제품을 고르면 상담 요청·품목리스트에 함께 들어가요. 금액은 수량·설치 조건에 맞춰 상담으로 안내해 드려요.</p>
+      <p v-if="prodSheet.busy" class="hint">TAVEN 쇼핑몰에서 제품을 불러오고 있어요...</p>
+      <p v-else-if="prodSheet.err" class="hint">제품을 불러오지 못했어요. 아래 버튼으로 쇼핑몰에서 바로 보세요.</p>
+      <div class="pgrid" v-else>
+        <div class="pc" v-for="p in prodSheet.list" :key="p.no" :class="{on: prodPick[prodSheet.k] && prodPick[prodSheet.k].no===p.no}">
+          <button class="pimg" @click="choose(prodSheet.k,p)"><img :src="p.img" :alt="p.name" loading="lazy"><span class="ck" v-if="prodPick[prodSheet.k] && prodPick[prodSheet.k].no===p.no">✓ 선택됨</span></button>
+          <div class="pn">{{ p.name }}</div>
+          <div class="pa"><button @click="choose(prodSheet.k,p)">{{ prodPick[prodSheet.k] && prodPick[prodSheet.k].no===p.no ? '선택 취소' : '선택' }}</button><a :href="prodUrl(p.no)" target="_blank" rel="noopener">상세 ↗</a></div>
+        </div>
+      </div>
+      <div class="two btns"><a class="btn ghost" :href="prodSheet.all" target="_blank" rel="noopener">쇼핑몰에서 더 보기 ↗</a><button class="btn gold" @click="ui.prod=null">완료</button></div>
+    </div>
+  </div>
+  <div class="modal" v-if="ui.lead" @click.self="ui.lead=false">
+    <div class="sheet">
+      <h3>상담 요청</h3>
+      <p class="hint">지금 만든 배치도와 품목리스트가 함께 전달돼요. 확인 후 연락드릴게요.</p>
+      <div class="leadlist" v-if="Object.keys(groups).length"><b>함께 보내는 품목</b><span v-for="(c,n) in groups" :key="'l'+n">{{ n }} {{ fmtQty(n,c) }}</span><template v-for="k in planKinds" :key="'lp'+k"><span v-if="prodPick[k]" class="lp">TAVEN {{ prodPick[k].name }}</span></template></div>
+      <label>이름 / 회사명<input type="text" v-model="lead.name" placeholder="홍길동 / ○○세무회계"></label>
+      <label>연락처<input type="tel" v-model="lead.tel" placeholder="010-0000-0000"></label>
+      <label>원하는 상담<select v-model="lead.type"><option>방문 상담 (현장)</option><option>매장 방문</option><option>전화 상담</option></select></label>
+      <label>희망 날짜·시간<input type="text" v-model="lead.when" placeholder="예) 다음 주 화요일 오후"></label>
+      <label>요청 사항<textarea rows="3" v-model="lead.memo" placeholder="입주 예정일, 원하는 분위기 등"></textarea></label>
+      <label class="chk small"><input type="checkbox" v-model="lead.agree"> 상담을 위한 개인정보(이름·연락처) 수집·이용에 동의합니다.</label>
+      <div class="two btns"><button class="btn gold" @click="sendLead">상담 요청하기</button><button class="btn ghost" @click="ui.lead=false">닫기</button></div>
+      <p class="hint small">버튼을 누르면 내용이 복사되고 문의 게시판이 열려요. 붙여넣고 <b>비밀글</b>로 등록해 주세요.</p>
+    </div>
+  </div>
+</div>
+</script>
+<script src="app.js?v=38"></script>
+</body>
+</html>
