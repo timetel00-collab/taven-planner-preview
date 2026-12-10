@@ -503,6 +503,7 @@ createApp({
     const gridY = computed(() => { const a = []; for (let y = 1000; y < S.D; y += 1000) a.push(y); return a; });
     const doorX = computed(() => S.items.some(t => t.n === '수납장' && (S.rot ? t.y < 10 : t.x < 10)) ? 1500 : 600);
     const seats = computed(() => S.items.filter(t => t.k === 'desk').length);
+    const rep = computed(() => { const m2 = S.W * S.D / 1e6, n = seats.value, per = n ? m2 / n : 0; const lv = !n ? '' : per < 5 ? '빽빽해요' : per < 9 ? '적당해요' : '여유 있어요'; const pos = !n ? 0 : Math.max(3, Math.min(97, (per - 3) / (13 - 3) * 100)); return { m2, py: m2 / 3.3058, n, per, perPy: per / 3.3058, lv, pos, cls: per < 5 ? 'd' : per < 9 ? 'e' : 's', free: Math.max(0, 100 - fp.value) }; });
     const fp = computed(() => S.W ? S.items.reduce((a, t) => a + (isW(t) || t.k === 'door' || t.k === 'col' ? 0 : t.w * t.h), 0) / (S.W * S.D) * 100 : 0);
     const groups = computed(() => { const g = {}; S.items.forEach(t => { if (t.k === 'door' || t.k === 'col') return; const key = t.k === 'wall' ? '풀커버 파티션' : t.k === 'hwall' ? '반커버 파티션' : t.k === 'iwall' ? '벽' : t.n; g[key] = (g[key] || 0) + (isW(t) ? Math.max(t.w, t.h) / 1000 : 1); }); return g; });
     const added = computed(() => { const g = {}; S.items.forEach(t => { if (!t.u || isStr(t)) return; const key = t.k === 'iwall' ? '벽' : t.n; g[key] = (g[key] || 0) + 1; }); return g; });
@@ -1184,7 +1185,7 @@ createApp({
       });
       const P3 = { v: 1, name: S.addr ? S.addr.slice(0, 40) : '내 사무실', walls, openings, rooms: [{ id: id(), name: '사무실', pts, floor: 'carpet', walls: ids }], items, wallColor: 'white', bg: null, addr: S.addr || '' };
       const code = 'j' + btoa(unescape(encodeURIComponent(JSON.stringify(P3)))).replace(/\+/g, '-').replace(/\//g, '_').replace(/=+$/, '');
-      const url = new URL('../3d/?v=59', location.href).href + '#d=' + code;
+      const url = new URL('../3d/?v=60', location.href).href + '#d=' + code;
       ui.v3d = url; S.sel = -1; /* 새 창 대신 같은 화면 위에 3D를 열기 */
     }
     function open3DTab() { const u = ui.v3d; if (u) window.open(u, '_blank'); }
@@ -1278,6 +1279,7 @@ createApp({
     onBeforeUnmount(() => { document.removeEventListener('keydown', onKey); document.removeEventListener('pointermove', onDocMove); });
 
     return {
+      rep,
       mp, openMap, mapSearch, mapGo, mapUse, quickStart, LIB, libList, libPy, libThumb, thumbFill, loadLib, useRec,
       planQuery, calClick, calLen, calPlain, calApply, detectPlan, bgRect, doorPosV, doorNum, isBlk, isStr,
       PROD, prodPick, planKinds, prodSheet, openProd, prodOfSel, choose, prodUrl, cateUrl,

@@ -16,7 +16,7 @@
 <meta name="twitter:card" content="summary_large_image">
 <link rel="preconnect" href="https://cdn.jsdelivr.net">
 <link rel="stylesheet" href="https://cdn.jsdelivr.net/gh/orioncactus/pretendard@v1.3.9/dist/web/variable/pretendardvariable.min.css">
-<link rel="stylesheet" href="style.css?v=57">
+<link rel="stylesheet" href="style.css?v=60">
 <script src="https://cdn.jsdelivr.net/npm/vue@3.4.38/dist/vue.global.prod.js"></script>
 </head>
 <body>
@@ -106,10 +106,20 @@
         </div>
         <label>의자 크기<select v-model.number="f.chairS" @change="onSize"><option :value="550">컴팩트 (550)</option><option :value="620">표준 (620)</option><option :value="700">중역·대형 (700)</option></select></label>
       </div>
-      <div class="stat">
-        <div><span>좌석</span><b>{{ ui.step===1 ? '-' : seats+'석' }}</b></div>
-        <div><span>가구 점유</span><b :class="{warn:fp>45}">{{ fp.toFixed(0) }}%</b></div>
-        <div><span>추정 크기</span><b>{{ (S.W/1000).toFixed(1) }}×{{ (S.D/1000).toFixed(1) }}m</b></div>
+      <div class="rep">
+        <div class="rh"><b>공간 리포트</b><span>배치에 따라 바로 바뀌어요</span></div>
+        <div class="rgrid">
+          <div><span>좌석</span><b>{{ ui.step===1 ? '-' : rep.n+'석' }}</b></div>
+          <div><span>1인당 면적</span><b>{{ ui.step===1 || !rep.n ? '-' : rep.per.toFixed(1)+'㎡' }}</b><i v-if="ui.step!==1 && rep.n">{{ rep.perPy.toFixed(1) }}평</i></div>
+          <div><span>전체 면적</span><b>{{ rep.m2.toFixed(0) }}㎡</b><i>{{ rep.py.toFixed(1) }}평 · {{ (S.W/1000).toFixed(1) }}×{{ (S.D/1000).toFixed(1) }}m</i></div>
+          <div><span>빈 공간·통로</span><b :class="{warn:fp>45}">{{ rep.free.toFixed(0) }}%</b><i>가구 {{ fp.toFixed(0) }}%</i></div>
+        </div>
+        <div class="dens" v-if="ui.step!==1 && rep.n">
+          <div class="dl"><span>공간 여유</span><b :class="rep.cls">{{ rep.lv }}</b></div>
+          <div class="bar"><em :style="{left:rep.pos+'%'}"></em></div>
+          <div class="dk"><span>빽빽</span><span>적당</span><span>여유</span></div>
+        </div>
+        <p class="rnote">참고용 수치예요. 정확한 배치는 상담 때 함께 맞춰 드려요.</p>
       </div>
     </aside>
 
@@ -514,6 +524,6 @@
   </div>
 </div>
 </script>
-<script src="app.js?v=59"></script>
+<script src="app.js?v=60"></script>
 </body>
 </html>
