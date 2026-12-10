@@ -435,7 +435,7 @@
             <rect :width="p.W" :height="p.D" fill="#fffdf8" stroke="#2b2b2b" :stroke-width="Math.max(p.W,p.D)/70"/>
             <rect v-for="(t,k) in libThumb(p, ui.libTab==='rec')" :key="k" :x="t.x" :y="t.y" :width="t.w" :height="t.h" :fill="thumbFill(t)" :stroke="t.k==='door'?'#c08a3e':(/wall|col/.test(t.k)?'none':'#8a6f4e')" :stroke-width="t.k==='door'?Math.max(p.W,p.D)/150:Math.max(p.W,p.D)/400"/>
           </svg>
-          <span class="lk">{{ p.kind }} · {{ libPy(p) }}평</span>
+          <span class="lk">{{ p.kind }} · {{ libPy(p) }}평<i class="lbest" v-if="ui.libTab==='rec' && p.best">대표 예시</i></span>
           <b>{{ ui.libTab==='plan' ? p.name : p.rec[0] }}</b>
           <span class="ln">{{ ui.libTab==='plan' ? (p.W/1000).toFixed(1)+'×'+(p.D/1000).toFixed(1)+'m · '+p.note : p.rec[1] }}</span>
           <span class="lgo">{{ ui.libTab==='plan' ? '이 도면으로 시작' : '이 배치로 시작' }}</span>

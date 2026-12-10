@@ -369,3 +369,4 @@ label.chk input{accent-color:var(--ac);width:16px;height:16px}
 .libcard .ln{font-size:12.5px;color:#6b6259;line-height:1.45}
 .libcard .lgo{margin-top:6px;font-size:13px;font-weight:700;color:#8a6f4e}
 @media (max-width:520px){.libgrid{grid-template-columns:1fr 1fr;gap:8px}.lthumb{height:96px}.libcard{padding:8px}.libcard b{font-size:13px}}
+.libcard .lbest{font-style:normal;margin-left:6px;padding:1px 7px;border-radius:20px;background:#8a6f4e;color:#fff;font-size:11px;font-weight:700}
