@@ -20,7 +20,7 @@
 <meta name="twitter:card" content="summary_large_image">
 <link rel="preconnect" href="https://cdn.jsdelivr.net">
 <link rel="stylesheet" href="https://cdn.jsdelivr.net/gh/orioncactus/pretendard@v1.3.9/dist/web/variable/pretendardvariable.min.css">
-<link rel="stylesheet" href="style.css?v=77">
+<link rel="stylesheet" href="style.css?v=78">
 <script src="https://cdn.jsdelivr.net/npm/vue@3.4.38/dist/vue.global.prod.js"></script>
 </head>
 <body>
@@ -152,7 +152,8 @@
 
     <!-- 가운데: 도면 -->
     <section class="stage">
-      <div class="steps">
+      <button v-if="ui.coarse && !seats && !ui.fin" type="button" class="mstart" @click="goEasy"><b>✍ 평수·인원만 적으면 끝</b><span>예: "30평에 12명" → 책상·회의실까지 자동 배치</span><i>›</i></button>
+<div class="steps">
         <button v-for="(s,si) in STEPS" :key="si" class="stp" :class="{on:ui.step===si+1, done:ui.done[si], lock:!canGo(si+1)}" :disabled="!canGo(si+1)" @click="goStep(si+1)">
           <i>{{ ui.done[si] && ui.step!==si+1 ? '✓' : si+1 }}</i><span>{{ s }}</span>
         </button>
@@ -551,7 +552,7 @@
   </div>
 </div>
 </script>
-<script src="app.js?v=77"></script>
-<script src="easy.js?v=77" data-page="quick"></script>
+<script src="app.js?v=78"></script>
+<script src="easy.js?v=78" data-page="quick"></script>
 </body>
 </html>

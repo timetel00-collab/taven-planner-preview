@@ -415,3 +415,6 @@ body.dropping::after{content:'여기에 놓으면 도면 사진으로 올려요'
 .pcpaste{margin:6px 0;color:#7a5a2a}
 .mbar .ezgo{border-color:#d6ab68;color:#8a6428;font-weight:700}
 .repnote{display:block;font-style:normal;font-size:10.5px;color:#9a8f80;margin-top:2px;line-height:1.35}
+@media(max-width:760px){.search{box-sizing:border-box;min-width:0;padding:4px 4px 4px 8px}.search .btn{padding:8px 9px;font-size:12.5px}.search input{font-size:14px;padding:8px 6px}.search .sicon{display:none}}
+.mstart{display:flex;flex-wrap:wrap;align-items:center;gap:2px 8px;width:100%;box-sizing:border-box;margin:0 0 10px;padding:13px 14px;border:1.5px solid #d6ab68;border-radius:14px;background:linear-gradient(135deg,#fffaf1,#f6ead4);color:#26241f;text-align:left;font:inherit;cursor:pointer;box-shadow:0 3px 12px rgba(184,134,63,.18)}
+.mstart b{font-size:16px;flex:1 1 70%}.mstart span{order:3;flex-basis:100%;font-size:12.5px;color:#7a5a2a}.mstart i{font-style:normal;font-size:22px;color:#b8863f}

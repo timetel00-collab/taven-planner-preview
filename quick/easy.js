@@ -20,12 +20,12 @@
   }[PAGE] || [];
 
   const css = `
-  #ezbar{position:fixed;left:12px;bottom:12px;z-index:9000;display:flex;gap:6px}
+  #ezbar{position:fixed;left:12px;bottom:12px;z-index:85;display:flex;gap:6px}
   #ezbar button{font:600 14px/1 'Pretendard Variable',Pretendard,'Malgun Gothic',sans-serif;padding:10px 13px;border-radius:999px;border:1px solid #d9cfc0;background:rgba(255,255,255,.96);color:#26241f;cursor:pointer;box-shadow:0 3px 12px rgba(0,0,0,.12)}
   #ezbar button.on{background:#26241f;color:#f3e3c4;border-color:#26241f}
   #ezbar.inhdr{position:static;margin:0 6px;box-shadow:none}#ezbar.inhdr button{background:transparent;color:#f1ece3;border-color:rgba(255,255,255,.28);box-shadow:none;padding:8px 11px;font-size:13px}#ezbar.inhdr button.on{background:#c79a55;color:#fff}
   @media(min-width:1100px){#ezbar.pq{left:auto;right:236px;bottom:auto;top:13px}#ezbar.pq button{padding:9px 12px;font-size:13px}}
-  @media(max-width:760px){#ezbar{bottom:74px;left:8px}#ezbar button{padding:9px 11px;font-size:14px;min-width:44px;min-height:44px}#ezbar button span{display:none}#ezbox{bottom:10px}#ezbox .t{font-size:17px}#ezbox button{padding:12px 14px}}
+  @media(max-width:760px){#ezbar{bottom:74px;left:8px}#ezbar button{padding:9px 11px;font-size:14px;min-width:44px;min-height:44px}#ezbar button span{display:none}#ezbar.inhdr button{min-width:0;min-height:0;padding:6px 9px;font-size:13px}#ezbox{bottom:10px}#ezbox .t{font-size:17px}#ezbox button{padding:12px 14px}}
   .ezhi{outline:4px solid #d6ab68!important;outline-offset:3px;border-radius:10px;animation:ezp 1.4s ease-in-out infinite;position:relative;z-index:8000}
   @keyframes ezp{50%{outline-color:#f0d49d}}
   #ezbox{position:fixed;left:50%;bottom:16px;transform:translateX(-50%);z-index:9500;width:min(560px,calc(100% - 20px));background:#26241f;color:#fff;border-radius:16px;padding:16px 18px 14px;box-shadow:0 10px 36px rgba(0,0,0,.35);font-family:'Pretendard Variable',Pretendard,'Malgun Gothic',sans-serif}
