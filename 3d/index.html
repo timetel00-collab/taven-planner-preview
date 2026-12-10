@@ -990,7 +990,7 @@ buildLib();new ResizeObserver(()=>render2D()).observe(svg);
   const cur=localStorage.getItem('taven3d_cur');if(cur){try{P=JSON.parse(cur);if(P.walls.length){changed();fit();return;}}catch(e){}}
   P=blank();changed();openM('mStart');
 })();
-window.__T=()=>({P,sel,view,T,setView,autoLayout,itemAct,makeOffice,genLayout,clashes,fit});
+window.__T=()=>({P,sel,view,T,setView,autoLayout,itemAct,makeOffice,genLayout,clashes,fit,goTo,setGhost,NAV,navGrid,navFind,rebuild3D,renderShot,changed:typeof changed==="function"?changed:null});
 </script>
 <script src="../quick/easy.js?v=75" data-page="3d"></script>
 </body>
