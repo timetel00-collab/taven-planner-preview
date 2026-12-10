@@ -774,14 +774,14 @@ function shotViews(){const c=T.center,R=T.R||8,xs=[],zs=[];P.walls.forEach(w=>{x
   V.push({n:'입구에서 본 모습',pos:new THREE.Vector3(px,1.55,pz),tgt:new THREE.Vector3(c.x+(c.x-px)*0.6,1.0,c.z+(c.z-pz)*0.6),fov:68,eye:true});
   /* 가구가 가장 많이 보이는 자리(벽에 안 가리는 곳)를 골라 눈높이 각도 2개 추가 */
   const walls=T.root.children.filter(o=>o.userData.wall),its=T.root.children.filter(o=>o.userData.id),ray=new THREE.Raycaster(),cand=[];
-  const m=0.5,mx=(x0+x1)/2,mz=(z0+z1)/2;[[x0+m,z0+m],[x1-m,z0+m],[x0+m,z1-m],[x1-m,z1-m],[mx,z0+m],[mx,z1-m],[x0+m,mz],[x1-m,mz]].forEach(([ax,az])=>{
+  const m=0.9,mx=(x0+x1)/2,mz=(z0+z1)/2;[[x0+m,z0+m],[x1-m,z0+m],[x0+m,z1-m],[x1-m,z1-m],[mx,z0+m],[mx,z1-m],[x0+m,mz],[x1-m,mz]].forEach(([ax,az])=>{
     const p=new THREE.Vector3(ax,1.55,az);if(Math.hypot(ax-px,az-pz)<1.5)return;let n=0,sx=0,sz=0;
     its.forEach(o=>{const t=new THREE.Box3().setFromObject(o).getCenter(new THREE.Vector3());const d=t.clone().sub(p),L=d.length();if(L<0.8)return;ray.set(p,d.normalize());ray.far=L;if(!ray.intersectObjects(walls,true).length){n++;sx+=t.x;sz+=t.z;}});
     if(!n)return;const t=new THREE.Vector3(sx/n,0.85,sz/n),dv=new THREE.Vector3(t.x-p.x,0,t.z-p.z);if(dv.length()<2.5)return;
     /* 앞이 트였는지(시선 방향 벽까지 거리)와 주변이 넓은지 점수에 반영, 가구 바로 옆 자리는 제외 */
     ray.set(p,dv.clone().normalize());ray.far=50;const hf=ray.intersectObjects(walls,true)[0],front=hf?hf.distance:8;if(front<2.5)return;
     if(its.some(o=>{const b=new THREE.Box3().setFromObject(o);b.expandByScalar(0.35);return b.containsPoint(new THREE.Vector3(p.x,0.5,p.z));}))return;
-    let open=0;for(let k=0;k<8;k++){const a=k/8*Math.PI*2;ray.set(p,new THREE.Vector3(Math.cos(a),0,Math.sin(a)));ray.far=12;const h=ray.intersectObjects(walls,true)[0];open+=Math.min(h?h.distance:12,12);}
+    let open=0,near=12;for(let k=0;k<8;k++){const a=k/8*Math.PI*2;ray.set(p,new THREE.Vector3(Math.cos(a),0,Math.sin(a)));ray.far=12;const h=ray.intersectObjects(walls,true)[0];const dd=Math.min(h?h.distance:12,12);open+=dd;near=Math.min(near,dd);}if(near<0.6)return;
     cand.push({p,n,t,s:n+open/8*1.5+Math.min(front,10)*0.5});});
   cand.sort((a,b)=>b.s-a.s);const picked=[];for(const q of cand){if(picked.every(o=>o.p.distanceTo(q.p)>3))picked.push(q);if(picked.length===2)break;}
   picked.forEach((q,k)=>V.push({n:k?'다른 쪽에서 본 모습':'안쪽에서 본 모습',pos:q.p,tgt:q.t,fov:66,eye:true}));
