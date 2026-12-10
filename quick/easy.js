@@ -23,8 +23,9 @@
   #ezbar{position:fixed;left:12px;bottom:12px;z-index:9000;display:flex;gap:6px}
   #ezbar button{font:600 14px/1 'Pretendard Variable',Pretendard,'Malgun Gothic',sans-serif;padding:10px 13px;border-radius:999px;border:1px solid #d9cfc0;background:rgba(255,255,255,.96);color:#26241f;cursor:pointer;box-shadow:0 3px 12px rgba(0,0,0,.12)}
   #ezbar button.on{background:#26241f;color:#f3e3c4;border-color:#26241f}
-  #ezbar.p3d{left:auto;right:12px;bottom:auto;top:66px}
-  @media(max-width:760px){#ezbar{bottom:74px;left:8px}#ezbar.p3d{top:auto;bottom:118px;right:8px}#ezbar button{padding:9px 11px;font-size:13px}}
+  #ezbar.inhdr{position:static;margin:0 6px;box-shadow:none}#ezbar.inhdr button{background:transparent;color:#f1ece3;border-color:rgba(255,255,255,.28);box-shadow:none;padding:8px 11px;font-size:13px}#ezbar.inhdr button.on{background:#c79a55;color:#fff}
+  @media(min-width:1100px){#ezbar.pq{left:auto;right:236px;bottom:auto;top:13px}#ezbar.pq button{padding:9px 12px;font-size:13px}}
+  @media(max-width:760px){#ezbar{bottom:74px;left:8px}#ezbar button{padding:9px 11px;font-size:13px}}
   .ezhi{outline:4px solid #d6ab68!important;outline-offset:3px;border-radius:10px;animation:ezp 1.4s ease-in-out infinite;position:relative;z-index:8000}
   @keyframes ezp{50%{outline-color:#f0d49d}}
   #ezbox{position:fixed;left:50%;bottom:16px;transform:translateX(-50%);z-index:9500;width:min(560px,calc(100% - 20px));background:#26241f;color:#fff;border-radius:16px;padding:16px 18px 14px;box-shadow:0 10px 36px rgba(0,0,0,.35);font-family:'Pretendard Variable',Pretendard,'Malgun Gothic',sans-serif}
@@ -37,7 +38,7 @@
   html.ezbig #ezbox .t{font-size:21px}`;
   const st = document.createElement('style'); st.textContent = css; document.head.appendChild(st);
 
-  const bar = document.createElement('div'); bar.id = 'ezbar'; if (PAGE === '3d') bar.className = 'p3d';
+  const bar = document.createElement('div'); bar.id = 'ezbar'; bar.className = PAGE === '3d' ? 'p3d' : 'pq';
   bar.innerHTML = '<button type="button" id="ezHelp" title="처음부터 하나씩 알려드려요">❓ 사용법</button><button type="button" id="ezBig" title="글씨와 버튼을 크게">가 글씨 크게</button>';
   const big = () => localStorage.getItem('taven_big') === '1';
   function setBig(v) { localStorage.setItem('taven_big', v ? '1' : '0'); document.documentElement.classList.toggle('ezbig', v); bar.querySelector('#ezBig').classList.toggle('on', v); bar.querySelector('#ezBig').textContent = v ? '가 글씨 보통' : '가 글씨 크게'; window.dispatchEvent(new Event('resize')); }
@@ -65,7 +66,7 @@
     document.body.appendChild(b);
   }
   function start() {
-    document.body.appendChild(bar); setBig(big());
+    const sp = PAGE === '3d' && document.querySelector('#top .sp'); if (sp) { bar.classList.add('inhdr'); sp.after(bar); } else document.body.appendChild(bar); setBig(big());
     bar.querySelector('#ezHelp').onclick = () => { const b = document.getElementById('ezbox'); if (b) b.remove(); show(0); };
     bar.querySelector('#ezBig').onclick = () => setBig(!big());
     document.addEventListener('keydown', e => { if (e.key === 'Escape' && document.getElementById('ezbox')) close(); });
