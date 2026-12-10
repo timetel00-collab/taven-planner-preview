@@ -381,6 +381,7 @@
           <p>가구 금액은 공간 조건·수량·설치 환경에 따라 달라져요. 배치도를 보면서 상담으로 정확하게 안내해 드려요.</p>
           <button class="btn gold wide" @click="callNow">전화로 견적 상담</button>
           <button class="btn dark wide" @click="ui.lead=true">방문 상담 요청</button>
+          <button class="btn ghost wide" @click="lead.type='VR 증강현실 체험 (방문)';ui.lead=true">🥽 VR 증강현실 체험 (방문 신청)</button>
           <div class="two qx"><button class="btn ghost" @click="printPlan">품목리스트·PDF</button><button class="btn ghost" @click="copyLink">배치도 링크 공유</button></div>
         </div>
       </div>
@@ -503,7 +504,7 @@
       <div class="leadlist" v-if="Object.keys(groups).length"><b>함께 보내는 품목</b><span v-for="(c,n) in groups" :key="'l'+n">{{ n }} {{ fmtQty(n,c) }}</span><template v-for="k in planKinds" :key="'lp'+k"><span v-if="prodPick[k]" class="lp">TAVEN {{ prodPick[k].name }}</span></template></div>
       <label>이름 / 회사명<input type="text" v-model="lead.name" placeholder="홍길동 / ○○세무회계"></label>
       <label>연락처<input type="tel" v-model="lead.tel" placeholder="010-0000-0000"></label>
-      <label>원하는 상담<select v-model="lead.type"><option>방문 상담 (현장)</option><option>매장 방문</option><option>전화 상담</option></select></label>
+      <label>원하는 상담<select v-model="lead.type"><option>방문 상담 (현장)</option><option>VR 증강현실 체험 (방문)</option><option>매장 방문</option><option>전화 상담</option></select></label>
       <label>희망 날짜·시간<input type="text" v-model="lead.when" placeholder="예) 다음 주 화요일 오후"></label>
       <label>요청 사항<textarea rows="3" v-model="lead.memo" placeholder="입주 예정일, 원하는 분위기 등"></textarea></label>
       <label class="chk small"><input type="checkbox" v-model="lead.agree"> 상담을 위한 개인정보(이름·연락처) 수집·이용에 동의합니다.</label>
@@ -513,6 +514,6 @@
   </div>
 </div>
 </script>
-<script src="app.js?v=54"></script>
+<script src="app.js?v=55"></script>
 </body>
 </html>
