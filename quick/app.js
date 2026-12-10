@@ -1184,7 +1184,7 @@ createApp({
       });
       const P3 = { v: 1, name: S.addr ? S.addr.slice(0, 40) : '내 사무실', walls, openings, rooms: [{ id: id(), name: '사무실', pts, floor: 'carpet', walls: ids }], items, wallColor: 'white', bg: null, addr: S.addr || '' };
       const code = 'j' + btoa(unescape(encodeURIComponent(JSON.stringify(P3)))).replace(/\+/g, '-').replace(/\//g, '_').replace(/=+$/, '');
-      const url = new URL('../3d/?v=49', location.href).href + '#d=' + code;
+      const url = new URL('../3d/?v=50', location.href).href + '#d=' + code;
       ui.v3d = url; S.sel = -1; /* 새 창 대신 같은 화면 위에 3D를 열기 */
     }
     function open3DTab() { const u = ui.v3d; if (u) window.open(u, '_blank'); }
