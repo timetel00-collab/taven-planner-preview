@@ -1040,6 +1040,25 @@ createApp({
         S.items = [...furn, ...S.items.filter(o => isStr(o))]; ui.custom = true; ui.fitKey = structKey(); S.dirty = true; }
       else relayout(true);
       setTimeout(() => toast(`추천 배치를 넣었어요 · ${p.rec[0]} · 옮기거나 지워서 바꿔보세요`), 80);
+    }    /* --- 가장 쉬운 시작: 평수·인원만 넣으면 가까운 표준 도면을 그 면적으로 맞추고 인원에 맞게 배치 --- */
+    function scaledPlan(p, area) {
+      const k = Math.sqrt(area * 1e6 / (p.W * p.D)); if (Math.abs(k - 1) < 0.02) return p;
+      const W = sn(p.W * k), D = sn(p.D * k), sx = W / p.W, sy = D / p.D;
+      const walls = p.walls.map(([x, y, w, h]) => w >= h ? [sn(x * sx), Math.round((y + h / 2) * sy - h / 2), sn((x + w) * sx) - sn(x * sx), h] : [Math.round((x + w / 2) * sx - w / 2), sn(y * sy), w, sn((y + h) * sy) - sn(y * sy)]);
+      const cols = p.cols.map(([x, y, w, h]) => [Math.min(W - w, Math.max(0, Math.round((x + w / 2) * sx - w / 2))), Math.min(D - h, Math.max(0, Math.round((y + h / 2) * sy - h / 2))), w, h]);
+      const doors = p.doors.map(([hz, at, c, w, io, s]) => [hz, at === 0 ? 0 : (!io ? (hz ? D : W) : Math.round(at * (hz ? sy : sx))), Math.round(c * (hz ? sx : sy)), w, io, s]);
+      /* 안쪽 문: 같은 줄의 벽 끝을 문 폭에 딱 맞춤 */
+      doors.forEach(([hz, at, c, w, io]) => { if (!io) return; const a0 = c - w / 2, a1 = c + w / 2;
+        walls.forEach(r => { const isH = r[2] >= r[3]; if (isH !== !!hz || Math.abs((isH ? r[1] + r[3] / 2 : r[0] + r[2] / 2) - at) > 150) return;
+          const i = isH ? 0 : 1, j = isH ? 2 : 3, s0 = r[i], s1 = r[i] + r[j];
+          if (Math.abs(s1 - a0) < 700 && s0 < a0) r[j] = a0 - s0; else if (Math.abs(s0 - a1) < 700 && s1 > a1) { r[i] = a1; r[j] = s1 - a1; } }); });
+      return { ...p, W, D, walls, cols, doors, recItems: null };
+    }
+    function quickStart() {
+      const area = Math.max(10, +f.area || (+f.py || 20) * 3.3058), n = Math.max(1, Math.min(120, +ui.ppl || 1));
+      const base = LIB.slice().sort((x, y) => Math.abs(Math.log(x.W * x.D / 1e6 / area)) - Math.abs(Math.log(y.W * y.D / 1e6 / area)))[0];
+      const keepAddr = S.addr; loadLib(scaledPlan(base, area), true); S.addr = keepAddr; goStep(2); ui.ppl = n; byPeople();
+      setTimeout(() => toast(`${(+f.py).toFixed(1)}평 · ${n}명에 맞춰 배치했어요 (${base.kind} ${base.name} 도면 기준) · 벽·문은 눌러서 옮길 수 있어요`), 90);
     }    /* --- 공유 코드 --- */
     function planCode() { const d = { W: S.W, D: S.D, r: S.rot ? 1 : 0, a: S.addr, i: S.items.map(t => t.k === 'door' ? [t.k, t.x, t.y, t.w, t.h, t.n, t.u ? 1 : 0, { dw: t.dw, hz: t.hz, L: t.L, s: t.s, io: t.io, m: t.m || 0 }] : t.g ? [t.k, t.x, t.y, t.w, t.h, t.n, t.u ? 1 : 0, { g: t.g, gn: t.gn }] : [t.k, t.x, t.y, t.w, t.h, t.n, t.u ? 1 : 0]) }; return btoa(unescape(encodeURIComponent(JSON.stringify(d)))).replace(/=+$/, ''); }
     function loadCode(c) { try { const d = JSON.parse(decodeURIComponent(escape(atob(c)))); S.W = d.W; S.D = d.D; S.rot = !!d.r; S.addr = d.a || ''; S.items = d.i.map(a => ({ k: a[0], x: a[1], y: a[2], w: a[3], h: a[4], n: a[5], u: a[6] || 0, ...(a[7] || {}) })); if (!S.items.some(t => t.k === 'door')) S.items.push(defaultDoor()); S.warn = []; return true; } catch (e) { return false; } }
@@ -1224,7 +1243,7 @@ createApp({
     onBeforeUnmount(() => { document.removeEventListener('keydown', onKey); document.removeEventListener('pointermove', onDocMove); });
 
     return {
-      LIB, libList, libPy, libThumb, thumbFill, loadLib, useRec,
+      quickStart, LIB, libList, libPy, libThumb, thumbFill, loadLib, useRec,
       planQuery, calClick, calLen, calPlain, calApply, detectPlan, bgRect, doorPosV, doorNum, isBlk, isStr,
       PROD, prodPick, planKinds, prodSheet, openProd, prodOfSel, choose, prodUrl, cateUrl,
       TPLS, useTpl, byPeople, setPpl, pickHo, chairBack, dims, dimFs, copyLink, printPlan, open3DTab, goPicks, goCanvas, CAT, TYPES, typeName, lblFs, onSize, selGroup, ungroup, UNITS, unitSize, pickSeats, pickTotal, addPick, relayout, STEPS, PCAT, fitSeats, goStep, nextStep, canGo, aisleList, undoAisle, setAisle, palName, palSize, recs, startRec, barDown, slotView, isSnapSlot, clickSlot, fillChairs, slotCount, selPos, selbarEl, closeGuide, freshStart, to3D, closeMenu, menuCopy, menuDel, menuRot, f, S, auto, srch, ui, lead, svg, ratioLabel, viewBox, bad, gridX, gridY, doorX, seats, fp, groups, added, addedTotal, sel, ghostState,
