@@ -215,7 +215,7 @@ label{display:block;font-size:12px;color:#555;margin:9px 0 4px}
   <button class="gold" style="width:100%;margin-top:12px;padding:12px;font-size:15px" onclick="callNow()">📞 전화로 바로 상담</button>
   <div class="cat" style="margin-top:16px">방문 상담 요청</div>
   <div class="row"><div><label>이름 / 회사명</label><input id="lName"></div><div><label>연락처</label><input id="lTel" type="tel" placeholder="010-0000-0000"></div></div>
-  <div class="row"><div><label>원하는 상담</label><select id="lType"><option>방문 상담 (현장)</option><option>VR 증강현실 체험 (방문)</option><option>매장 방문</option><option>전화 상담</option></select></div><div><label>희망 일시</label><input id="lWhen" placeholder="예) 다음 주 화 오후"></div></div>
+  <div class="row"><div><label>원하는 상담</label><select id="lType"><option>VR 증강현실 체험 (방문)</option><option>방문 상담 (현장)</option><option>매장 방문</option><option>전화 상담</option></select></div><div><label>희망 일시</label><input id="lWhen" placeholder="예) 다음 주 화 오후"></div></div>
   <label>요청 사항</label><textarea id="lMemo" rows="2"></textarea>
   <label style="display:flex;gap:6px;align-items:center"><input type="checkbox" id="lAgree" style="width:auto"> 상담을 위한 개인정보(이름·연락처) 수집·이용에 동의합니다.</label>
   <div class="row" style="margin-top:10px"><button class="dark" onclick="sendLead()">상담 요청하기</button><button onclick="closeM('mLead')">닫기</button></div>
@@ -841,7 +841,7 @@ async function renderShot(){if(view==='2d')setView('3d');await new Promise(r=>se
 
 /* ---------- 상담 ---------- */
 function callNow(){if(typeof window.tavenCall==='function')return window.tavenCall();location.href='tel:'+CONFIG.phone.slice().reverse().join('');}
-function openLead(ty){if(typeof ty==="string")setTimeout(()=>{const s=document.getElementById("lType");if(s)s.value=ty;},0);const g=groups(),area=P.rooms.reduce((s,r)=>s+polyArea(r.pts),0);
+function openLead(ty){setTimeout(()=>{const s=document.getElementById("lType");if(s)s.value=typeof ty==="string"?ty:"방문 상담 (현장)";},0);const g=groups(),area=P.rooms.reduce((s,r)=>s+polyArea(r.pts),0);
   $('#leadSum').innerHTML=`<b>${P.name}</b> · ${area.toFixed(1)}㎡ (${(area/3.3058).toFixed(1)}평) · ${seats()}석<br>`+(Object.entries(g).map(([k,v])=>`${k} ${v}개`).join(' / ')||'배치한 가구 없음');openM('mLead');}
 async function sendLead(){if(!$('#lName').value.trim()||!/\d{3,}/.test($('#lTel').value))return toast('이름과 연락처를 넣어주세요');if(!$('#lAgree').checked)return toast('개인정보 수집·이용에 동의해 주세요');
   const w=window.open('about:blank','_blank');const g=groups(),area=P.rooms.reduce((s,r)=>s+polyArea(r.pts),0);
