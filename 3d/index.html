@@ -683,7 +683,7 @@ function setView(v){
   else{T.ctl.enabled=true;if(T._walked){T.placed=false;rebuild3D(false);}$('#hint').style.display='none';}
   T._walked=v==='walk';
 }
-$('[data-view]').forEach(b=>b.onclick=()=>setView(b.dataset.view));
+$$('[data-view]').forEach(b=>b.onclick=()=>setView(b.dataset.view));
 $('#lowWall').onclick=e=>{lowWall=!lowWall;e.target.classList.toggle('on',lowWall);if(view!=='2d')rebuild3D(true);};
 $('#dimTog').onclick=e=>{dims=!dims;e.target.classList.toggle('on',dims);render2D();};
 $$('[data-z]').forEach(b=>b.onclick=()=>{const z=b.dataset.z;if(z==='fit')return fit();const f=z==='in'?1/1.25:1.25,cx=vb.x+vb.w/2,cy=vb.y+vbH()/2;vb.w*=f;vb.x=cx-vb.w/2;vb.y=cy-vbH()/2;render2D();});
