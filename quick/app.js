@@ -996,7 +996,9 @@ createApp({
         S.items.push(t); });
       if (!S.items.some(o => o.k === 'door')) S.items.push(defaultDoor());
       S.dirty = true; ui.detect = { w: walls.length, d: doors.length, c: cols.length };
-      toast(walls.length || doors.length || cols.length ? `도면에서 벽 ${walls.length}·문 ${doors.length}·기둥 ${cols.length}개를 찾았어요. 틀린 곳은 눌러서 고쳐주세요` : '자동으로 찾지 못했어요. 사진 위에 벽·문을 직접 그려주세요');
+      /* 이미 놓인 가구가 있으면 새로 찾은 벽·문에 맞춰 다시 배치 (벽과 겹치지 않게) */
+      const reFurn = S.items.some(o => !isStr(o)) && pickTotal.value > 0; if (reFurn) relayout(true);
+      toast(walls.length || doors.length || cols.length ? `도면에서 벽 ${walls.length}·문 ${doors.length}·기둥 ${cols.length}개를 찾았어요${reFurn ? ' · 가구도 새 벽에 맞춰 다시 놓았어요' : ''}. 틀린 곳은 눌러서 고쳐주세요` : '자동으로 찾지 못했어요. 사진 위에 벽·문을 직접 그려주세요');
     }
     const planQuery = computed(() => (S.addr || '').split(' (')[0].trim());
     const bgRect = computed(() => S.bgT ? { x: S.bgT.x, y: S.bgT.y, width: S.bgT.w, height: S.bgT.h } : { x: 0, y: 0, width: S.W, height: S.D });
@@ -1032,7 +1034,7 @@ createApp({
       S.bg = null; S.bgT = null; ui.detect = null; ui.custom = false; ui.fitKey = null; setPicks({});
       f.manual = true; f.mW = p.W / 1000; f.mD = p.D / 1000; f.area = +(p.W * p.D / 1e6).toFixed(1); f.py = libPy(p); update(true);
       S.W = p.W; S.D = p.D; S.rot = false; S.items = libItems(p, fx, fy); S.sel = -1; S.vb = null; S.warn = []; S.dirty = true; ui.restored = false;
-      ui.libOpen = false; if (!quiet) toast(`${p.kind} ${p.name} 도면을 불러왔어요 · 벽·문은 눌러서 옮길 수 있어요`);
+      ui.libOpen = false; if (!quiet) ui.ppl = Math.max(1, Math.min(120, Math.round(p.W * p.D / 1e6 / 10))); if (!quiet) toast(`${p.kind} ${p.name} 도면을 불러왔어요 · 벽·문은 눌러서 옮길 수 있어요`);
     }
     function useRec(p) {
       loadLib(p, true); goStep(2); setPicks(p.rec[2]);
@@ -1249,7 +1251,7 @@ createApp({
       });
       const P3 = { v: 1, name: S.addr ? S.addr.slice(0, 40) : '내 사무실', walls, openings, rooms: [{ id: id(), name: '사무실', pts, floor: 'carpet', walls: ids }], items, wallColor: 'white', bg: null, addr: S.addr || '' };
       const code = 'j' + btoa(unescape(encodeURIComponent(JSON.stringify(P3)))).replace(/\+/g, '-').replace(/\//g, '_').replace(/=+$/, '');
-      const url = new URL('../3d/?v=75', location.href).href + '#d=' + code;
+      const url = new URL('../3d/?v=77', location.href).href + '#d=' + code;
       ui.v3d = url; S.sel = -1; /* 새 창 대신 같은 화면 위에 3D를 열기 */
     }
     function open3DTab() { const u = ui.v3d; if (u) window.open(u, '_blank'); }

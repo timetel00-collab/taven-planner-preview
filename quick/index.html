@@ -20,7 +20,7 @@
 <meta name="twitter:card" content="summary_large_image">
 <link rel="preconnect" href="https://cdn.jsdelivr.net">
 <link rel="stylesheet" href="https://cdn.jsdelivr.net/gh/orioncactus/pretendard@v1.3.9/dist/web/variable/pretendardvariable.min.css">
-<link rel="stylesheet" href="style.css?v=74">
+<link rel="stylesheet" href="style.css?v=77">
 <script src="https://cdn.jsdelivr.net/npm/vue@3.4.38/dist/vue.global.prod.js"></script>
 </head>
 <body>
@@ -76,6 +76,22 @@
         <button :class="{on:ui.left==='auto'}" @click="ui.left='auto'">가구 크기</button>
       </div>
       <div class="pane" v-show="ui.left==='space'">
+        <div class="easybox">
+          <b>가장 쉬운 시작</b>
+          <p class="hint small">평수와 인원만 넣고 누르면 도면·벽·가구까지 한 번에 놓아드려요.</p>
+          <div class="nlbox"><span class="nltag">{{ nl.mic ? '말·글로 시작' : '글로 쉽게 시작' }}</span>
+            <div class="nlrow"><input v-model="nl.t" @keydown.enter="nlStart" placeholder="예: 30평에 12명, 회의실 하나랑 응접 소파"><button v-if="nl.mic" type="button" class="mic" :class="{on:nl.on}" @click="nlVoice" :title="nl.on?'듣는 중 · 누르면 멈춤':'말로 입력'">🎤</button></div>
+            <button class="btn gold wide sm" @click="nlStart">이대로 배치하기</button>
+            <p class="hint small nlmsg" v-if="nl.msg">{{ nl.msg }}</p>
+          </div>
+          <p class="hint small nlor">또는 숫자로 넣기</p>
+          <div class="two">
+            <label>평수<input type="number" v-model.number="f.py" min="3" step="0.5" @change="onPy"></label>
+            <label>인원<input type="number" v-model.number="ui.ppl" min="1" max="120"></label>
+          </div>
+          <button class="btn gold wide" @click="quickStart">한 번에 배치하기</button>
+        </div>
+
         <div class="addr" v-if="S.addr"><span class="tag">불러온 공간</span><b>{{ S.addr }}</b></div>
         <p class="hint" v-else>위에서 주소를 검색하거나, 평수를 직접 넣어주세요.</p>
         <div class="two">
@@ -92,21 +108,7 @@
         <label class="aislef">이동경로 확보 <em>의자 뒤로 사람이 지나갈 공간</em>
           <span class="aislein"><input type="number" v-model.number="f.aisle" min="0" max="3" step="0.1" @change="setAisle(0)"> m</span></label>
         <p class="hint small aislehint" v-if="f.aisle>0">{{ aisleList.length ? '빨간 표시: 의자 뒤 통로가 '+f.aisle+'m보다 좁은 곳 '+aisleList.length+'군데' : '모든 자리 의자 뒤 통로가 '+f.aisle+'m 이상이에요' }}</p>
-        <div class="easybox">
-          <b>가장 쉬운 시작</b>
-          <p class="hint small">평수와 인원만 넣고 누르면 도면·벽·가구까지 한 번에 놓아드려요.</p>
-          <div class="nlbox"><span class="nltag">{{ nl.mic ? '말·글로 시작' : '글로 쉽게 시작' }}</span>
-            <div class="nlrow"><input v-model="nl.t" @keydown.enter="nlStart" placeholder="예: 30평에 12명, 회의실 하나랑 응접 소파"><button v-if="nl.mic" type="button" class="mic" :class="{on:nl.on}" @click="nlVoice" :title="nl.on?'듣는 중 · 누르면 멈춤':'말로 입력'">🎤</button></div>
-            <button class="btn gold wide sm" @click="nlStart">이대로 배치하기</button>
-            <p class="hint small nlmsg" v-if="nl.msg">{{ nl.msg }}</p>
-          </div>
-          <p class="hint small nlor">또는 숫자로 넣기</p>
-          <div class="two">
-            <label>평수<input type="number" v-model.number="f.py" min="3" step="0.5" @change="onPy"></label>
-            <label>인원<input type="number" v-model.number="ui.ppl" min="1" max="120"></label>
-          </div>
-          <button class="btn gold wide" @click="quickStart">한 번에 배치하기</button>
-        </div>        <div class="libbox">
+        <div class="libbox">
           <b>도면이 없으면 표준 도면으로</b>
           <p class="hint small">상가·사무실에서 많이 쓰는 도면을 골라 바로 시작해요. 좌우·상하 뒤집기도 돼요.</p>
           <div class="two btns"><button class="btn gold sm" @click="ui.libTab='plan';ui.libOpen=true">도면 고르기</button><button class="btn ghost sm" @click="ui.libTab='rec';ui.libOpen=true">추천 배치 보기</button></div>
@@ -136,7 +138,7 @@
         <div class="rgrid">
           <div><span>좌석</span><b>{{ ui.step===1 ? '-' : rep.n+'석' }}</b></div>
           <div><span>1인당 면적</span><b>{{ ui.step===1 || !rep.n ? '-' : rep.per.toFixed(1)+'㎡' }}</b><i v-if="ui.step!==1 && rep.n">{{ rep.perPy.toFixed(1) }}평</i></div>
-          <div><span>전체 면적</span><b>{{ rep.m2.toFixed(0) }}㎡</b><i>{{ rep.py.toFixed(1) }}평 · {{ (S.W/1000).toFixed(1) }}×{{ (S.D/1000).toFixed(1) }}m</i></div>
+          <div title="가구를 놓을 수 있는 도면 안쪽 넓이예요"><span>도면 면적</span><b>{{ rep.m2.toFixed(0) }}㎡</b><i>{{ rep.py.toFixed(1) }}평 · {{ (S.W/1000).toFixed(1) }}×{{ (S.D/1000).toFixed(1) }}m</i><i v-if="+f.area && Math.abs(+f.area - rep.m2) / +f.area > 0.05" class="repnote">등기 면적 {{ (+f.area).toFixed(0) }}㎡ 중 벽·기둥·공용 부분을 뺀 넓이예요</i></div>
           <div><span>빈 공간·통로</span><b :class="{warn:fp>45}">{{ rep.free.toFixed(0) }}%</b><i>가구 {{ fp.toFixed(0) }}%</i></div>
         </div>
         <div class="dens" v-if="ui.step!==1 && rep.n">
@@ -415,7 +417,7 @@
           <div class="qt">이 배치, 얼마일까요?</div>
           <p>가구 금액은 공간 조건·수량·설치 환경에 따라 달라져요. 배치도를 보면서 상담으로 정확하게 안내해 드려요.</p>
           <button class="btn gold wide" @click="callNow">전화로 견적 상담</button>
-          <button class="btn dark wide" @click="ui.lead=true">방문 상담 요청</button>
+          <button class="btn dark wide" @click="lead.type='방문 상담 (현장)';ui.lead=true">방문 상담 요청</button>
           <button class="vrcta" @click="lead.type='VR 증강현실 체험 (방문)';ui.lead=true"><span class="vrbadge">NEW · 체험 예약</span><b>🥽 VR 증강현실 체험</b><small>시공 전, 우리 사무실을 헤드셋으로 직접 걸어보세요 · 방문 신청</small></button>
           <div class="two qx"><button class="btn ghost" @click="printPlan">품목리스트·PDF</button><button class="btn ghost" @click="copyLink">배치도 링크 공유</button></div>
         </div>
@@ -549,7 +551,7 @@
   </div>
 </div>
 </script>
-<script src="app.js?v=75"></script>
-<script src="easy.js?v=75" data-page="quick"></script>
+<script src="app.js?v=77"></script>
+<script src="easy.js?v=77" data-page="quick"></script>
 </body>
 </html>

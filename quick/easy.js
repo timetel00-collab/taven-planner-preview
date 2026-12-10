@@ -70,7 +70,7 @@
     bar.querySelector('#ezHelp').onclick = () => { const b = document.getElementById('ezbox'); if (b) b.remove(); show(0); };
     bar.querySelector('#ezBig').onclick = () => setBig(!big());
     document.addEventListener('keydown', e => { if (e.key === 'Escape' && document.getElementById('ezbox')) close(); const tg = (e.target && e.target.tagName) || ''; if (e.key === '?' && !/INPUT|TEXTAREA|SELECT/.test(tg)) { const b = document.getElementById('ezbox'); if (b) b.remove(); show(0); } });
-    if (!localStorage.getItem('taven_coach_' + PAGE) && !/[?&]nocoach/.test(location.search)) setTimeout(() => { if (!document.getElementById('ezbox')) ask(); }, 1800);
+    if (!localStorage.getItem('taven_coach_' + PAGE) && !/[?&]nocoach/.test(location.search) && window.top === window) setTimeout(() => { if (!document.getElementById('ezbox')) ask(); }, 1800);
   }
   window.tavenEasy = { show, close, setBig };
   if (document.readyState === 'complete') setTimeout(start, 600); else window.addEventListener('load', () => setTimeout(start, 600));

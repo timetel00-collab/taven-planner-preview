@@ -414,3 +414,4 @@ label.chk input{accent-color:var(--ac);width:16px;height:16px}
 body.dropping::after{content:'여기에 놓으면 도면 사진으로 올려요';position:fixed;inset:12px;border:3px dashed #c79a55;border-radius:18px;background:rgba(38,36,31,.55);color:#fff;font-size:22px;font-weight:700;display:flex;align-items:center;justify-content:center;z-index:9999;pointer-events:none}
 .pcpaste{margin:6px 0;color:#7a5a2a}
 .mbar .ezgo{border-color:#d6ab68;color:#8a6428;font-weight:700}
+.repnote{display:block;font-style:normal;font-size:10.5px;color:#9a8f80;margin-top:2px;line-height:1.35}
