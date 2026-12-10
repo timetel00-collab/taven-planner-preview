@@ -207,7 +207,7 @@ createApp({
     const auto = reactive({});
     const srch = reactive({ q: '', msg: '', list: [], floors: [], hos: [], floor: null, base: null, stage: '', busy: false, query: null });
     const ui = reactive({ map: false, libOpen: false, libTab: 'plan', libq: '', libfx: false, libfy: false, cal: null, detect: null, prod: null, ppl: 8, v3d: null, msheet: false, left: 'space', cat: 0, toast: '', toastOn: false, lead: false, badge: { x: 0, y: 0 }, coarse: window.matchMedia('(pointer:coarse)').matches, help: false, mag: true, menu: null, guide: false, restored: false, aisle: null, step: 1, done: [false, false, false], fin: false, fitKey: null, picks: {}, custom: false });
-    const lead = reactive({ name: '', tel: '', type: '방문 상담 (현장)', when: '', memo: '', agree: false });
+    const lead = reactive({ name: '', tel: '', type: 'VR 증강현실 체험 (방문)', when: '', memo: '', agree: false });
     const svg = ref(null);
     const HIST = [], FUT = [];
     let toastT = null;
@@ -1184,7 +1184,7 @@ createApp({
       });
       const P3 = { v: 1, name: S.addr ? S.addr.slice(0, 40) : '내 사무실', walls, openings, rooms: [{ id: id(), name: '사무실', pts, floor: 'carpet', walls: ids }], items, wallColor: 'white', bg: null, addr: S.addr || '' };
       const code = 'j' + btoa(unescape(encodeURIComponent(JSON.stringify(P3)))).replace(/\+/g, '-').replace(/\//g, '_').replace(/=+$/, '');
-      const url = new URL('../3d/?v=58', location.href).href + '#d=' + code;
+      const url = new URL('../3d/?v=59', location.href).href + '#d=' + code;
       ui.v3d = url; S.sel = -1; /* 새 창 대신 같은 화면 위에 3D를 열기 */
     }
     function open3DTab() { const u = ui.v3d; if (u) window.open(u, '_blank'); }
