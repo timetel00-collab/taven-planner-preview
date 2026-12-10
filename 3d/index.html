@@ -773,7 +773,7 @@ function shotViews(){const c=T.center,R=T.R||8,xs=[],zs=[];P.walls.forEach(w=>{x
   if(door){const w=getWall(door.wall);px=(w.x1+(w.x2-w.x1)*door.t)/1000;pz=(w.y1+(w.y2-w.y1)*door.t)/1000;const dx=c.x-px,dz=c.z-pz,dl=Math.hypot(dx,dz)||1;px+=dx/dl*0.7;pz+=dz/dl*0.7;}
   V.push({n:'입구에서 본 모습',pos:new THREE.Vector3(px,1.55,pz),tgt:new THREE.Vector3(c.x+(c.x-px)*0.6,1.0,c.z+(c.z-pz)*0.6),fov:68,eye:true});
   /* 가구가 가장 많이 보이는 자리(벽에 안 가리는 곳)를 골라 눈높이 각도 2개 추가 */
-  const walls=T.root.children.filter(o=>o.userData.wall),its=T.root.children.filter(o=>o.userData.id),ray=new THREE.Raycaster(),cand=[];
+  const its=T.root.children.filter(o=>o.userData.id),walls=[...T.root.children.filter(o=>o.userData.wall),...its.filter(o=>new THREE.Box3().setFromObject(o).max.y>1.8)],ray=new THREE.Raycaster(),cand=[];
   const wb=[];walls.forEach(w=>w.traverse(o=>{if(o.isMesh)wb.push(new THREE.Box3().setFromObject(o).expandByScalar(0.45));}));its.forEach(o=>{const b=new THREE.Box3().setFromObject(o);if(b.max.y>2)wb.push(b.expandByScalar(0.45));});const m=0.6,GP=[];for(let ax=x0+m;ax<=x1-m+0.01;ax+=Math.max(1,(x1-x0-2*m)/8))for(let az=z0+m;az<=z1-m+0.01;az+=Math.max(1,(z1-z0-2*m)/6))GP.push([ax,az]);GP.forEach(([ax,az])=>{
     const p=new THREE.Vector3(ax,1.55,az);if(Math.hypot(ax-px,az-pz)<1.5)return;const p1=new THREE.Vector3(ax,1.0,az);if(wb.some(b=>b.containsPoint(p1)))return;let n=0,sx=0,sz=0;
     its.forEach(o=>{const t=new THREE.Box3().setFromObject(o).getCenter(new THREE.Vector3());const d=t.clone().sub(p),L=d.length();if(L<0.8)return;ray.set(p,d.normalize());ray.far=L;if(!ray.intersectObjects(walls,true).length){n++;sx+=t.x;sz+=t.z;}});
