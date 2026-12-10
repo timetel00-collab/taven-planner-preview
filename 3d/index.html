@@ -841,7 +841,7 @@ async function renderShot(){if(view==='2d')setView('3d');await new Promise(r=>se
 
 /* ---------- 상담 ---------- */
 function callNow(){if(typeof window.tavenCall==='function')return window.tavenCall();location.href='tel:'+CONFIG.phone.slice().reverse().join('');}
-function openLead(ty){setTimeout(()=>{const s=document.getElementById("lType");if(s)s.value=typeof ty==="string"?ty:"방문 상담 (현장)";},0);const g=groups(),area=P.rooms.reduce((s,r)=>s+polyArea(r.pts),0);
+function openLead(ty){setTimeout(()=>{const s=document.getElementById("lType");if(s)s.value=typeof ty==="string"?ty:"VR 증강현실 체험 (방문)";},0);const g=groups(),area=P.rooms.reduce((s,r)=>s+polyArea(r.pts),0);
   $('#leadSum').innerHTML=`<b>${P.name}</b> · ${area.toFixed(1)}㎡ (${(area/3.3058).toFixed(1)}평) · ${seats()}석<br>`+(Object.entries(g).map(([k,v])=>`${k} ${v}개`).join(' / ')||'배치한 가구 없음');openM('mLead');}
 async function sendLead(){if(!$('#lName').value.trim()||!/\d{3,}/.test($('#lTel').value))return toast('이름과 연락처를 넣어주세요');if(!$('#lAgree').checked)return toast('개인정보 수집·이용에 동의해 주세요');
   const w=window.open('about:blank','_blank');const g=groups(),area=P.rooms.reduce((s,r)=>s+polyArea(r.pts),0);
