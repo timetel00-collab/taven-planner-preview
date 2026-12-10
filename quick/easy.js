@@ -3,8 +3,8 @@
   const PAGE = (document.currentScript && document.currentScript.dataset.page) || 'quick';
   const STEPS = {
     quick: [
-      ['.nlbox', '여기에 "30평에 10명"처럼 적어보세요. 🎤 마이크를 누르면 말로 해도 돼요.'],
-      ['.nlbox .btn.gold, .easybox .btn.gold', '"이대로 배치하기"를 누르면 책상과 의자가 자동으로 놓여요.'],
+      ['.nlbox', '여기에 "30평에 10명"처럼 적어보세요. 🎤 마이크를 누르면 말로 해도 돼요.', 'space'],
+      ['.nlbox .btn.gold, .easybox .btn.gold', '"이대로 배치하기"를 누르면 책상과 의자가 자동으로 놓여요.', 'space'],
       ['.canvas', '가운데 그림이 우리 사무실이에요. 가구를 마우스나 손가락으로 끌어서 옮길 수 있어요.'],
       ['.line3d, .go3d', '"3D로 보기"를 누르면 진짜 사무실처럼 입체로 둘러볼 수 있어요.'],
       ['.cta-top', '마음에 들면 "견적 상담"을 눌러 TAVEN에 물어보세요. 언제든 ❓사용법을 누르면 다시 볼 수 있어요.']
@@ -50,6 +50,7 @@
   function close() { clear(); k = -1; const b = document.getElementById('ezbox'); if (b) b.remove(); try { speechSynthesis.cancel(); } catch (e) { } localStorage.setItem('taven_coach_' + PAGE, '1'); }
   function show(i) {
     clear(); k = i; const s = STEPS[i]; if (!s) return close();
+    if (s[2] === 'space' && !find(s[0])) { const tb = [...document.querySelectorAll('.side.left button')].find(b => b.textContent.trim() === '공간'); if (tb && !s._r) { tb.click(); s._r = 1; return setTimeout(() => { show(i); s._r = 0; }, 150); } }
     const el = find(s[0]); if (el) { hi = el; el.classList.add('ezhi'); el.scrollIntoView({ block: 'center', behavior: 'smooth' }); }
     let b = document.getElementById('ezbox'); if (!b) { b = document.createElement('div'); b.id = 'ezbox'; b.setAttribute('role', 'dialog'); b.setAttribute('aria-live', 'polite'); document.body.appendChild(b); }
     const last = i === STEPS.length - 1;
