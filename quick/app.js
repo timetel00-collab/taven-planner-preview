@@ -1056,7 +1056,7 @@ createApp({
       return { ...p, W, D, walls, cols, doors, recItems: null };
     }
     /* --- 말·글로 시작 (Planner 5D 방식): "30평에 12명, 회의실 하나" → 평수·인원·요청 가구를 읽어 바로 배치 --- */
-    const nl = reactive({ t: '', on: false, msg: '' }); let NLR = null;
+    const nl = reactive({ t: '', on: false, msg: '', mic: /Android/i.test(navigator.userAgent) && !!(window.SpeechRecognition || window.webkitSpeechRecognition) }); /* 마이크는 안드로이드 휴대폰에서만 */ let NLR = null;
     function nlParse(s) {
       s = (s || '').replace(/,/g, ' '); const o = {}; let m;
       m = s.match(/(\d+(?:\.\d+)?)\s*평/); if (m) o.py = +m[1];

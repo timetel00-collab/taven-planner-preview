@@ -3,7 +3,7 @@
   const PAGE = (document.currentScript && document.currentScript.dataset.page) || 'quick';
   const STEPS = {
     quick: [
-      ['.nlbox', '여기에 "30평에 10명"처럼 적어보세요. 🎤 마이크를 누르면 말로 해도 돼요.', 'space'],
+      ['.nlbox', '여기에 "30평에 10명"처럼 적어보세요.' + (/Android/i.test(navigator.userAgent) ? ' 🎤 마이크를 누르면 말로 해도 돼요.' : ''), 'space'],
       ['.nlbox .btn.gold, .easybox .btn.gold', '"이대로 배치하기"를 누르면 책상과 의자가 자동으로 놓여요.', 'space'],
       ['.canvas', '가운데 그림이 우리 사무실이에요. 가구를 마우스나 손가락으로 끌어서 옮길 수 있어요.'],
       ['.line3d, .go3d', '"3D로 보기"를 누르면 진짜 사무실처럼 입체로 둘러볼 수 있어요.'],
