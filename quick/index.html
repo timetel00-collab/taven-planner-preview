@@ -16,7 +16,7 @@
 <meta name="twitter:card" content="summary_large_image">
 <link rel="preconnect" href="https://cdn.jsdelivr.net">
 <link rel="stylesheet" href="https://cdn.jsdelivr.net/gh/orioncactus/pretendard@v1.3.9/dist/web/variable/pretendardvariable.min.css">
-<link rel="stylesheet" href="style.css?v=38">
+<link rel="stylesheet" href="style.css?v=39">
 <script src="https://cdn.jsdelivr.net/npm/vue@3.4.38/dist/vue.global.prod.js"></script>
 </head>
 <body>
@@ -74,9 +74,13 @@
         <label class="aislef">이동경로 확보 <em>의자 뒤로 사람이 지나갈 공간</em>
           <span class="aislein"><input type="number" v-model.number="f.aisle" min="0" max="3" step="0.1" @change="setAisle(0)"> m</span></label>
         <p class="hint small aislehint" v-if="f.aisle>0">{{ aisleList.length ? '빨간 표시: 의자 뒤 통로가 '+f.aisle+'m보다 좁은 곳 '+aisleList.length+'군데' : '모든 자리 의자 뒤 통로가 '+f.aisle+'m 이상이에요' }}</p>
+        <div class="libbox">
+          <b>도면이 없으면 표준 도면으로</b>
+          <p class="hint small">상가·사무실에서 많이 쓰는 도면을 골라 바로 시작해요. 좌우·상하 뒤집기도 돼요.</p>
+          <div class="two btns"><button class="btn gold sm" @click="ui.libTab='plan';ui.libOpen=true">도면 고르기</button><button class="btn ghost sm" @click="ui.libTab='rec';ui.libOpen=true">추천 배치 보기</button></div>
+        </div>
         <div class="planbox">
-          <b>도면으로 벽·문 정확하게</b>
-          <p class="hint small">분양·임대 안내도면이나 부동산 매물 평면도 사진을 올리면 방 크기에 맞추고 벽·문·기둥을 자동으로 찾아요.</p>
+          <b>도면으로 벽·문 정확하게</b>          <p class="hint small">분양·임대 안내도면이나 부동산 매물 평면도 사진을 올리면 방 크기에 맞추고 벽·문·기둥을 자동으로 찾아요.</p>
           <label class="file">도면 사진 올리기<input type="file" accept="image/*" @change="onBg"><span>{{ S.bg ? (S.bgT ? '도면을 맞췄어요 · 다시 올리기' : '사진을 깔았어요 · 다시 올리기') : '사진 선택' }}</span></label>
           <button v-if="S.bgT" class="btn ghost wide sm" @click="detectPlan">벽·문 다시 자동으로 찾기</button>
           <div class="findplan" v-if="S.addr"><span>도면 찾기</span>
@@ -414,8 +418,33 @@
       <div class="two btns"><button class="btn gold" @click="ui.aisle=null">확인</button><button class="btn ghost" @click="undoAisle">놓기 전으로</button></div>
     </div>
   </div>
-  <div class="modal" v-if="ui.cal">
-    <div class="sheet calsheet">
+  <div class="modal" v-if="ui.libOpen" @click.self="ui.libOpen=false">
+    <div class="sheet libsheet">
+      <div class="phd"><h3>{{ ui.libTab==='plan' ? '표준 도면 고르기' : '추천 배치 보기' }}</h3><button class="x" @click="ui.libOpen=false" aria-label="닫기">✕</button></div>
+      <div class="seg libseg"><button :class="{on:ui.libTab==='plan'}" @click="ui.libTab='plan'">도면</button><button :class="{on:ui.libTab==='rec'}" @click="ui.libTab='rec'">추천 배치</button></div>
+      <p class="hint small" v-if="ui.libTab==='plan'">상가·사무실에서 많이 쓰는 형태로 만든 표준 도면이에요. 실제 건물과 다른 곳은 불러온 뒤 벽·문을 눌러 옮기거나, 도면 사진을 올려 맞춰주세요.<span v-if="S.addr"> 지금 면적({{ f.py }}평)과 가까운 순이에요.</span></p>
+      <p class="hint small" v-else>도면 크기·벽·문·기둥에 맞춰 가구를 미리 놓아둔 추천안이에요. 누르면 그대로 불러오고, 옮기거나 지워서 바꿀 수 있어요.</p>
+      <div class="libtool">
+        <input type="search" v-model="ui.libq" placeholder="찾기 (예: 상가, 지식산업센터, 30평)">
+        <label class="chk small"><input type="checkbox" v-model="ui.libfx"> 좌우 뒤집기</label>
+        <label class="chk small"><input type="checkbox" v-model="ui.libfy"> 상하 뒤집기</label>
+      </div>
+      <div class="libgrid">
+        <button type="button" class="libcard" v-for="p in libList" :key="p.id" @click="ui.libTab==='plan' ? loadLib(p) : useRec(p)">
+          <svg class="lthumb" :viewBox="(-p.W*0.04)+' '+(-p.W*0.04)+' '+(p.W*1.08)+' '+(p.D+p.W*0.08)" preserveAspectRatio="xMidYMid meet">
+            <rect :width="p.W" :height="p.D" fill="#fffdf8" stroke="#2b2b2b" :stroke-width="Math.max(p.W,p.D)/70"/>
+            <rect v-for="(t,k) in libThumb(p, ui.libTab==='rec')" :key="k" :x="t.x" :y="t.y" :width="t.w" :height="t.h" :fill="thumbFill(t)" :stroke="t.k==='door'?'#c08a3e':(/wall|col/.test(t.k)?'none':'#8a6f4e')" :stroke-width="t.k==='door'?Math.max(p.W,p.D)/150:Math.max(p.W,p.D)/400"/>
+          </svg>
+          <span class="lk">{{ p.kind }} · {{ libPy(p) }}평</span>
+          <b>{{ ui.libTab==='plan' ? p.name : p.rec[0] }}</b>
+          <span class="ln">{{ ui.libTab==='plan' ? (p.W/1000).toFixed(1)+'×'+(p.D/1000).toFixed(1)+'m · '+p.note : p.rec[1] }}</span>
+          <span class="lgo">{{ ui.libTab==='plan' ? '이 도면으로 시작' : '이 배치로 시작' }}</span>
+        </button>
+      </div>
+      <p class="hint small" v-if="!libList.length">찾는 도면이 없어요. 다른 말로 찾아보세요.</p>
+    </div>
+  </div>
+  <div class="modal" v-if="ui.cal">    <div class="sheet calsheet">
       <h3>도면을 실제 크기에 맞추기</h3>
       <p class="hint" v-if="ui.cal.pts.length===0"><b>1.</b> 우리 사무실(호실)의 <b>왼쪽 위 안쪽 모서리</b>를 눌러주세요. (벽 두께 안쪽)</p>
       <p class="hint" v-else-if="ui.cal.pts.length===1"><b>2.</b> 이제 <b>오른쪽 아래 안쪽 모서리</b>를 눌러주세요.</p>
@@ -467,6 +496,6 @@
   </div>
 </div>
 </script>
-<script src="app.js?v=38"></script>
+<script src="app.js?v=39"></script>
 </body>
 </html>

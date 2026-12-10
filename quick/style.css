@@ -347,3 +347,25 @@ label.chk input{accent-color:var(--ac);width:16px;height:16px}
 .calpt{position:absolute;width:26px;height:26px;margin:-13px 0 0 -13px;border-radius:50%;background:#c08a3e;color:#fff;font-style:normal;font-size:13px;font-weight:700;display:grid;place-items:center;box-shadow:0 0 0 3px #fff;pointer-events:none}
 .calbox{position:absolute;border:3px solid #c08a3e;background:rgba(192,138,62,.12);pointer-events:none}
 .detbox{background:#f6f1e8;border-radius:10px;padding:10px 12px;margin:10px 0;font-size:12.5px;line-height:1.55}.detbox b{font-size:13px}.detbox p{margin:4px 0 0;color:#5f574d}
+
+/* 도면 라이브러리·추천 배치 */
+.libbox{margin-top:12px;border:1px solid #c9a978;border-radius:12px;padding:12px;background:#fbf6ee}
+.libbox>b{font-size:13.5px}
+.libbox .hint{margin:4px 0 8px}
+.libbox .btns{gap:6px}
+.libsheet{max-width:880px;max-height:90vh;overflow:auto}
+.libsheet .phd{display:flex;align-items:center;justify-content:space-between;gap:10px}
+.libsheet .x{border:0;background:var(--bg);width:40px;height:40px;border-radius:50%;font-size:16px;cursor:pointer}
+.libseg{margin:8px 0}
+.libtool{display:flex;flex-wrap:wrap;align-items:center;gap:8px 14px;margin:8px 0 12px}
+.libtool input[type=search]{flex:1 1 220px;min-width:0;padding:10px 12px;border:1px solid #e2d8ca;border-radius:10px;font:inherit}
+.libtool .chk{margin:0}
+.libgrid{display:grid;grid-template-columns:repeat(auto-fill,minmax(200px,1fr));gap:12px}
+.libcard{display:flex;flex-direction:column;align-items:stretch;gap:4px;text-align:left;border:1px solid #e2d8ca;border-radius:12px;background:#fff;padding:10px;cursor:pointer;font:inherit;color:inherit;transition:border-color .15s,box-shadow .15s}
+.libcard:hover{border-color:#a07c4c;box-shadow:0 4px 14px rgba(60,40,20,.1)}
+.lthumb{width:100%;height:130px;background:#f6f1e8;border-radius:8px}
+.libcard .lk{font-size:12px;color:#8a6f4e;margin-top:4px}
+.libcard b{font-size:14.5px}
+.libcard .ln{font-size:12.5px;color:#6b6259;line-height:1.45}
+.libcard .lgo{margin-top:6px;font-size:13px;font-weight:700;color:#8a6f4e}
+@media (max-width:520px){.libgrid{grid-template-columns:1fr 1fr;gap:8px}.lthumb{height:96px}.libcard{padding:8px}.libcard b{font-size:13px}}

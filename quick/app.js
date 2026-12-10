@@ -62,6 +62,28 @@ const TPLS = [
   ['상담 위주', '1인 2 · 상담 2 · 응접', { d1: 2, rd: 2, sf: 1, cb: 2 }]
 ];
 
+/* ---------- 도면 라이브러리: 상가·사무실에서 많이 쓰는 형태의 표준 도면 (특정 건물의 실측 도면 아님) ----------
+   walls·cols: [x, y, 가로, 세로] mm / doors: [가로벽이면 1, 벽 위치, 문 가운데, 문 폭, 안쪽 벽이면 1, 열리는 쪽(+1 아래·오른쪽, -1 위·왼쪽)]
+   picks: 이 도면에 맞춘 추천 가구 수 (자동 배치에 사용) */
+const LIB = [
+  { id: 's12', kind: '상가 1층', name: '소형 매장형 사무실', W: 8400, D: 4700, note: '앞면 유리·출입문 1개, 기둥 없음', walls: [], cols: [], doors: [[1, 4700, 6800, 1000, 0]],
+    rec: ['1~2인 상담 사무실', '책상 2 · 원형 상담 · 수납', { d1: 2, rd: 1, cb: 2 }] },
+  { id: 's20', kind: '상가 2층', name: '계단 출입 사무실', W: 10500, D: 6300, note: '옆 계단실 쪽 출입문, 벽 기둥 2개', walls: [], cols: [[4950, 0, 600, 450], [4950, 5850, 600, 450]], doors: [[0, 0, 1100, 900, 0]],
+    rec: ['6인 사무실', '4인 그룹 · 2인 마주보기 · 4인 회의', { d4: 1, d2: 1, m4: 1, cb: 2 }] },
+  { id: 's30', kind: '상가 3층', name: '방 2개 사무실', W: 12000, D: 8400, note: '작은 방 2개(회의·대표 등), 가운데 기둥 1개',
+    walls: [[3925, 0, 150, 3675], [0, 3525, 2600, 150], [3500, 3525, 575, 150], [7925, 4925, 4075, 150], [7925, 4925, 150, 675], [7925, 6500, 150, 1900]],
+    cols: [[5800, 4000, 600, 600]], doors: [[1, 8400, 9500, 1000, 0], [1, 3600, 3050, 900, 1, 1], [0, 8000, 6050, 900, 1, 1]],
+    rec: ['8인 사무실 + 방 2개', '4인 그룹 2 · 6인 회의 · 대표 책상 · 응접', { d4: 2, m6: 1, cb: 3, lk: 1 }] },
+  { id: 'k25', kind: '지식산업센터', name: '복도형 호실', W: 13800, D: 6000, note: '복도 쪽 출입문, 창가 기둥 1개', walls: [], cols: [[6600, 0, 600, 500]], doors: [[1, 6000, 1200, 1000, 0]],
+    rec: ['8인 사무실', '4인 그룹 2 · 6인 회의 · 사물함', { d4: 2, m6: 1, cb: 3, lk: 1 }] },
+  { id: 's50', kind: '상가 통층', name: '한 층 전체 사무실', W: 15000, D: 11000, note: '양개문 출입, 기둥 4개, 작은 창고 1개',
+    walls: [[11925, 0, 150, 2575], [11925, 2425, 575, 150], [13400, 2425, 1600, 150]], cols: [[4700, 3400, 600, 600], [9700, 3400, 600, 600], [4700, 7000, 600, 600], [9700, 7000, 600, 600]],
+    doors: [[1, 11000, 1600, 1800, 0], [1, 2500, 12950, 900, 1, -1]],
+    rec: ['14인 사무실', '4인 그룹 3 · 2인 마주보기 · 6인 회의 · 응접', { d4: 3, d2: 1, m6: 1, sf: 1, cb: 4, lk: 2 }] }
+];
+const libPy = p => +(p.W * p.D / 1e6 / 3.3058).toFixed(1);
+/* 좌우·상하 뒤집기 적용한 [x,y,w,h] */
+const flipR = (r, p, fx, fy) => [fx ? p.W - r[0] - r[2] : r[0], fy ? p.D - r[1] - r[3] : r[1], r[2], r[3]];
 /* ---------- 자동 배치 (기존 검증 로직 그대로) ---------- */
 function roomSize(o) {
   if (o.manual && o.mW > 0 && o.mD > 0) return [Math.round(o.mW * 20) * 50, Math.round(o.mD * 20) * 50];
@@ -182,7 +204,7 @@ createApp({
     const S = reactive({ W: 0, D: 0, items: [], sel: -1, layout: 'B', bg: null, bgT: null, addr: '', rot: false, warn: [], dirty: false, mode: 'select', vb: null, placing: null, ghost: null, draft: null, guides: [], target: null, dragI: -1, push: null, wguide: null, wallHov: null });
     const auto = reactive({});
     const srch = reactive({ q: '', msg: '', list: [], floors: [], hos: [], floor: null, base: null, stage: '', busy: false, query: null });
-    const ui = reactive({ cal: null, detect: null, prod: null, ppl: 8, v3d: null, msheet: false, left: 'space', cat: 0, toast: '', toastOn: false, lead: false, badge: { x: 0, y: 0 }, coarse: window.matchMedia('(pointer:coarse)').matches, help: false, mag: true, menu: null, guide: false, restored: false, aisle: null, step: 1, done: [false, false, false], fin: false, fitKey: null, picks: {}, custom: false });
+    const ui = reactive({ libOpen: false, libTab: 'plan', libq: '', libfx: false, libfy: false, cal: null, detect: null, prod: null, ppl: 8, v3d: null, msheet: false, left: 'space', cat: 0, toast: '', toastOn: false, lead: false, badge: { x: 0, y: 0 }, coarse: window.matchMedia('(pointer:coarse)').matches, help: false, mag: true, menu: null, guide: false, restored: false, aisle: null, step: 1, done: [false, false, false], fin: false, fitKey: null, picks: {}, custom: false });
     const lead = reactive({ name: '', tel: '', type: '방문 상담 (현장)', when: '', memo: '', agree: false });
     const svg = ref(null);
     const HIST = [], FUT = [];
@@ -976,7 +998,47 @@ createApp({
     const planQuery = computed(() => (S.addr || '').split(' (')[0].trim());
     const bgRect = computed(() => S.bgT ? { x: S.bgT.x, y: S.bgT.y, width: S.bgT.w, height: S.bgT.h } : { x: 0, y: 0, width: S.W, height: S.D });
 
-    /* --- 공유 코드 --- */
+    /* --- 도면 라이브러리 · 추천 배치 --- */
+    function libDoor(p, d, fx, fy) {
+      let [hz, at, c, w, io, s] = d; hz = !!hz; io = !!io; s = s || 1; let m = 0;
+      if (hz) { if (fx) { c = p.W - c; m = 1; } if (fy) { at = p.D - at; s = -s; } } else { if (fy) { c = p.D - c; m = 1; } if (fx) { at = p.W - at; s = -s; } }
+      const t = { k: 'door', n: '문', u: 1, dw: w, w, h: w };
+      if (io) Object.assign(t, { hz, L: at, s, io: true, m, x: hz ? c - w / 2 : (s > 0 ? at : at - w), y: hz ? (s > 0 ? at : at - w) : c - w / 2 });
+      else { const L = hz ? p.D : p.W; setDoorAt(t, hz ? c : (at === 0 ? 10 : L - 10), hz ? (at === 0 ? 10 : L - 10) : c); }
+      return t;
+    }
+    function libItems(p, fx, fy) {
+      const r = [];
+      p.walls.forEach(a => { const [x, y, w, h] = flipR(a, p, fx, fy); r.push({ k: 'iwall', n: '벽', x, y, w, h, u: 1 }); });
+      p.cols.forEach(a => { const [x, y, w, h] = flipR(a, p, fx, fy); r.push({ k: 'col', n: '기둥', x, y, w, h, u: 1 }); });
+      p.doors.forEach(d => r.push(libDoor(p, d, fx, fy)));
+      return r;
+    }
+    const libList = computed(() => { const q = (ui.libq || '').trim(), a = +f.area || 0;
+      return LIB.filter(p => !q || (p.kind + p.name + p.note + libPy(p) + '평').includes(q)).slice().sort((x, y) => S.addr && a ? Math.abs(x.W * x.D / 1e6 - a) - Math.abs(y.W * y.D / 1e6 - a) : x.W * x.D - y.W * y.D); });
+    /* 미리보기 그림: 벽·기둥·문(+추천 가구) */
+    function libThumb(p, withF) {
+      const fx = !!ui.libfx, fy = !!ui.libfy, out = libItems(p, fx, fy).map(t => t.k === 'door' ? { k: 'door', ...doorGap(t) } : t);
+      if (withF && p.recItems) p.recItems.forEach(a => { const [x, y, w, h] = flipR([a[1], a[2], a[3], a[4]], p, fx, fy); out.unshift({ k: a[0], x, y, w, h }); });
+      return out;
+    }
+    const thumbFill = t => t.k === 'door' ? '#fffdf8' : (COL[t.k] || ['#ddd'])[0];
+    function loadLib(p, quiet) {
+      const fx = !!ui.libfx, fy = !!ui.libfy; if (S.placing) cancelPlace(); if (S.items.length) snapH();
+      if (ui.step !== 1) { ui.step = 1; ui.done = [false, false, false]; ui.left = 'space'; if (ui.cat === PCAT) ui.cat = 0; }
+      S.bg = null; S.bgT = null; ui.detect = null; ui.custom = false; ui.fitKey = null; setPicks({});
+      f.manual = true; f.mW = p.W / 1000; f.mD = p.D / 1000; f.area = +(p.W * p.D / 1e6).toFixed(1); f.py = libPy(p); update(true);
+      S.W = p.W; S.D = p.D; S.rot = false; S.items = libItems(p, fx, fy); S.sel = -1; S.vb = null; S.warn = []; S.dirty = true; ui.restored = false;
+      ui.libOpen = false; if (!quiet) toast(`${p.kind} ${p.name} 도면을 불러왔어요 · 벽·문은 눌러서 옮길 수 있어요`);
+    }
+    function useRec(p) {
+      loadLib(p, true); goStep(2); setPicks(p.rec[2]);
+      if (p.recItems) { const fx = !!ui.libfx, fy = !!ui.libfy;
+        const furn = p.recItems.map(a => { const [x, y, w, h] = flipR([a[1], a[2], a[3], a[4]], p, fx, fy), o = { k: a[0], x, y, w, h, n: a[5] }; if (a[6]) { o.g = a[6]; o.gn = a[7]; } return o; });
+        S.items = [...furn, ...S.items.filter(o => isStr(o))]; ui.custom = true; ui.fitKey = structKey(); S.dirty = true; }
+      else relayout(true);
+      toast(`추천 배치를 넣었어요 · ${p.rec[0]} · 옮기거나 지워서 바꿔보세요`);
+    }    /* --- 공유 코드 --- */
     function planCode() { const d = { W: S.W, D: S.D, r: S.rot ? 1 : 0, a: S.addr, i: S.items.map(t => t.k === 'door' ? [t.k, t.x, t.y, t.w, t.h, t.n, t.u ? 1 : 0, { dw: t.dw, hz: t.hz, L: t.L, s: t.s, io: t.io, m: t.m || 0 }] : t.g ? [t.k, t.x, t.y, t.w, t.h, t.n, t.u ? 1 : 0, { g: t.g, gn: t.gn }] : [t.k, t.x, t.y, t.w, t.h, t.n, t.u ? 1 : 0]) }; return btoa(unescape(encodeURIComponent(JSON.stringify(d)))).replace(/=+$/, ''); }
     function loadCode(c) { try { const d = JSON.parse(decodeURIComponent(escape(atob(c)))); S.W = d.W; S.D = d.D; S.rot = !!d.r; S.addr = d.a || ''; S.items = d.i.map(a => ({ k: a[0], x: a[1], y: a[2], w: a[3], h: a[4], n: a[5], u: a[6] || 0, ...(a[7] || {}) })); if (!S.items.some(t => t.k === 'door')) S.items.push(defaultDoor()); S.warn = []; return true; } catch (e) { return false; } }
 
@@ -1160,6 +1222,7 @@ createApp({
     onBeforeUnmount(() => { document.removeEventListener('keydown', onKey); document.removeEventListener('pointermove', onDocMove); });
 
     return {
+      LIB, libList, libPy, libThumb, thumbFill, loadLib, useRec,
       planQuery, calClick, calLen, calPlain, calApply, detectPlan, bgRect, doorPosV, doorNum, isBlk, isStr,
       PROD, prodPick, planKinds, prodSheet, openProd, prodOfSel, choose, prodUrl, cateUrl,
       TPLS, useTpl, byPeople, setPpl, pickHo, chairBack, dims, dimFs, copyLink, printPlan, open3DTab, goPicks, goCanvas, CAT, TYPES, typeName, lblFs, onSize, selGroup, ungroup, UNITS, unitSize, pickSeats, pickTotal, addPick, relayout, STEPS, PCAT, fitSeats, goStep, nextStep, canGo, aisleList, undoAisle, setAisle, palName, palSize, recs, startRec, barDown, slotView, isSnapSlot, clickSlot, fillChairs, slotCount, selPos, selbarEl, closeGuide, freshStart, to3D, closeMenu, menuCopy, menuDel, menuRot, f, S, auto, srch, ui, lead, svg, ratioLabel, viewBox, bad, gridX, gridY, doorX, seats, fp, groups, added, addedTotal, sel, ghostState,
