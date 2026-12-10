@@ -1039,7 +1039,7 @@ createApp({
         const furn = p.recItems.map(a => { const [x, y, w, h] = flipR([a[1], a[2], a[3], a[4]], p, fx, fy), o = { k: a[0], x, y, w, h, n: a[5] }; if (a[6]) { o.g = a[6]; o.gn = a[7]; } return o; });
         S.items = [...furn, ...S.items.filter(o => isStr(o))]; ui.custom = true; ui.fitKey = structKey(); S.dirty = true; }
       else relayout(true);
-      toast(`추천 배치를 넣었어요 · ${p.rec[0]} · 옮기거나 지워서 바꿔보세요`);
+      setTimeout(() => toast(`추천 배치를 넣었어요 · ${p.rec[0]} · 옮기거나 지워서 바꿔보세요`), 80);
     }    /* --- 공유 코드 --- */
     function planCode() { const d = { W: S.W, D: S.D, r: S.rot ? 1 : 0, a: S.addr, i: S.items.map(t => t.k === 'door' ? [t.k, t.x, t.y, t.w, t.h, t.n, t.u ? 1 : 0, { dw: t.dw, hz: t.hz, L: t.L, s: t.s, io: t.io, m: t.m || 0 }] : t.g ? [t.k, t.x, t.y, t.w, t.h, t.n, t.u ? 1 : 0, { g: t.g, gn: t.gn }] : [t.k, t.x, t.y, t.w, t.h, t.n, t.u ? 1 : 0]) }; return btoa(unescape(encodeURIComponent(JSON.stringify(d)))).replace(/=+$/, ''); }
     function loadCode(c) { try { const d = JSON.parse(decodeURIComponent(escape(atob(c)))); S.W = d.W; S.D = d.D; S.rot = !!d.r; S.addr = d.a || ''; S.items = d.i.map(a => ({ k: a[0], x: a[1], y: a[2], w: a[3], h: a[4], n: a[5], u: a[6] || 0, ...(a[7] || {}) })); if (!S.items.some(t => t.k === 'door')) S.items.push(defaultDoor()); S.warn = []; return true; } catch (e) { return false; } }
