@@ -78,7 +78,6 @@ label{display:block;font-size:12px;color:#555;margin:9px 0 4px}
 .small{font-size:12px;color:var(--mu);line-height:1.55}
 .modal{position:fixed;inset:0;background:rgba(0,0,0,.45);display:none;align-items:center;justify-content:center;z-index:20}
 .modal.on{display:flex}
-.vrkeys{margin:6px 0 10px;padding-left:18px;font-size:14px;line-height:1.7}.vrlink{display:flex;gap:6px;margin:8px 0}.vrlink input{flex:1;min-width:0;padding:8px 10px;border:1px solid #ddd;border-radius:8px;font-size:13px}.vrqr{text-align:center;margin:6px 0}.vrqr img{max-width:260px;width:100%;image-rendering:pixelated}
 .shotbox{width:min(1100px,96vw)}.shotmsg{margin:2px 0 8px;color:#6b6259;font-size:13.5px}#shotImg{width:100%;aspect-ratio:16/10;object-fit:cover;border-radius:10px;background:#efeae2;display:block}#shotThumbs{display:grid;grid-template-columns:repeat(5,1fr);gap:8px;margin-top:10px}#shotThumbs button{padding:0;border:2px solid transparent;border-radius:9px;overflow:hidden;background:#fff;cursor:pointer;display:flex;flex-direction:column;height:auto}#shotThumbs button.on{border-color:#a07c4c}#shotThumbs img{width:100%;aspect-ratio:16/10;object-fit:cover;display:block}#shotThumbs span{font-size:12px;padding:5px 4px;color:#3a332c}@media(max-width:600px){#shotThumbs{grid-template-columns:1fr 1fr}}
 .box{background:#fff;border-radius:14px;padding:22px;width:min(720px,94vw);max-height:90vh;overflow:auto}
 .box h2{font-family:Georgia,serif;font-weight:400;margin:0 0 4px}
@@ -166,7 +165,7 @@ label{display:block;font-size:12px;color:#555;margin:9px 0 4px}
     </div>
     <div id="modes">
       <button data-view="2d" class="on">2D</button><button data-view="3d">3D</button><button data-view="walk">🚶 둘러보기</button>
-      <button id="vrBtn" title="메타 퀘스트 등 VR 헤드셋으로 걸어다니며 보기">🥽 VR</button><button id="lowWall" title="3D에서 벽을 낮춰 안이 잘 보이게">벽 낮추기</button><button id="dimTog" class="on">치수</button>
+      <button id="lowWall" title="3D에서 벽을 낮춰 안이 잘 보이게">벽 낮추기</button><button id="dimTog" class="on">치수</button>
     </div>
     <div id="zoom"><button data-z="in">＋</button><button data-z="out">－</button><button data-z="fit" title="전체 보기">⤢</button></div>
     <div id="walk"><span></span><button data-w="f">▲</button><span></span><button data-w="l">◀</button><button data-w="b">▼</button><button data-w="r">▶</button></div>
@@ -206,7 +205,6 @@ label{display:block;font-size:12px;color:#555;margin:9px 0 4px}
 
 <div class="modal" id="mProj"><div class="box"><h2>내 프로젝트</h2><div class="small">이 기기에 저장된 프로젝트예요.</div><div class="plist" id="plist"></div><div class="row" style="margin-top:12px"><button onclick="closeM('mProj')">닫기</button></div></div></div>
 
-<div class="modal" id="mVR"><div class="box"><h2>VR로 보기</h2><div id="vrBody"></div><div class="row" style="margin-top:12px"><button onclick="document.getElementById('mVR').classList.remove('on')">닫기</button></div></div></div>
 <div class="modal" id="mShot"><div class="box shotbox"><h2>완성 이미지</h2><p id="shotMsg" class="shotmsg"></p><img id="shotImg" alt="완성 이미지"><div id="shotThumbs"></div><div class="row" style="margin-top:12px"><button id="shotSave">이미지 저장</button><button class="gold" onclick="closeM('mShot');openLead()">이 배치로 견적 상담</button><button onclick="closeM('mShot')">닫기</button></div></div></div>
 
 <div class="modal" id="mLead"><div class="box" style="width:min(480px,94vw)">
@@ -216,7 +214,7 @@ label{display:block;font-size:12px;color:#555;margin:9px 0 4px}
   <button class="gold" style="width:100%;margin-top:12px;padding:12px;font-size:15px" onclick="callNow()">📞 전화로 바로 상담</button>
   <div class="cat" style="margin-top:16px">방문 상담 요청</div>
   <div class="row"><div><label>이름 / 회사명</label><input id="lName"></div><div><label>연락처</label><input id="lTel" type="tel" placeholder="010-0000-0000"></div></div>
-  <div class="row"><div><label>원하는 상담</label><select id="lType"><option>방문 상담 (현장)</option><option>매장 방문</option><option>전화 상담</option></select></div><div><label>희망 일시</label><input id="lWhen" placeholder="예) 다음 주 화 오후"></div></div>
+  <div class="row"><div><label>원하는 상담</label><select id="lType"><option>방문 상담 (현장)</option><option>VR 증강현실 체험 (방문)</option><option>매장 방문</option><option>전화 상담</option></select></div><div><label>희망 일시</label><input id="lWhen" placeholder="예) 다음 주 화 오후"></div></div>
   <label>요청 사항</label><textarea id="lMemo" rows="2"></textarea>
   <label style="display:flex;gap:6px;align-items:center"><input type="checkbox" id="lAgree" style="width:auto"> 상담을 위한 개인정보(이름·연락처) 수집·이용에 동의합니다.</label>
   <div class="row" style="margin-top:10px"><button class="dark" onclick="sendLead()">상담 요청하기</button><button onclick="closeM('mLead')">닫기</button></div>
@@ -227,7 +225,6 @@ label{display:block;font-size:12px;color:#555;margin:9px 0 4px}
 <script type="module">
 import * as THREE from 'three';
 import { OrbitControls } from 'three/addons/controls/OrbitControls.js';
-if(new URLSearchParams(location.search).get('xremu')==='1'){try{const m=await import('https://cdn.jsdelivr.net/npm/iwer@2.9.2/+esm');const xd=new m.XRDevice(m.metaQuest3);xd.installRuntime({forceInstall:true});window.__xrdev=xd;}catch(e){console.warn('iwer',e);}}
 
 /* ===== 운영 설정 ===== */
 const API=/taven-office\.pages\.dev$/.test(location.hostname)?'/api':'https://taven-office.pages.dev/api';
@@ -516,7 +513,7 @@ function props(){
     <div class="stat"><span>1인당 면적</span><b>${seats()?(area/seats()).toFixed(1)+'㎡':'-'}</b></div>
     <h3 style="margin-top:16px">배치한 가구</h3>${Object.entries(g).map(([k,v])=>`<div class="stat"><span>${k}</span><span>${v}개</span></div>`).join('')||'<div class="small">아직 가구가 없어요. 왼쪽에서 끌어다 놓으세요.</div>'}`+ctaHtml();}
 }
-const ctaHtml=()=>`<div class="cta"><b>이 배치, 얼마일까요?</b><p>가구 금액은 공간 조건·수량·설치 환경에 따라 달라져요.<br>도면을 보면서 정확하게 안내해 드려요.</p><button class="gold" onclick="callNow()">📞 전화로 견적 상담</button><button onclick="openLead()">🗓 방문 상담 요청</button></div>`;
+const ctaHtml=()=>`<div class="cta"><b>이 배치, 얼마일까요?</b><p>가구 금액은 공간 조건·수량·설치 환경에 따라 달라져요.<br>도면을 보면서 정확하게 안내해 드려요.</p><button class="gold" onclick="callNow()">📞 전화로 견적 상담</button><button onclick="openLead()">🗓 방문 상담 요청</button><button onclick="openLead('VR 증강현실 체험 (방문)')">🥽 VR 증강현실 체험 (방문 신청)</button></div>`;
 $('#props').addEventListener('change',e=>{const t=e.target;
   if(t.dataset.p){const it=curItem();if(!it)return;snap();let v=+t.value;if(t.dataset.p==='rot')v=((v%360)+360)%360;else v=Math.max(t.dataset.p==='elev'?0:20,v);it[t.dataset.p]=v;changed();}
   if(t.dataset.wp){const w=getWall(sel.id);snap();w[t.dataset.wp]=Math.max(30,+t.value);changed();}
@@ -578,7 +575,6 @@ function init3D(){
   new ResizeObserver(()=>{const r=el.getBoundingClientRect();if(!r.width)return;renderer.setSize(r.width,r.height);cam.aspect=r.width/r.height;cam.updateProjectionMatrix();}).observe(el);
   const clock=new THREE.Clock();
   renderer.setAnimationLoop(()=>{const dt=Math.min(0.05,clock.getDelta());
-    if(renderer.xr.isPresenting){T.root.children.forEach(o=>{if(o.userData.wall)o.scale.y=1;});vrUpdate(dt);renderer.render(scene,cam);return;}
     if(view==='walk'){T.root.children.forEach(o=>{if(o.userData.wall)o.scale.y=1;});const k=T.keys,sp=2.2*dt;let f=(k.f?1:0)-(k.b?1:0),s=(k.r?1:0)-(k.l?1:0);
       if(f||s){cam.position.x+=(Math.sin(T.yaw)*-f+Math.cos(T.yaw)*s)*sp;cam.position.z+=(Math.cos(T.yaw)*-f-Math.sin(T.yaw)*s)*sp;}
       if(T.stepA){const a=T.stepA;a.t=Math.min(1,a.t+dt/0.4);const e2=a.t<.5?2*a.t*a.t:1-Math.pow(-2*a.t+2,2)/2;cam.position.x=a.fx+(a.tx-a.fx)*e2;cam.position.z=a.fz+(a.tz-a.fz)*e2;if(a.t>=1)T.stepA=null;}
@@ -687,65 +683,7 @@ function setView(v){
   else{T.ctl.enabled=true;if(T._walked){T.placed=false;rebuild3D(false);}$('#hint').style.display='none';}
   T._walked=v==='walk';
 }
-/* ---------- VR (메타 퀘스트 3·3S 등 WebXR): 실제 크기 1:1, 왼쪽 스틱 이동, 오른쪽 스틱 45° 회전, 트리거 순간이동, A버튼 가구 색 바꾸기 ---------- */
-const VR={low:true,dolly:null,ctr:[],turnL:false,aL:false,tpOn:false,marker:null,save:null};
-async function vrOK(){try{return !!(navigator.xr&&await navigator.xr.isSessionSupported('immersive-vr'));}catch(e){return false;}}
-async function vrLink(){const u=new URL(await shareUrl());u.searchParams.set('vr','1');return u.toString();}
-async function openVR(){const ok=await vrOK(),b=$('#vrBody');$('#mVR').classList.add('on');
-  if(ok){b.innerHTML=`<p class="shotmsg">헤드셋을 쓴 상태에서 아래 버튼을 누르면 이 배치 안으로 들어가요. 실제 크기(1:1)로 보여요.</p>
-    <ul class="vrkeys"><li><b>왼쪽 스틱</b> 바라보는 쪽으로 걷기 (벽은 못 지나가요)</li><li><b>오른쪽 스틱 좌우</b> 45°씩 돌기</li><li><b>오른쪽 트리거</b> 누르고 바닥을 가리킨 뒤 놓으면 그 자리로 순간이동</li><li><b>A 버튼</b> 가리킨 가구 색 바꾸기</li></ul>
-    <label class="chk"><input type="checkbox" id="vrLow" ${VR.low?'checked':''}> 퀘스트 부드럽게 보기 (그림자 끄고 해상도 조절, 권장)</label>
-    <div class="row" style="margin-top:10px"><button class="gold" id="vrGo">VR 시작</button></div>`;
-    $('#vrLow').onchange=e=>VR.low=e.target.checked;$('#vrGo').onclick=()=>{$('#mVR').classList.remove('on');vrStart();};return;}
-  b.innerHTML=`<p class="shotmsg">이 기기는 VR을 지원하지 않아요. <b>메타 퀘스트 브라우저</b>에서 아래 링크를 열고 <b>🥽 VR</b> 버튼을 누르세요. 지금 배치가 그대로 열려요.</p>
-    <div class="vrlink"><input id="vrUrl" readonly value="링크 만드는 중..."><button id="vrCopy">복사</button></div><div id="vrQR" class="vrqr"></div>
-    <p class="shotmsg">퀘스트에서 여는 방법: ① 이 링크를 복사해 메신저·메일로 보내 퀘스트에서 열기 ② 휴대폰으로 QR을 찍어 링크를 받은 뒤, 같은 계정의 퀘스트 브라우저로 보내기</p>`;
-  const url=await vrLink();let show=url;
-  try{const r=await fetch('https://is.gd/create.php?format=json&url='+encodeURIComponent(url));const j=await r.json();if(j.shorturl)show=j.shorturl;}catch(e){}
-  $('#vrUrl').value=show;$('#vrCopy').onclick=()=>{navigator.clipboard.writeText(show).then(()=>toast('링크를 복사했어요'));};
-  try{if(!window.qrcode)await new Promise((ok,no)=>{const s=document.createElement('script');s.src='https://cdn.jsdelivr.net/npm/qrcode-generator@1.4.4/qrcode.js';s.onload=ok;s.onerror=no;document.head.appendChild(s);});
-    const q=window.qrcode(0,'L');q.addData(show);q.make();$('#vrQR').innerHTML=q.createImgTag(4,8);}catch(e){$('#vrQR').textContent='';}}
-function vrStartPos(){const c=T.center,door=P.openings.find(o=>o.kind!=='window');let px=c.x,pz=c.z;
-  if(door){const w=getWall(door.wall);px=(w.x1+(w.x2-w.x1)*door.t)/1000;pz=(w.y1+(w.y2-w.y1)*door.t)/1000;const dx=c.x-px,dz=c.z-pz,dl=Math.hypot(dx,dz)||1;px+=dx/dl*0.8;pz+=dz/dl*0.8;}
-  return {px,pz,yaw:Math.atan2(-(c.x-px),-(c.z-pz))};}
-/* 벽 통과 막기: 머리 위치가 벽(문 열린 곳 제외)에서 25cm 안이면 막음 */
-function vrBlocked(x,z){for(const w of P.walls){const ax=w.x1/1000,az=w.y1/1000,bx=w.x2/1000,bz=w.y2/1000,L=Math.hypot(bx-ax,bz-az);if(L<0.01)continue;
-    const u=((x-ax)*(bx-ax)+(z-az)*(bz-az))/L;if(u<-0.3||u>L+0.3)continue;const uc=Math.max(0,Math.min(L,u)),qx=ax+(bx-ax)*uc/L,qz=az+(bz-az)*uc/L,d=Math.hypot(x-qx,z-qz);
-    if(d>(w.t||150)/2000+0.25)continue;if(P.openings.some(o=>o.wall===w.id&&o.kind!=='window'&&Math.abs(u-o.t*L)<o.w/2000-0.15))continue;return true;}return false;}
-async function vrStart(){if(!T)setView('3d');if(view==='2d')setView('3d');const r=T.renderer;
-  if(lowWall){lowWall=false;$('#lowWall').classList.remove('on');rebuild3D(true);}
-  r.xr.enabled=true;r.xr.setReferenceSpaceType('local-floor');r.xr.setFramebufferScaleFactor(VR.low?0.8:1);
-  let s;try{s=await navigator.xr.requestSession('immersive-vr',{optionalFeatures:['local-floor','bounded-floor']});}catch(e){r.xr.enabled=false;toast('VR을 시작하지 못했어요');console.warn(e);return;}
-  VR.save={pos:T.cam.position.clone(),q:T.cam.quaternion.clone(),shadow:T.dir.castShadow,ctl:T.ctl.enabled};T.ctl.enabled=false;if(VR.low)T.dir.castShadow=false;
-  const d=VR.dolly=new THREE.Group(),sp=vrStartPos();d.position.set(sp.px,0,sp.pz);d.rotation.y=sp.yaw;T.scene.add(d);d.add(T.cam);T.cam.position.set(0,1.6,0);T.cam.quaternion.identity();
-  VR.ctr=[0,1].map(i=>{const c=r.xr.getController(i),g=r.xr.getControllerGrip(i);c.userData.hand='';c.addEventListener('connected',e=>{c.userData.hand=e.data.handedness;});c.addEventListener('disconnected',()=>{c.userData.hand='';});
-    const ln=new THREE.Line(new THREE.BufferGeometry().setFromPoints([new THREE.Vector3(0,0,0),new THREE.Vector3(0,0,-1)]),new THREE.LineBasicMaterial({color:'#c08a3e'}));ln.scale.z=4;c.add(ln);
-    const bx=new THREE.Mesh(new THREE.BoxGeometry(0.04,0.03,0.12),mat('#2b2b2b'));g.add(bx);d.add(c,g);return c;});
-  VR.marker=new THREE.Mesh(new THREE.RingGeometry(0.18,0.25,32),new THREE.MeshBasicMaterial({color:'#c08a3e',side:THREE.DoubleSide}));VR.marker.rotation.x=-Math.PI/2;VR.marker.visible=false;T.scene.add(VR.marker);
-  await r.xr.setSession(s);try{r.xr.setFoveation(VR.low?1:0.4);}catch(e){}
-  s.addEventListener('end',vrEnd);}
-function vrEnd(){const r=T.renderer,d=VR.dolly;if(!d)return;T.scene.add(T.cam);if(VR.save){T.cam.position.copy(VR.save.pos);T.cam.quaternion.copy(VR.save.q);T.dir.castShadow=VR.save.shadow;T.ctl.enabled=VR.save.ctl;}
-  VR.ctr.forEach(c=>c.parent&&c.parent.remove(c));T.scene.remove(d);if(VR.marker)T.scene.remove(VR.marker);VR.dolly=null;r.xr.enabled=false;
-  const el=$('#three'),b=el.getBoundingClientRect();r.setSize(b.width,b.height);T.cam.aspect=b.width/b.height;T.cam.updateProjectionMatrix();toast('VR에서 나왔어요');}
-const _v1=new THREE.Vector3(),_v2=new THREE.Vector3(),_q=new THREE.Quaternion(),_ray=new THREE.Raycaster();
-function ctrRay(c){c.getWorldPosition(_v1);c.getWorldQuaternion(_q);_v2.set(0,0,-1).applyQuaternion(_q);_ray.set(_v1.clone(),_v2.clone());return _ray;}
-function vrUpdate(dt){const r=T.renderer,s=r.xr.getSession(),d=VR.dolly;if(!s||!d)return;const xc=r.xr.getCamera();xc.updateMatrixWorld(true);const head=new THREE.Vector3().setFromMatrixPosition(xc.matrixWorld);
-  for(const src of s.inputSources){const gp=src.gamepad;if(!gp)continue;const ax=gp.axes||[],x=ax.length>=4?ax[2]:(ax[0]||0),y=ax.length>=4?ax[3]:(ax[1]||0);
-    if(src.handedness==='left'&&Math.hypot(x,y)>0.15){const f=new THREE.Vector3();xc.getWorldDirection(f);f.y=0;if(f.lengthSq()<1e-6)continue;f.normalize();const rt=new THREE.Vector3(-f.z,0,f.x),spd=1.3*dt;
-      const mv=f.multiplyScalar(-y*spd).add(rt.multiplyScalar(x*spd));
-      if(!vrBlocked(head.x+mv.x,head.z+mv.z))d.position.add(mv);else if(!vrBlocked(head.x+mv.x,head.z))d.position.x+=mv.x;else if(!vrBlocked(head.x,head.z+mv.z))d.position.z+=mv.z;}
-    if(src.handedness==='right'){
-      if(Math.abs(x)>0.7){if(!VR.turnL){VR.turnL=true;const a=-Math.sign(x)*Math.PI/4;d.position.sub(head).applyAxisAngle(new THREE.Vector3(0,1,0),a).add(head);d.rotation.y+=a;}}else if(Math.abs(x)<0.3)VR.turnL=false;
-      const c=VR.ctr.find(k=>k.userData.hand==='right');const trig=gp.buttons[0]&&gp.buttons[0].pressed;
-      if(c&&trig){const ry=ctrRay(c),p=new THREE.Vector3();const hit=ry.ray.intersectPlane(new THREE.Plane(new THREE.Vector3(0,1,0),0),p);
-        const ok=hit&&p.distanceTo(head)<12&&!vrBlocked(p.x,p.z)&&!vrOut(p.x,p.z);VR.marker.visible=!!hit;if(hit){VR.marker.position.set(p.x,0.01,p.z);VR.marker.material.color.set(ok?'#c08a3e':'#b33');}VR.tpOn=ok?p.clone():null;}
-      else if(VR.tpOn){d.position.x+=VR.tpOn.x-head.x;d.position.z+=VR.tpOn.z-head.z;VR.tpOn=null;VR.marker.visible=false;}else VR.marker.visible=false;
-      const aBtn=gp.buttons[4]&&gp.buttons[4].pressed;
-      if(c&&aBtn&&!VR.aL){VR.aL=true;const hits=ctrRay(c).intersectObjects(T.root.children.filter(o=>o.userData.id),true);if(hits.length){let o=hits[0].object;while(o&&!o.userData.id)o=o.parent;const it=getItem(o.userData.id);
-          if(it){const ks=Object.keys(COLORS);it.color=ks[(ks.indexOf(it.color)+1)%ks.length];const nw=model3D(it);T.root.remove(o);T.root.add(nw);autosave();}}}
-      else if(!aBtn)VR.aL=false;}}}
-function vrOut(x,z){const xs=[],zs=[];P.walls.forEach(w=>{xs.push(w.x1/1000,w.x2/1000);zs.push(w.y1/1000,w.y2/1000);});return xs.length&&(x<Math.min(...xs)||x>Math.max(...xs)||z<Math.min(...zs)||z>Math.max(...zs));}
-$('#vrBtn').onclick=openVR;$$('[data-view]').forEach(b=>b.onclick=()=>setView(b.dataset.view));
+$('[data-view]').forEach(b=>b.onclick=()=>setView(b.dataset.view));
 $('#lowWall').onclick=e=>{lowWall=!lowWall;e.target.classList.toggle('on',lowWall);if(view!=='2d')rebuild3D(true);};
 $('#dimTog').onclick=e=>{dims=!dims;e.target.classList.toggle('on',dims);render2D();};
 $$('[data-z]').forEach(b=>b.onclick=()=>{const z=b.dataset.z;if(z==='fit')return fit();const f=z==='in'?1/1.25:1.25,cx=vb.x+vb.w/2,cy=vb.y+vbH()/2;vb.w*=f;vb.x=cx-vb.w/2;vb.y=cy-vbH()/2;render2D();});
@@ -902,7 +840,7 @@ async function renderShot(){if(view==='2d')setView('3d');await new Promise(r=>se
 
 /* ---------- 상담 ---------- */
 function callNow(){if(typeof window.tavenCall==='function')return window.tavenCall();location.href='tel:'+CONFIG.phone.slice().reverse().join('');}
-function openLead(){const g=groups(),area=P.rooms.reduce((s,r)=>s+polyArea(r.pts),0);
+function openLead(ty){if(typeof ty==="string")setTimeout(()=>{const s=document.getElementById("lType");if(s)s.value=ty;},0);const g=groups(),area=P.rooms.reduce((s,r)=>s+polyArea(r.pts),0);
   $('#leadSum').innerHTML=`<b>${P.name}</b> · ${area.toFixed(1)}㎡ (${(area/3.3058).toFixed(1)}평) · ${seats()}석<br>`+(Object.entries(g).map(([k,v])=>`${k} ${v}개`).join(' / ')||'배치한 가구 없음');openM('mLead');}
 async function sendLead(){if(!$('#lName').value.trim()||!/\d{3,}/.test($('#lTel').value))return toast('이름과 연락처를 넣어주세요');if(!$('#lAgree').checked)return toast('개인정보 수집·이용에 동의해 주세요');
   const w=window.open('about:blank','_blank');const g=groups(),area=P.rooms.reduce((s,r)=>s+polyArea(r.pts),0);
@@ -920,7 +858,7 @@ $('#top').addEventListener('click',async e=>{const a=e.target.closest('[data-act
 /* ---------- 시작 ---------- */
 buildLib();new ResizeObserver(()=>render2D()).observe(svg);
 (async()=>{
-  if(location.hash.startsWith('#d=')){try{P=await dec(location.hash.slice(3));changed();fit();setView('3d');toast('공유된 배치를 불러왔어요');if(new URLSearchParams(location.search).get('vr')==='1')setTimeout(openVR,400);return;}catch(e){toast('링크를 열 수 없어요');}}
+  if(location.hash.startsWith('#d=')){try{P=await dec(location.hash.slice(3));changed();fit();setView('3d');toast('공유된 배치를 불러왔어요');return;}catch(e){toast('링크를 열 수 없어요');}}
   const cur=localStorage.getItem('taven3d_cur');if(cur){try{P=JSON.parse(cur);if(P.walls.length){changed();fit();return;}}catch(e){}}
   P=blank();changed();openM('mStart');
 })();
