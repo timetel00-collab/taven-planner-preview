@@ -20,7 +20,7 @@
 <meta name="twitter:card" content="summary_large_image">
 <link rel="preconnect" href="https://cdn.jsdelivr.net">
 <link rel="stylesheet" href="https://cdn.jsdelivr.net/gh/orioncactus/pretendard@v1.3.9/dist/web/variable/pretendardvariable.min.css">
-<link rel="stylesheet" href="style.css?v=70">
+<link rel="stylesheet" href="style.css?v=73">
 <script src="https://cdn.jsdelivr.net/npm/vue@3.4.38/dist/vue.global.prod.js"></script>
 </head>
 <body>
@@ -114,6 +114,7 @@
         <div class="planbox">
           <b>도면으로 벽·문 정확하게 <em class="autotag">자동 인식</em></b>          <p class="hint small">분양·임대 안내도면이나 부동산 매물 평면도 사진만 올리세요. 방 크기를 맞추면 벽·문·기둥을 자동으로 그려요. 손으로 따라 그릴 필요 없어요.</p>
           <label class="file">도면 사진 올리기<input type="file" accept="image/*" @change="onBg"><span>{{ S.bg ? (S.bgT ? '도면을 맞췄어요 · 다시 올리기' : '사진을 깔았어요 · 다시 올리기') : '사진 선택' }}</span></label>
+          <p class="hint small pcpaste" v-if="!ui.coarse">💡 PC에서는 부동산 사이트의 도면 그림을 복사해 <b>Ctrl+V</b>로 붙여넣거나, 사진 파일을 화면에 끌어다 놓아도 돼요.</p>
           <button v-if="S.bgT" class="btn ghost wide sm" @click="detectPlan">벽·문 다시 자동으로 찾기</button>
           <div class="findplan" v-if="S.addr"><span>도면 찾기</span>
             <a :href="'https://search.naver.com/search.naver?where=image&query='+encodeURIComponent(planQuery+' 평면도')" target="_blank" rel="noopener">네이버 이미지</a>
@@ -548,7 +549,7 @@
   </div>
 </div>
 </script>
-<script src="app.js?v=72"></script>
-<script src="easy.js?v=72" data-page="quick"></script>
+<script src="app.js?v=73"></script>
+<script src="easy.js?v=73" data-page="quick"></script>
 </body>
 </html>

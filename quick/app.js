@@ -1192,6 +1192,12 @@ createApp({
       update(false);
       if (!(location.hash.startsWith('#p=') && loadCode(location.hash.slice(3)))) pick(S.layout); else { ui.step = 2; ui.done = [true, false, false]; ui.fitKey = structKey(); ui.left = 'auto'; }
       document.addEventListener('keydown', onKey); document.addEventListener('pointermove', onDocMove);
+      /* PC 편의: 도면 그림을 Ctrl+V로 붙여넣거나 화면에 끌어다 놓으면 바로 도면 사진으로 올림 */
+      const takeImg = fl => { if (!fl || !/^image\//.test(fl.type)) return false; onBg({ target: { files: [fl], value: '' } }); toast('도면 사진을 받았어요. 방 모서리를 맞춰주세요'); return true; };
+      document.addEventListener('paste', e => { const fl = [...((e.clipboardData && e.clipboardData.files) || [])].find(x => /^image\//.test(x.type)); if (fl) { e.preventDefault(); takeImg(fl); } });
+      document.addEventListener('dragover', e => { if ([...((e.dataTransfer && e.dataTransfer.items) || [])].some(i => i.kind === 'file')) { e.preventDefault(); document.body.classList.add('dropping'); } });
+      document.addEventListener('dragleave', e => { if (!e.relatedTarget) document.body.classList.remove('dropping'); });
+      document.addEventListener('drop', e => { document.body.classList.remove('dropping'); const fl = [...((e.dataTransfer && e.dataTransfer.files) || [])].find(x => /^image\//.test(x.type)); if (fl) { e.preventDefault(); takeImg(fl); } });
       svg.value.addEventListener('wheel', e => { e.preventDefault(); wheel(e); }, { passive: false });
       window.__S = S;
       try {
@@ -1241,7 +1247,7 @@ createApp({
       });
       const P3 = { v: 1, name: S.addr ? S.addr.slice(0, 40) : '내 사무실', walls, openings, rooms: [{ id: id(), name: '사무실', pts, floor: 'carpet', walls: ids }], items, wallColor: 'white', bg: null, addr: S.addr || '' };
       const code = 'j' + btoa(unescape(encodeURIComponent(JSON.stringify(P3)))).replace(/\+/g, '-').replace(/\//g, '_').replace(/=+$/, '');
-      const url = new URL('../3d/?v=70', location.href).href + '#d=' + code;
+      const url = new URL('../3d/?v=73', location.href).href + '#d=' + code;
       ui.v3d = url; S.sel = -1; /* 새 창 대신 같은 화면 위에 3D를 열기 */
     }
     function open3DTab() { const u = ui.v3d; if (u) window.open(u, '_blank'); }
