@@ -20,7 +20,7 @@
 <meta name="twitter:card" content="summary_large_image">
 <link rel="preconnect" href="https://cdn.jsdelivr.net">
 <link rel="stylesheet" href="https://cdn.jsdelivr.net/gh/orioncactus/pretendard@v1.3.9/dist/web/variable/pretendardvariable.min.css">
-<link rel="stylesheet" href="style.css?v=79">
+<link rel="stylesheet" href="style.css?v=80">
 <script src="https://cdn.jsdelivr.net/npm/vue@3.4.38/dist/vue.global.prod.js"></script>
 </head>
 <body>
@@ -197,7 +197,7 @@
           <div class="bc2"><b>주소가 안 나오면 이렇게 하세요</b>
             <div class="bcg">
               <div class="bco"><i>①</i><span>평수만 적기</span><form @submit.prevent="blankPy"><input v-model="ui.bpy" type="number" min="2" step="0.5" inputmode="decimal" placeholder="25" aria-label="평수"><em>평</em><button class="btn ghost sm">방 만들기</button></form></div>
-              <label class="bco file"><i>②</i><span>도면 사진 올리기</span><small>벽·문을 자동으로 찾아요</small><input type="file" accept="image/*" @change="onBg"></label>
+              <label class="bco bfile"><i>②</i><span>도면 사진 올리기</span><small>벽·문을 자동으로 찾아요</small><input type="file" accept="image/*" @change="onBg"></label>
               <button type="button" class="bco" @click="ui.libTab='plan';ui.libOpen=true"><i>③</i><span>비슷한 도면 고르기</span><small>상가·오피스 표준 도면</small></button>
               <button type="button" class="bco" @click="ui.blank=false;goEasy()"><i>④</i><span>글로 시작</span><small>"30평에 12명"처럼 적기</small></button>
             </div></div>
@@ -566,7 +566,7 @@
   </div>
 </div>
 </script>
-<script src="app.js?v=79"></script>
-<script src="easy.js?v=79" data-page="quick"></script>
+<script src="app.js?v=80"></script>
+<script src="easy.js?v=80" data-page="quick"></script>
 </body>
 </html>
