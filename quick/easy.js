@@ -1,7 +1,7 @@
 /* TAVEN 누구나 쉽게: 따라하기 안내 · 글씨 크게 · 읽어주기 (빠른 플래너와 3D 공용) */
 (function () {
   const PAGE = (document.currentScript && document.currentScript.dataset.page) || 'quick';
-  const VID = new URL('guide.mp4?v=1', (document.currentScript && document.currentScript.src) || location.href).href;
+  const VID = new URL('guide.mp4?v=2', (document.currentScript && document.currentScript.src) || location.href).href;
   const STEPS = {
     quick: [
       ['.blankcard .bc1, header .search', '먼저 사무실 주소나 건물명을 넣고 층을 고르세요. 면적이 자동으로 들어오고 방이 그려져요.'],
@@ -32,6 +32,7 @@
   #ezvid .vh button{margin-left:auto;background:none;border:0;color:#fff;font-size:22px;cursor:pointer;line-height:1;padding:4px 8px}
   #ezvid .vw{position:relative;background:#000}#ezvid video{display:block;width:100%;max-height:calc(100vh - 170px);background:#000}
   #ezvid .snd{position:absolute;left:50%;bottom:16%;transform:translateX(-50%);font-size:17px;font-weight:700;line-height:1;font-family:inherit;padding:14px 20px;border-radius:999px;border:0;background:#c79a55;color:#fff;cursor:pointer;box-shadow:0 6px 20px rgba(0,0,0,.4)}
+  #ezvid .skip{position:absolute;right:14px;top:14px;font-family:inherit;font-size:16px;font-weight:800;letter-spacing:.06em;padding:10px 16px;border-radius:999px;border:1.5px solid rgba(255,255,255,.75);background:rgba(20,18,15,.6);color:#fff;cursor:pointer;backdrop-filter:blur(4px)}#ezvid .skip:hover{background:#c79a55;border-color:#c79a55}
   #ezvid .vf{display:flex;gap:8px;padding:12px 16px;flex-wrap:wrap}#ezvid .vf button{font-family:inherit;font-size:15px;font-weight:600;padding:11px 16px;border-radius:10px;border:0;cursor:pointer;background:#3a3731;color:#fff}#ezvid .vf button.go{background:#c79a55;margin-left:auto}
   @media(max-width:760px){#ezvid{padding:8px}#ezvid .vh small{display:none}#ezvid .vf button{flex:1;padding:12px 10px}}
   @media(max-width:760px){#ezbar{bottom:74px;left:8px}#ezbar button{padding:9px 11px;font-size:14px;min-width:44px;min-height:44px}#ezbar button span{display:none}#ezbar.inhdr button{min-width:0;min-height:0;padding:6px 9px;font-size:13px}#ezbox{bottom:10px}#ezbox .t{font-size:17px}#ezbox button{padding:12px 14px}}
@@ -77,7 +78,7 @@
   function video(auto) {
     if (document.getElementById('ezvid')) return; const ob = document.getElementById('ezbox'); if (ob) ob.remove();
     const w = document.createElement('div'); w.id = 'ezvid'; w.setAttribute('role', 'dialog'); w.setAttribute('aria-label', '1분 사용법 영상');
-    w.innerHTML = '<div class="vb"><div class="vh">▶ 1분 사용법 <small>주소 → 벽 → 문 → 가구 → 파티션 → 3D → 견적 → VR 체험</small><button type="button" data-z="x" aria-label="닫기">✕</button></div><div class="vw"><video playsinline preload="auto" controls></video><button type="button" class="snd" data-z="snd" hidden>🔊 소리 켜고 보기</button></div><div class="vf"><button type="button" data-z="x">건너뛰기</button><button type="button" class="go" data-z="coach">화면에서 하나씩 따라하기 ▶</button></div></div>';
+    w.innerHTML = '<div class="vb"><div class="vh">▶ 1분 사용법 <small>주소 → 벽 → 문 → 가구 → 파티션 → 3D → 견적 → VR 체험</small><button type="button" data-z="x" aria-label="닫기">✕</button></div><div class="vw"><video playsinline preload="auto" controls></video><button type="button" class="snd" data-z="snd" hidden>🔊 소리 켜고 보기</button><button type="button" class="skip" data-z="x" aria-label="영상 건너뛰기">SKIP ▶▶</button></div><div class="vf"><button type="button" data-z="x">건너뛰기</button><button type="button" class="go" data-z="coach">화면에서 하나씩 따라하기 ▶</button></div></div>';
     document.body.appendChild(w); const v = w.querySelector('video'), snd = w.querySelector('.snd'); v.src = VID;
     const done = () => { try { v.pause(); } catch (e) { } w.remove(); localStorage.setItem('taven_coach_' + PAGE, '1'); };
     v.addEventListener('error', () => { done(); if (auto) ask(); });
