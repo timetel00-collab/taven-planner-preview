@@ -206,7 +206,7 @@ createApp({
     const S = reactive({ W: 0, D: 0, items: [], sel: -1, layout: 'B', bg: null, bgT: null, addr: '', rot: false, warn: [], dirty: false, mode: 'select', vb: null, placing: null, ghost: null, draft: null, guides: [], target: null, dragI: -1, push: null, wguide: null, wallHov: null });
     const auto = reactive({});
     const srch = reactive({ q: '', msg: '', list: [], floors: [], hos: [], floor: null, base: null, stage: '', busy: false, query: null });
-    const ui = reactive({ map: false, libOpen: false, libTab: 'plan', libq: '', libfx: false, libfy: false, cal: null, detect: null, prod: null, ppl: 8, v3d: null, msheet: false, left: 'space', cat: 0, toast: '', toastOn: false, lead: false, badge: { x: 0, y: 0 }, coarse: window.matchMedia('(pointer:coarse)').matches, help: false, mag: true, menu: null, guide: false, restored: false, aisle: null, step: 1, done: [false, false, false], fin: false, fitKey: null, picks: {}, custom: false });
+    const ui = reactive({ blank: false, bq: '', bpy: '', map: false, libOpen: false, libTab: 'plan', libq: '', libfx: false, libfy: false, cal: null, detect: null, prod: null, ppl: 8, v3d: null, msheet: false, left: 'space', cat: 0, toast: '', toastOn: false, lead: false, badge: { x: 0, y: 0 }, coarse: window.matchMedia('(pointer:coarse)').matches, help: false, mag: true, menu: null, guide: false, restored: false, aisle: null, step: 1, done: [false, false, false], fin: false, fitKey: null, picks: {}, custom: false });
     const lead = reactive({ name: '', tel: '', type: 'VR 증강현실 체험 (방문)', when: '', memo: '', agree: false });
     const svg = ref(null);
     const HIST = [], FUT = [];
@@ -222,7 +222,7 @@ createApp({
     }
     function snapH() { HIST.push(JSON.stringify(S.items)); if (HIST.length > 80) HIST.shift(); FUT.length = 0; }
     function pick(t) {
-      if (S.placing) cancelPlace(); if (S.items.length) snapH();
+      ui.blank = false; if (S.placing) cancelPlace(); if (S.items.length) snapH();
       S.vb = null; S.layout = t; const L = auto[t]; const same = S.W === L.W && S.D === L.D && S.rot === !!L.rot;
       const keep = same ? S.items.filter(o => isStr(o)) : [], furn = same ? S.items.filter(o => !isStr(o)) : [], dirty0 = S.dirty;
       S.W = L.W; S.D = L.D; S.rot = !!L.rot; S.sel = -1; S.dirty = false; S.warn = [];
@@ -485,6 +485,8 @@ createApp({
       srch.stage = ''; srch.floors = []; srch.list = []; srch.hos = []; srch.msg = '';
       update(true); toast(whole && a > 330 ? `층 전체 ${f.py}평(복도·화장실 등 공용 포함)이에요. 일부만 쓰시면 평수를 고쳐주세요` : `면적 ${f.py}평을 불러왔어요`);
     }
+    function blankPy() { const v = +ui.bpy; if (!(v >= 2)) { toast('평수를 숫자로 적어주세요 (예: 25)'); return; } f.py = v; onPy(); ui.blank = false; toast(v + '평 방을 만들었어요. 이제 벽·문을 맞춰주세요'); }
+    function blankSearch() { srch.q = ui.bq || srch.q; if (!srch.q.trim()) { toast('주소나 건물명을 적어주세요'); return; } window.scrollTo({ top: 0, behavior: 'smooth' }); search(); }
     function closeSearch() { srch.stage = ''; srch.list = []; srch.floors = []; srch.hos = []; srch.msg = ''; }
 
     /* --- 그리기 계산 --- */
@@ -596,7 +598,7 @@ createApp({
     function spanH(x, y) { let lo = 0, hi = S.W; S.items.forEach(t => { if (t.k !== 'iwall' || t.w >= t.h || y < t.y || y > t.y + t.h) return; const c = t.x + t.w / 2; if (c <= x - 10) lo = Math.max(lo, c); else if (c >= x + 10) hi = Math.min(hi, c); }); return [lo, hi]; }
     function spanV(x, y) { let lo = 0, hi = S.D; S.items.forEach(t => { if (t.k !== 'iwall' || t.w < t.h || x < t.x || x > t.x + t.w) return; const c = t.y + t.h / 2; if (c <= y - 10) lo = Math.max(lo, c); else if (c >= y + 10) hi = Math.min(hi, c); }); return [lo, hi]; }
     function wallHover(e) { if (!/^wall/.test(S.mode) || S.draft || e.pointerType !== 'mouse') { if (S.wallHov) S.wallHov = null; return; } const p = pt(e); const x = Math.min(S.W, Math.max(0, sn(p.x))), y = Math.min(S.D, Math.max(0, sn(p.y))); S.wallHov = { x, y, h: spanH(x, y), v: spanV(x, y) }; }
-    function setMode(m) { if (S.placing) cancelPlace(); S.mode = m; S.sel = -1; S.wallHov = null; S.wguide = null; }
+    function setMode(m) { ui.blank = false; if (S.placing) cancelPlace(); S.mode = m; S.sel = -1; S.wallHov = null; S.wguide = null; }
     function zoomBy(k, cx, cy) {
       const v = VB.value, full = { w: S.W + 2 * P, h: S.D + 2 * P }; let w = v.w * k, h = v.h * k;
       if (w > full.w * 1.6) { w = full.w * 1.6; h = full.h * 1.6; } if (w < 1500) { h = h * 1500 / w; w = 1500; }
@@ -920,7 +922,7 @@ createApp({
     }
 
     /* --- 도면 사진: 방 모서리 2곳을 찍어 실제 크기에 맞추고, 벽·문·기둥을 자동으로 찾음 --- */
-    function onBg(e) {
+    function onBg(e) { ui.blank = false;
       const file = e.target.files[0]; e.target.value = ''; if (!file) return; const r = new FileReader();
       r.onload = () => { const im = new Image(); im.onload = () => { ui.cal = { src: r.result, iw: im.naturalWidth, ih: im.naturalHeight, pts: [], W: 0, D: 0, auto: true }; }; im.src = r.result; };
       r.readAsDataURL(file);
@@ -1028,7 +1030,7 @@ createApp({
       return out;
     }
     const thumbFill = t => t.k === 'door' ? '#fffdf8' : (COL[t.k] || ['#ddd'])[0];
-    function loadLib(p, quiet) {
+    function loadLib(p, quiet) { ui.blank = false;
       const fx = !!ui.libfx, fy = !!ui.libfy; if (S.placing) cancelPlace(); if (S.items.length) snapH();
       if (ui.step !== 1) { ui.step = 1; ui.done = [false, false, false]; ui.left = 'space'; if (ui.cat === PCAT) ui.cat = 0; }
       S.bg = null; S.bgT = null; ui.detect = null; ui.custom = false; ui.fitKey = null; setPicks({});
@@ -1099,7 +1101,7 @@ createApp({
       r.onend = () => { nl.on = false; if (nl.t.trim()) nlStart(); };
       NLR = r; nl.on = true; nl.msg = '듣고 있어요. 말이 끝나면 바로 배치해요'; r.start();
     }
-    function quickStart(extra, quiet) {
+    function quickStart(extra, quiet) { ui.blank = false;
       if (typeof extra !== 'function') extra = null;
       const area = Math.max(10, +f.area || (+f.py || 20) * 3.3058), n = Math.max(1, Math.min(120, +ui.ppl || 1));
       const bases = LIB.slice().sort((x, y) => Math.abs(Math.log(x.W * x.D / 1e6 / area)) - Math.abs(Math.log(y.W * y.D / 1e6 / area))).slice(0, 3);
@@ -1213,6 +1215,7 @@ createApp({
             if (ui.step === 3) ui.cat = PCAT; ui.left = ui.step === 1 ? 'space' : 'auto'; if (ui.step > 1) initPicks(sv.st && sv.st.p); ui.ppl = Math.max(1, Math.min(120, +f.people || 8)); }
         }
         ui.guide = false;
+        if (!location.hash.startsWith('#p=') && !ui.restored) { ui.blank = true; nextTick(() => { const bi = document.querySelector('.blankcard input'); if (bi && !ui.coarse) bi.focus(); }); }
       } catch (e) { }
       watch(() => [S.items, S.W, S.D, S.addr, ui.step, ui.done, ui.picks], () => { try { if (S.dirty || S.addr || ui.step > 1 || S.items.some(o => o.k === 'iwall')) localStorage.setItem('taven_plan', JSON.stringify({ c: planCode(), f: { ...f }, st: { s: ui.step, d: ui.done, k: ui.fitKey, p: ui.picks } })); } catch (e) { } }, { deep: true });
       document.addEventListener('keydown', e => { if (e.key === 'Escape' && ui.v3d) ui.v3d = null; });
@@ -1220,7 +1223,7 @@ createApp({
     });
 
     /* 3D로 보기: 지금 배치를 3D 플래너 형식으로 바꿔서 열기 */
-    function to3D() {
+    function to3D() { ui.blank = false;
       let n = 0; const id = () => 'q' + (n++).toString(36);
       const W = S.W, D = S.D, pts = [[0, 0], [W, 0], [W, D], [0, D]], walls = [], ids = [];
       for (let i = 0; i < 4; i++) { const a = pts[i], b = pts[(i + 1) % 4], wid = id(); walls.push({ id: wid, x1: a[0], y1: a[1], x2: b[0], y2: b[1], t: 150, h: 2700 }); ids.push(wid); }
@@ -1344,7 +1347,7 @@ createApp({
     function freshStart() { ui.restored = false; try { localStorage.removeItem('taven_plan'); } catch (e) { } S.addr = ''; S.items = []; S.W = 0; ui.step = 1; ui.done = [false, false, false]; ui.fin = false; ui.fitKey = null; ui.left = 'space'; if (ui.cat === PCAT) ui.cat = 0; update(true); toast('새 배치로 시작해요'); }
     onBeforeUnmount(() => { document.removeEventListener('keydown', onKey); document.removeEventListener('pointermove', onDocMove); });
 
-    return { nl, nlStart, nlVoice, goEasy,
+    return { nl, nlStart, nlVoice, goEasy, blankPy, blankSearch,
       rep,
       mp, openMap, mapSearch, mapGo, mapUse, quickStart, LIB, libList, libPy, libThumb, thumbFill, loadLib, useRec,
       planQuery, calClick, calLen, calPlain, calApply, detectPlan, bgRect, doorPosV, doorNum, isBlk, isStr,

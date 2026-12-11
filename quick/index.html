@@ -20,7 +20,7 @@
 <meta name="twitter:card" content="summary_large_image">
 <link rel="preconnect" href="https://cdn.jsdelivr.net">
 <link rel="stylesheet" href="https://cdn.jsdelivr.net/gh/orioncactus/pretendard@v1.3.9/dist/web/variable/pretendardvariable.min.css">
-<link rel="stylesheet" href="style.css?v=78">
+<link rel="stylesheet" href="style.css?v=79">
 <script src="https://cdn.jsdelivr.net/npm/vue@3.4.38/dist/vue.global.prod.js"></script>
 </head>
 <body>
@@ -52,7 +52,9 @@
       <button type="button" class="btn ghost mapbtn" @click="openMap" title="지도에서 건물 찾기">지도</button><button class="btn gold" :disabled="srch.busy">{{ srch.busy ? '찾는 중' : '면적 불러오기' }}</button>
       <div class="drop" v-if="srch.msg || srch.stage">
         <div class="dmsg">{{ srch.msg }}<button type="button" class="x" @click="closeSearch">✕</button></div>
-        <template v-if="srch.stage==='addr'">
+        <div class="dhelp" v-if="/못했|안 돼|없어요|직접/.test(srch.msg)"><b>이렇게 하세요</b><span>건물명이 안 나오면 도로명 주소(예: 센텀중앙로 78)로 다시 찾거나, 아래 방법을 쓰세요</span>
+          <div class="dhb"><button type="button" @click="closeSearch();openMap()">🗺 지도에서 찾기</button><button type="button" @click="closeSearch();ui.blank=false;ui.left='space';goEasy()">✍ 평수 직접 넣기</button><label>📷 도면 사진 올리기<input type="file" accept="image/*" @change="closeSearch();onBg($event)"></label><button type="button" @click="closeSearch();ui.libTab='plan';ui.libOpen=true">📐 비슷한 도면 고르기</button></div></div>
+                <template v-if="srch.stage==='addr'">
           <button type="button" class="ditem" v-for="(a,i) in srch.list" :key="i" @click="pickAddr(a)"><b>{{ a.bdNm || '(건물명 없음)' }}</b><span>{{ a.roadAddr }}</span></button>
         </template>
         <template v-if="srch.stage==='floor'">
@@ -187,8 +189,20 @@
           <button class="tb" @click="redo" title="다시 (Ctrl+Y)">↷</button>
         </div>
       </div>
-      <div class="canvas">
-        <div class="aislebar" v-if="ui.step===2" :class="{bad:aisleList.length}" title="의자 뒤로 사람이 지나갈 공간">
+      <div class="canvas" :class="{blank:ui.blank}">
+        <div class="blankcard" v-if="ui.blank">
+          <div class="bc1"><div class="bct"><span class="bcn">1</span><b>먼저 사무실 주소를 넣어주세요</b></div><p>건물과 층을 고르면 면적이 자동으로 들어오고 방이 그려져요</p>
+            <form class="bcf" @submit.prevent="blankSearch"><input v-model="ui.bq" placeholder="예: 센텀사이언스파크 5층" aria-label="사무실 주소"><button class="btn gold">주소 찾기</button></form>
+            <button type="button" class="bcmap" @click="openMap">🗺 지도에서 건물 누르기</button></div>
+          <div class="bc2"><b>주소가 안 나오면 이렇게 하세요</b>
+            <div class="bcg">
+              <div class="bco"><i>①</i><span>평수만 적기</span><form @submit.prevent="blankPy"><input v-model="ui.bpy" type="number" min="2" step="0.5" inputmode="decimal" placeholder="25" aria-label="평수"><em>평</em><button class="btn ghost sm">방 만들기</button></form></div>
+              <label class="bco file"><i>②</i><span>도면 사진 올리기</span><small>벽·문을 자동으로 찾아요</small><input type="file" accept="image/*" @change="onBg"></label>
+              <button type="button" class="bco" @click="ui.libTab='plan';ui.libOpen=true"><i>③</i><span>비슷한 도면 고르기</span><small>상가·오피스 표준 도면</small></button>
+              <button type="button" class="bco" @click="ui.blank=false;goEasy()"><i>④</i><span>글로 시작</span><small>"30평에 12명"처럼 적기</small></button>
+            </div></div>
+        </div>
+                <div class="aislebar" v-if="ui.step===2" :class="{bad:aisleList.length}" title="의자 뒤로 사람이 지나갈 공간">
           <span class="al">이동경로 확보</span>
           <button @click="setAisle(-0.1)" aria-label="줄이기">−</button>
           <input type="number" v-model.number="f.aisle" min="0" max="3" step="0.1" inputmode="decimal" @change="setAisle(0)" aria-label="이동경로 확보 (m)">
@@ -552,7 +566,7 @@
   </div>
 </div>
 </script>
-<script src="app.js?v=78"></script>
-<script src="easy.js?v=78" data-page="quick"></script>
+<script src="app.js?v=79"></script>
+<script src="easy.js?v=79" data-page="quick"></script>
 </body>
 </html>
