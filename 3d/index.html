@@ -133,6 +133,17 @@ label{display:block;font-size:12px;color:#555;margin:9px 0 4px}
 .tpl{margin:0 0 10px}.tpm{font-size:12.5px;color:#8a7f73;padding:6px 2px}.tpa{display:flex;gap:6px;align-items:center;font-size:12.5px;color:#5e554b;margin:0 0 6px;cursor:pointer}
 .tpg{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:6px;max-height:230px;overflow-y:auto;overflow-x:hidden;padding-right:2px}.tpg button{min-width:0}.tpg button{display:flex;flex-direction:column;gap:3px;align-items:center;padding:5px;border-radius:9px;border:1px solid #e3d9ca;background:#fff;cursor:pointer;font-size:11px;line-height:1.25;color:#3a332b}.tpg button.on{border:2px solid #b08a52}.tpg img{width:100%;aspect-ratio:1;object-fit:cover;border-radius:6px;background:#f4f0ea}.tpg span{display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden;text-align:center}
 #wInfo .tpo{background:rgba(255,255,255,.1);border-color:rgba(243,217,168,.5);color:#f3d9a8}#wInfo .tpa{color:#e8dccb}#wInfo .tpm{color:#cfc4b2}#wInfo .tpg button{background:rgba(255,255,255,.93)}#wInfo{max-height:calc(100% - 40px);overflow:auto}
+#wInfo .wx{position:sticky;top:0;float:right;margin:-4px -4px 0 8px;width:38px;height:38px;border-radius:50%;border:1px solid rgba(243,217,168,.45);background:rgba(30,26,22,.9);color:#f3d9a8;font-size:18px;line-height:1;cursor:pointer;z-index:2}
+/* 휴대폰·좁은 화면: 걷는 동안엔 화면을 3D로 꽉 채우고, 가구 창은 아래에서 올라오는 시트로 */
+@media (max-width:900px),(pointer:coarse){
+ body.walking #right{display:none!important}
+ body.walking #mobTog,body.walking #left,body.walking #dblhint{display:none!important}
+ body.walking #wInfo{left:8px!important;right:8px!important;top:auto!important;bottom:calc(8px + env(safe-area-inset-bottom))!important;width:auto!important;max-width:none!important;transform:none!important;max-height:62%!important;overflow-y:auto!important;border-radius:16px;padding:14px 14px 12px!important;box-sizing:border-box}
+ body.walking #wInfo h3{font-size:18px}
+ body.walking #wInfo .wcs button{width:34px;height:34px}
+ body.winfo #joy,body.winfo #walk,body.winfo #wAct,body.winfo #wpill,body.winfo #wEsc,body.winfo #wDot{display:none!important}
+ body.walking #wpill{max-width:78%;font-size:12px;line-height:1.45;white-space:normal;text-align:center}
+}
 #wDot{position:absolute;left:50%;top:50%;width:8px;height:8px;margin:-4px 0 0 -4px;border-radius:50%;background:rgba(255,255,255,.9);box-shadow:0 0 0 2px rgba(0,0,0,.25);z-index:8;pointer-events:none;display:none;transition:transform .15s}#wDot.on{transform:scale(1.8);background:#f3d9a8}
 #wPrompt{position:absolute;left:50%;top:calc(50% + 34px);transform:translateX(-50%);z-index:8;pointer-events:none;display:none;background:rgba(30,26,21,.78);color:#fff;font-size:15px;padding:8px 14px;border-radius:10px;white-space:nowrap}#wPrompt kbd{display:inline-block;border:1.5px solid #d6ab68;color:#f3d9a8;border-radius:6px;padding:1px 7px;margin-right:6px;font-weight:700}
 #wAct{position:absolute;right:18px;bottom:250px;z-index:9;width:78px;height:78px;border-radius:50%;border:3px solid #fff;background:rgba(199,154,85,.92);color:#fff;font:700 14px/1.2 inherit;display:none;box-shadow:0 6px 18px rgba(0,0,0,.3)}
@@ -870,7 +881,7 @@ function rebuild3D(keepCam){if(!T)return;const root=T.root;
   showSel3D();}
 function setView(v){
   if(v!=='2d'&&!T){try{init3D();}catch(e){toast('이 기기에서는 3D를 지원하지 않아요');return;}}
-  view=v;$$('[data-view]').forEach(b=>b.classList.toggle('on',b.dataset.view===v));
+  view=v;document.body.classList.toggle('walking',v==='walk');$$('[data-view]').forEach(b=>b.classList.toggle('on',b.dataset.view===v));
   $('#svg').style.display=v==='2d'?'block':'none';$('#three').hidden=v==='2d';$('#zoom').style.display=v==='2d'?'flex':'none';$('#walk').style.display=v==='walk'?'flex':'none';
   if(v==='2d'){render2D();if(T)T.ctl.enabled=true;return;}
   if(tool!=='select')setTool('select');
@@ -980,7 +991,7 @@ function wEnterShow(mode){const e=$('#wEnter');if(!e)return;WMODE=mode;$('#wKeys
   $('#wTitle').textContent=mode==='resume'?'잠시 멈췄어요':'우리 사무실 걸어보기';$('#wSub').textContent=mode==='resume'?'이어서 걷거나, 이 배치로 바로 상담을 받을 수 있어요':'방금 만든 배치 그대로, 사무실 안을 직접 걸어봐요';$('#wEnd').style.display=mode==='resume'?'flex':'none';if(mode==='start'){wIntro();}else T.intro=null;
   $('#wTurn').textContent=COARSE&&innerHeight>innerWidth?'📱 휴대폰을 가로로 돌리면 더 넓게 보여요':'';e.hidden=false;wUi();}
 function wHide(){const e=$('#wEnter');if(e)e.hidden=true;wUi();}
-function wUi(){const walk=view==='walk',ov=!$('#wEnter').hidden;{const h=$('#dblhint');if(h&&ov)h.style.display='none';}$('#walk').style.display=walk&&!WLOCK&&!ov&&!COARSE?'flex':'none';$('#wDot').style.display=walk&&!ov&&!COARSE?'block':'none';{const ee=$('#wEsc');if(ee){ee.style.display=walk&&!ov&&!COARSE&&$('#wInfo').hidden?'block':'none';ee.innerHTML=WLOCK?'<kbd>Esc</kbd> 마우스 풀기':'<kbd>Esc</kbd> 잠시 멈추기';}}$('#wpill').style.display=walk&&!WLOCK&&!ov?'block':'none';$('#joy').style.display=walk&&COARSE&&!ov?'block':'none';if(!walk){$('#wPrompt').style.display='none';$('#wAct').style.display='none';}}
+function wUi(){const walk=view==='walk',ov=!$('#wEnter').hidden;document.body.classList.toggle('walking',walk);document.body.classList.toggle('winfo',walk&&!$('#wInfo').hidden);{const h=$('#dblhint');if(h&&ov)h.style.display='none';}$('#walk').style.display=walk&&!WLOCK&&!ov&&!COARSE?'flex':'none';$('#wDot').style.display=walk&&!ov&&!COARSE?'block':'none';{const ee=$('#wEsc');if(ee){ee.style.display=walk&&!ov&&!COARSE&&$('#wInfo').hidden?'block':'none';ee.innerHTML=WLOCK?'<kbd>Esc</kbd> 마우스 풀기':'<kbd>Esc</kbd> 잠시 멈추기';}}$('#wpill').style.display=walk&&!WLOCK&&!ov?'block':'none';$('#joy').style.display=walk&&COARSE&&!ov?'block':'none';if(!walk){$('#wPrompt').style.display='none';$('#wAct').style.display='none';}}
 function wLock(){const cv=T&&T.renderer.domElement;if(!cv||COARSE)return;try{const p=cv.requestPointerLock();if(p&&p.catch)p.catch(()=>{});}catch(e){}}
 document.addEventListener('pointerlockchange',()=>{const cv=T&&T.renderer.domElement;WLOCK=!!cv&&document.pointerLockElement===cv;if(!WLOCK&&view==='walk'&&$('#wInfo').hidden&&WMODE==='lock')wEnterShow('resume');wUi();});
 document.addEventListener('mousemove',e=>{if(!WLOCK||!T)return;T.yaw-=e.movementX*0.0022;T.pitch=Math.max(-1.2,Math.min(1.2,T.pitch-e.movementY*0.0022));});
@@ -1002,7 +1013,7 @@ let wFT=0;function wFocusTick(){if(!T||view!=='walk')return;if((wFT++)%4)return;
     $('#wDot').classList.toggle('on',!!it);const pr=$('#wPrompt');pr.style.display=it&&!COARSE?'block':'none';if(it)pr.innerHTML='<kbd>E</kbd>'+esc3(it.pn||it.name||'가구')+' 살펴보기 · 클릭해도 돼요';$('#wAct').style.display=it&&COARSE?'block':'none';}}
 const esc3=s=>String(s).replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
 function wInfo(id){const it=getItem(id);if(!it)return;const relock=WLOCK;if(WLOCK)document.exitPointerLock();const el=$('#wInfo'),pal=palOf(it),cur=pal.find(p=>p[1]===it.color);
-  el.innerHTML='<div class="wn">가구 살펴보기</div><h3>'+esc3(it.name||'가구')+'</h3>'+PRODHTML(it)+'<div class="wsz">가로 '+it.w+' × 깊이 '+it.d+' × 높이 '+it.h+' mm</div><div class="wlab">색상 바꾸기 · TAVEN 판매 색상</div><div class="wcs">'+pal.map(([n,h,s])=>'<button type="button" title="'+n+'" aria-label="'+n+'" data-c="'+h+'" data-s="'+(s||'')+'" style="background:'+h+'" class="'+(it.color===h?'on':'')+'"></button>').join('')+'</div><div class="wcn">지금 색: <b>'+(cur?cur[0]:'기본 색')+'</b></div><div class="wbt"><button type="button" data-x="1">'+(COARSE?'닫고 계속 걷기':'닫고 계속 걷기 (E)')+'</button></div>';
+  el.innerHTML='<button type="button" class="wx" data-x="1" aria-label="닫기">✕</button><div class="wn">가구 살펴보기</div><h3>'+esc3(it.name||'가구')+'</h3>'+PRODHTML(it)+'<div class="wsz">가로 '+it.w+' × 깊이 '+it.d+' × 높이 '+it.h+' mm</div><div class="wlab">색상 바꾸기 · TAVEN 판매 색상</div><div class="wcs">'+pal.map(([n,h,s])=>'<button type="button" title="'+n+'" aria-label="'+n+'" data-c="'+h+'" data-s="'+(s||'')+'" style="background:'+h+'" class="'+(it.color===h?'on':'')+'"></button>').join('')+'</div><div class="wcn">지금 색: <b>'+(cur?cur[0]:'기본 색')+'</b></div><div class="wbt"><button type="button" data-x="1">'+(COARSE?'닫고 계속 걷기':'닫고 계속 걷기 (E)')+'</button></div>';
   el.hidden=false;el.dataset.id=id;el.dataset.relock=relock?'1':'';wUi();}
 function wInfoClose(){const el=$('#wInfo');if(el.hidden)return;el.hidden=true;wUi();if(el.dataset.relock)wLock();}
 $('#wInfo').addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;if(b.dataset.x)return wInfoClose();if(b.dataset.c){const it=getItem($('#wInfo').dataset.id);if(!it)return;snap();it.color=b.dataset.c;if(b.dataset.s)it.st=b.dataset.s;else if(/glass|leather/.test(it.st||''))delete it.st;const rl=$('#wInfo').dataset.relock;changed();T.focus=undefined;wInfo(it.id);$('#wInfo').dataset.relock=rl;}});
