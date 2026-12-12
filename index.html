@@ -1,1 +1,140 @@
-<!doctype html><html lang="ko"><head><meta charset="utf-8"><meta http-equiv="refresh" content="0; url=./quick/"><title>TAVEN 공간 플래너</title><script>location.replace("./quick/"+location.hash)</script></head><body><a href="./quick/">TAVEN 공간 플래너 열기</a></body></html>
+<!doctype html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>TAVEN 오피스 플래너 · 우리 사무실 먼저 그려보기</title>
+<meta name="theme-color" content="#26241f">
+<meta property="og:type" content="website">
+<meta property="og:site_name" content="TAVEN 오피스 플래너">
+<meta property="og:title" content="TAVEN 오피스 플래너 · 우리 사무실 먼저 그려보기">
+<meta property="og:description" content="주소나 평수만 넣으면 사무실 가구 배치안을 만들고 3D로 확인해요. 휴대폰에서도 바로.">
+<meta property="og:url" content="https://taven-office.pages.dev/">
+<meta property="og:image" content="https://taven-office.pages.dev/og.jpg">
+<meta property="og:image:width" content="1200"><meta property="og:image:height" content="630">
+<meta name="twitter:card" content="summary_large_image">
+
+<meta name="description" content="도면 위에 사무용 가구를 직접 배치하고 3D로 확인하세요. TAVEN 사무실 공간 설계 도구.">
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/gh/orioncactus/pretendard@v1.3.9/dist/web/variable/pretendardvariable.min.css">
+<script src="https://cdn.jsdelivr.net/npm/vue@3.4.38/dist/vue.global.prod.js"></script>
+<style>
+:root{--ch:#26241f;--bg:#f4efe7;--ac:#8a6f4e;--ac2:#a5865f;--mu:#857b6f;--line:#e2d8ca}
+*{box-sizing:border-box}body{margin:0;font-family:'Pretendard Variable',Pretendard,'Malgun Gothic',sans-serif;background:var(--bg);color:var(--ch);-webkit-font-smoothing:antialiased}
+a{color:inherit;text-decoration:none}
+.nav{position:sticky;top:0;z-index:10;display:flex;align-items:center;justify-content:space-between;padding:18px 6vw;background:rgba(38,36,31,.96);color:#f4efe7;backdrop-filter:blur(6px)}
+.logo{font-family:Georgia,serif;letter-spacing:.34em;font-size:20px}
+.nav nav{display:flex;gap:24px;font-size:14px}.nav nav a{opacity:.75}.nav nav a:hover{opacity:1}
+.hero{display:grid;grid-template-columns:1.05fr 1fr;gap:48px;align-items:center;max-width:1240px;margin:auto;padding:80px 6vw 60px}
+.eyebrow{font-size:12px;letter-spacing:.22em;color:var(--ac);font-weight:600}
+h1{font-family:Georgia,'Times New Roman',serif;font-weight:400;font-size:clamp(34px,4.6vw,58px);line-height:1.2;margin:16px 0 20px}
+.lead{font-size:17px;line-height:1.75;color:#5d564c;max-width:540px}
+.cta{display:flex;gap:12px;margin-top:32px;flex-wrap:wrap}
+.btn{display:inline-flex;align-items:center;gap:8px;padding:16px 24px;border-radius:12px;font-weight:600;font-size:15px;transition:.15s}
+.btn.gold{background:var(--ac);color:#fff}.btn.gold:hover{background:var(--ac2)}
+.btn.line{border:1px solid var(--ch)}.btn.line:hover{background:var(--ch);color:#fff}
+.quick{display:flex;margin-top:28px;background:#fff;border-radius:14px;padding:6px;box-shadow:0 10px 30px rgba(38,36,31,.08);max-width:540px}
+.quick input{flex:1;border:0;outline:0;padding:12px;font-size:15px;font-family:inherit;min-width:0}
+.quick button{border:0;background:var(--ch);color:#fff;border-radius:10px;padding:0 18px;font-weight:600;font-family:inherit;cursor:pointer}
+.mock{background:#fff;border-radius:22px;box-shadow:0 30px 70px rgba(38,36,31,.14);padding:18px;position:relative}
+.mock svg{width:100%;display:block;border-radius:12px;background:#faf7f2}
+.mock .badge{position:absolute;right:-14px;top:24px;background:var(--ch);color:#fff;font-size:12px;padding:8px 12px;border-radius:999px;box-shadow:0 8px 20px rgba(0,0,0,.2)}
+.mock .badge2{position:absolute;left:-14px;bottom:28px;background:#fff;font-size:12px;padding:8px 12px;border-radius:999px;box-shadow:0 8px 20px rgba(0,0,0,.12);border:1px solid var(--line)}
+.tools{max-width:1240px;margin:0 auto;padding:20px 6vw 80px;display:grid;grid-template-columns:repeat(auto-fit,minmax(320px,1fr));gap:22px}
+.card{background:#fff;border:1px solid var(--line);border-radius:20px;padding:34px;display:flex;flex-direction:column;transition:.2s}
+.card:hover{transform:translateY(-4px);box-shadow:0 18px 40px rgba(38,36,31,.1)}
+.tag{font-size:11px;letter-spacing:.2em;color:var(--ac);font-weight:700}
+.card h2{font-family:Georgia,serif;font-weight:400;font-size:28px;margin:10px 0 10px}
+.card p{color:#655d52;line-height:1.7;margin:0}
+.card ul{list-style:none;padding:0;margin:18px 0 24px;display:grid;gap:8px}
+.card li{font-size:14px;color:#4a443c;display:flex;gap:8px}.card li:before{content:'';width:6px;height:6px;border-radius:50%;background:var(--ac);margin-top:8px;flex:none}
+.go{margin-top:auto;font-weight:600;display:flex;justify-content:space-between;border-top:1px solid var(--line);padding-top:16px}
+.steps{background:var(--ch);color:#f4efe7;padding:80px 6vw}
+.steps .in{max-width:1240px;margin:auto}
+.steps h3{font-family:Georgia,serif;font-weight:400;font-size:32px;margin:0 0 36px}
+.sg{display:grid;grid-template-columns:repeat(auto-fit,minmax(220px,1fr));gap:18px}
+.st{border:1px solid rgba(255,255,255,.12);border-radius:16px;padding:22px;cursor:default;transition:.2s}
+.st.on,.st:hover{background:rgba(255,255,255,.06);border-color:var(--ac)}
+.st b{font-family:Georgia,serif;color:#c9a97f;font-size:30px;font-weight:400}
+.st h4{margin:10px 0 6px;font-size:16px}.st p{margin:0;opacity:.72;line-height:1.65;font-size:14px}
+footer{padding:36px 6vw;text-align:center;font-size:13px;color:var(--mu)}
+@media(max-width:900px){.hero{grid-template-columns:1fr;padding:48px 6vw 30px}.mock .badge,.mock .badge2{display:none}.nav nav{display:none}}
+</style>
+</head>
+<body>
+<div id="app">
+  <header class="nav"><a class="logo" href="./" title="홈으로">TAVEN</a>
+    <nav><a href="./quick/">간편 공간 배치</a><a href="./3d/">3D 오피스 플래너</a><a href="https://taven.co.kr" target="_blank" rel="noopener">TAVEN 홈</a></nav>
+  </header>
+
+  <section class="hero">
+    <div>
+      <div class="eyebrow">OFFICE PLANNER</div>
+      <h1>우리 사무실,<br>먼저 그려보고 결정하세요</h1>
+      <p class="lead">주소만 넣으면 면적을 불러와 배치안을 바로 그려드려요. 책상·의자·회의 테이블을 직접 옮겨보고, 3D로 확인한 뒤 견적은 상담으로 받아보세요.</p>
+      <form class="quick" @submit.prevent="go">
+        <input v-model="q" placeholder="건물명 + 층·호수 (예: 센텀사이언스파크 5층)">
+        <button>시작하기</button>
+      </form>
+      <div class="cta">
+        <a class="btn gold" href="./quick/">간편 배치 시작 →</a>
+        <a class="btn line" href="./3d/">3D 플래너 열기</a>
+      </div>
+    </div>
+    <div class="mock">
+      <svg viewBox="0 0 600 400">
+        <rect x="30" y="30" width="540" height="340" fill="#fffdfa" stroke="#26241f" stroke-width="8"/>
+        <g v-for="(d,i) in desks" :key="i">
+          <rect :x="d.x" :y="d.y" width="56" height="28" fill="#e8dfd2" stroke="#8a6f4e" stroke-width="1.5" rx="2"/>
+          <rect :x="d.x+16" :y="d.up ? d.y+32 : d.y-26" width="24" height="22" fill="#3a3a3a" rx="5"/>
+        </g>
+        <rect x="420" y="250" width="110" height="54" fill="#d9c7ad" stroke="#8a6f4e" stroke-width="1.5" rx="3"/>
+        <rect v-for="k in 3" :key="'g'+k" :x="404+k*28" y="222" width="20" height="20" fill="#7a7067" rx="4"/>
+        <rect v-for="k in 3" :key="'h'+k" :x="404+k*28" y="312" width="20" height="20" fill="#7a7067" rx="4"/>
+        <rect x="36" y="40" width="16" height="140" fill="#d4c9b9" stroke="#8a7a66"/>
+        <rect :x="ghost.x" :y="ghost.y" width="70" height="38" fill="#b9ad9c" opacity=".75" stroke="#c08a3e" stroke-width="3" stroke-dasharray="8 5" rx="6"/>
+        <path d="M110 370 L110 330 A40 40 0 0 1 150 370" fill="none" stroke="#8a6f4e" stroke-width="2"/>
+      </svg>
+      <div class="badge">소파 2인 · 클릭해서 놓기</div>
+      <div class="badge2">좌석 8석 · 20평</div>
+    </div>
+  </section>
+
+  <section class="tools">
+    <a class="card" v-for="c in cards" :key="c.href" :href="c.href">
+      <span class="tag">{{ c.tag }}</span><h2>{{ c.title }}</h2><p>{{ c.desc }}</p>
+      <ul><li v-for="f in c.feats">{{ f }}</li></ul>
+      <span class="go">시작하기 <span>→</span></span>
+    </a>
+  </section>
+
+  <section class="steps"><div class="in">
+    <h3>이렇게 진행돼요</h3>
+    <div class="sg">
+      <div class="st" v-for="(s,i) in steps" :key="i" :class="{on:active===i}" @mouseenter="active=i"><b>0{{ i+1 }}</b><h4>{{ s[0] }}</h4><p>{{ s[1] }}</p></div>
+    </div>
+  </div></section>
+
+  <footer>© TAVEN · 사무용 가구 · taven.co.kr</footer>
+</div>
+<script>
+const { createApp, ref, reactive, onMounted } = Vue;
+createApp({
+  setup() {
+    const q = ref('');
+    const go = () => { location.href = './quick/' + (q.value.trim() ? '?q=' + encodeURIComponent(q.value.trim()) : ''); };
+    const desks = [];
+    [[110, 90], [166, 90], [280, 90], [336, 90]].forEach(([x, y]) => { desks.push({ x, y, up: false }); desks.push({ x, y: y + 28, up: true }); });
+    const ghost = reactive({ x: 120, y: 250 });
+    const active = ref(0);
+    onMounted(() => { let t = 0; setInterval(() => { t += 0.03; ghost.x = 140 + Math.sin(t) * 90; ghost.y = 255 + Math.cos(t * 1.3) * 22; }, 40); setInterval(() => active.value = (active.value + 1) % 4, 2600); });
+    const cards = [
+      { href: './quick/', tag: 'QUICK', title: '간편 공간 배치', desc: '주소나 평수만 넣으면 배치안 3가지를 바로 만들어 드려요. 휴대폰에서도 편하게 쓸 수 있어요.', feats: ['주소 검색으로 면적 자동 불러오기', '버튼을 누르면 가구가 마우스를 따라와요', '벽 그리기 · 되돌리기 · 확대/축소', '배치 그대로 상담 요청'] },
+      { href: './3d/', tag: '3D', title: '3D 오피스 플래너', desc: '도면을 직접 그리고 가구를 놓은 뒤 3D와 둘러보기로 실제 공간처럼 확인해요.', feats: ['공간·벽·문·창문 그리기', '가구 라이브러리, 바닥·벽 마감재', '3D 보기 · 둘러보기 · 렌더샷', '공유 링크로 배치 보내기'] }
+    ];
+    const steps = [['배치해 보기', '플래너에서 우리 사무실 공간과 가구를 배치해요.'], ['상담 요청', "'견적 상담'을 눌러 전화 또는 방문 상담을 요청해요."], ['맞춤 안내', '담당자가 배치안을 보고 공간에 맞게 안내해 드려요.'], ['구성 확정', '상담 내용을 바탕으로 가구 구성을 확정해요.']];
+    return { q, go, desks, ghost, active, cards, steps };
+  }
+}).mount('#app');
+</script>
+</body>
+</html>
