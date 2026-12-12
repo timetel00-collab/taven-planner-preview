@@ -519,6 +519,9 @@ createApp({
       return { out, hit, col: out || hit ? '#b5482a' : '#c08a3e', label: out ? '벽 밖이에요' : hit ? '다른 가구와 겹쳐요' : (S.target && g.k === 'hwall') ? '책상 위에 올려요' : (S.target && g.k === 'wall') ? (S.push ? '책상을 밀고 사이에 설치' : '책상에 맞춰 자동 정렬') : '여기에 놓기' };
     });
     const fill = k => (COL[k] || ['#ddd', '#999'])[0];
+    /* 고른 TAVEN 제품이 있으면 그 제품 색으로 칠하기 */
+    const lookOf = k => { const p = prodPick[k]; return p && window.TAVEN_LOOK && window.TAVEN_LOOK[p.no] || null; };
+    const fillOf = t => { const L = lookOf(t.k); return L ? L[0] : fill(t.k); };
     const inSelG = i => { const s = sel.value; return !!(s && s.g && S.items[i] && S.items[i].g === s.g); };
     const strokeOf = (t, i) => bad.value.has(i) ? '#b5482a' : i === S.sel || inSelG(i) ? '#c08a3e' : (COL[t.k] || ['#ddd', '#999'])[1];
     const swOf = i => bad.value.has(i) || i === S.sel ? 45 : inSelG(i) ? 30 : 18;
@@ -1256,11 +1259,17 @@ createApp({
         } else if (t.h > t.w) rot = 90;
         if (t.k === 'desk' || t.k === 'ceodesk') { const ch = S.items.find(c => /chair/.test(c.k) && Math.abs(c.x + c.w / 2 - cx) < t.w / 2 + 200 && Math.abs(c.y + c.h / 2 - cy) < t.h / 2 + 900); if (ch && ch.y + ch.h / 2 < cy && t.w >= t.h) rot = 180; }
         const sw = rot % 180 !== 0;
-        items.push({ id: id(), model: m[0], name: t.n.replace(/\s*Ø?\d{3,4}(×\d{3,4})?$/, ''), x: cx, y: cy, w: sw ? t.h : t.w, d: sw ? t.w : t.h, h: m[1], rot, color: m[2], elev: t.k === 'hwall' ? 720 : 0 });
+        const it3 = { id: id(), model: m[0], name: t.n.replace(/\s*Ø?\d{3,4}(×\d{3,4})?$/, ''), x: cx, y: cy, w: sw ? t.h : t.w, d: sw ? t.w : t.h, h: m[1], rot, color: m[2], elev: t.k === 'hwall' ? 720 : 0 };
+        /* 고른 TAVEN 제품 느낌으로 모형 바꾸기 (색·다리 모양·재질) */
+        const lk = lookOf(t.k);
+        if (lk) { it3.color = lk[0]; it3.fc = lk[1]; if (lk[2]) it3.st = lk[2]; it3.pn = prodPick[t.k].name; it3.name = prodPick[t.k].name.replace(/\s*[-·]\s*$/, '');
+          if (t.k === 'chair' && lk[2] === 'exec') it3.model = 'execchair';
+          if (t.k === 'cabinet' && /open|frame/.test(lk[2] || '')) it3.model = 'bookcase'; }
+        items.push(it3);
       });
       const P3 = { v: 1, name: S.addr ? S.addr.slice(0, 40) : '내 사무실', walls, openings, rooms: [{ id: id(), name: '사무실', pts, floor: 'carpet', walls: ids }], items, wallColor: 'white', bg: null, addr: S.addr || '' };
       const code = 'j' + btoa(unescape(encodeURIComponent(JSON.stringify(P3)))).replace(/\+/g, '-').replace(/\//g, '_').replace(/=+$/, '');
-      const url = new URL('../3d/?v=95', location.href).href + '#d=' + code;
+      const url = new URL('../3d/?v=96', location.href).href + '#d=' + code;
       ui.v3d = url; S.sel = -1; /* 새 창 대신 같은 화면 위에 3D를 열기 */
     }
     function open3DTab() { const u = ui.v3d; if (u) window.open(u, '_blank'); }
@@ -1357,7 +1366,7 @@ createApp({
       rep,
       mp, openMap, mapSearch, mapGo, mapUse, quickStart, LIB, libList, libPy, libThumb, thumbFill, loadLib, useRec,
       planQuery, calClick, calLen, calPlain, calApply, detectPlan, bgRect, doorPosV, doorNum, isBlk, isStr,
-      PROD, prodPick, planKinds, prodSheet, openProd, prodOfSel, choose, prodUrl, cateUrl,
+      PROD, prodPick, planKinds, fillOf, prodSheet, openProd, prodOfSel, choose, prodUrl, cateUrl,
       TPLS, useTpl, byPeople, setPpl, pickHo, chairBack, dims, dimFs, copyLink, printPlan, open3DTab, goPicks, goCanvas, CAT, TYPES, typeName, lblFs, onSize, selGroup, ungroup, UNITS, unitSize, pickSeats, pickTotal, addPick, relayout, STEPS, PCAT, fitSeats, goStep, nextStep, canGo, aisleList, undoAisle, setAisle, palName, palSize, recs, startRec, barDown, slotView, isSnapSlot, clickSlot, fillChairs, slotCount, selPos, selbarEl, closeGuide, freshStart, to3D, closeMenu, menuCopy, menuDel, menuRot, f, S, auto, srch, ui, lead, svg, ratioLabel, viewBox, bad, gridX, gridY, doorX, seats, fp, groups, added, addedTotal, sel, ghostState,
       fill, strokeOf, swOf, doorPath, doorGap, rxOf, showLabel, sizeText, fmtQty, icon, isW, nameOf, selLen, selDep,
       update, pick, rebuild, onPy, onArea, search, pickAddr, pickFloor, closeSearch, undo, redo, setMode, zoomBy, fitView, startPlace, cancelPlace,

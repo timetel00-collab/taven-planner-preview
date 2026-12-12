@@ -222,12 +222,12 @@
             <rect x="0" y="0" :width="S.W" :height="S.D" fill="none" stroke="#2b2b2b" stroke-width="150"/>
             <template v-for="(t,i) in S.items" :key="i"><g v-if="t.k!=='door'" :data-i="i" class="it" :class="{dim:ui.step===1 && !isBlk(t), lock:ui.step>1 && isBlk(t)}">
               <rect v-if="isW(t)" :x="t.x-120" :y="t.y-120" :width="t.w+240" :height="t.h+240" fill="transparent"/>
-              <ellipse v-if="t.k==='round'" :cx="t.x+t.w/2" :cy="t.y+t.h/2" :rx="t.w/2" :ry="t.h/2" :fill="fill(t.k)" :stroke="strokeOf(t,i)" :stroke-width="swOf(i)"/>
+              <ellipse v-if="t.k==='round'" :cx="t.x+t.w/2" :cy="t.y+t.h/2" :rx="t.w/2" :ry="t.h/2" :fill="fillOf(t)" :stroke="strokeOf(t,i)" :stroke-width="swOf(i)"/>
               <template v-else-if="t.k==='hwall'">
                 <rect :x="t.x" :y="t.y" :width="t.w" :height="t.h" fill="rgba(255,253,250,.55)" :stroke="i===S.sel?'#c08a3e':'#6f655a'" :stroke-width="i===S.sel?22:12" stroke-dasharray="60 40"/>
                 <line :x1="t.w>=t.h?t.x:t.x+t.w/2" :y1="t.w>=t.h?t.y+t.h/2:t.y" :x2="t.w>=t.h?t.x+t.w:t.x+t.w/2" :y2="t.w>=t.h?t.y+t.h/2:t.y+t.h" :stroke="i===S.sel?'#c08a3e':'#4a443c'" stroke-width="10"/>
               </template>
-              <rect v-else :x="t.x" :y="t.y" :width="t.w" :height="t.h" :rx="rxOf(t)" :fill="fill(t.k)" :stroke="strokeOf(t,i)" :stroke-width="swOf(i)"/>
+              <rect v-else :x="t.x" :y="t.y" :width="t.w" :height="t.h" :rx="rxOf(t)" :fill="fillOf(t)" :stroke="strokeOf(t,i)" :stroke-width="swOf(i)"/>
               <template v-if="showLabel(t)">
                 <text :x="t.x+t.w/2" :y="t.y+t.h/2+(typeName(t,i)?-lblFs(t)*0.15:lblFs(t)*0.35)" text-anchor="middle" :font-size="lblFs(t)" fill="#5a4a37" pointer-events="none">{{ sizeText(t) }}</text>
                 <text v-if="typeName(t,i)" :x="t.x+t.w/2" :y="t.y+t.h/2+lblFs(t)*1.05" text-anchor="middle" :font-size="Math.min(lblFs(t)*0.92, t.w/(typeName(t,i).length*1.05+0.6), t.w>=t.h?9999:9999)" font-weight="700" fill="#3d3127" pointer-events="none">{{ typeName(t,i) }}</text>
@@ -567,7 +567,8 @@
   </div>
 </div>
 </script>
-<script src="app.js?v=95"></script>
+<script src="looks.js?v=1"></script>
+<script src="app.js?v=96"></script>
 <script src="easy.js?v=91" data-page="quick"></script>
 </body>
 </html>
