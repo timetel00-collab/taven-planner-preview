@@ -1173,7 +1173,7 @@ createApp({
         Object.entries(groups.value).map(([n, c]) => `- ${n} ${fmtQty(n, c)}`).join('\n') + prodLines() + `\n\n배치도 보기: ${CONFIG.pageUrl}#p=${planCode()}`;
     }
     /* --- TAVEN 제품 고르기 --- */
-    let savedProd = {}; try { savedProd = JSON.parse(localStorage.getItem('taven_prod') || '{}') || {}; } catch (e) { }
+    let savedProd = {}; try { localStorage.removeItem('taven_prod'); } catch (e) { } /* 다시 들어오면 처음부터: 고른 제품도 비움 */
     const prodPick = reactive(savedProd), prodData = reactive({});
     watch(prodPick, v => { try { localStorage.setItem('taven_prod', JSON.stringify(v)); } catch (e) { } }, { deep: true });
     const planKinds = computed(() => { const s = new Set(S.items.map(t => t.k)); return Object.keys(PROD).filter(k => s.has(k)); });
