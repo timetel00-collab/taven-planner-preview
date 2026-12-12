@@ -20,7 +20,7 @@
 <meta name="twitter:card" content="summary_large_image">
 <link rel="preconnect" href="https://cdn.jsdelivr.net">
 <link rel="stylesheet" href="https://cdn.jsdelivr.net/gh/orioncactus/pretendard@v1.3.9/dist/web/variable/pretendardvariable.min.css">
-<link rel="stylesheet" href="style.css?v=101">
+<link rel="stylesheet" href="style.css?v=104">
 <script src="https://cdn.jsdelivr.net/npm/vue@3.4.38/dist/vue.global.prod.js"></script>
 </head>
 <body>
@@ -468,7 +468,7 @@
 
   <!-- 3D: 새 창 대신 같은 화면 위에 -->
   <div class="v3d" v-if="ui.v3d">
-    <div class="v3dbar"><button class="btn gold" @click="ui.v3d=null">← 2D 도면으로</button><span>3D에서 둘러보기 · 끌면 회전, 두 손가락으로 확대</span><button class="btn ghost" @click="open3DTab">크게 보기</button></div>
+    <div class="v3dbar"><button class="btn gold" @click="ui.v3d=null">← 2D 도면으로</button><span>끌면 회전 · 두 손가락으로 확대 · 다 봤으면 안으로 걸어 들어가 보세요</span><button class="btn walkin" onclick="try{document.querySelector('.v3d iframe').contentWindow.__T().setView('walk')}catch(e){}">🚶 안으로 걸어보기</button><button class="btn ghost" @click="open3DTab">크게 보기</button></div>
     <iframe :src="ui.v3d" title="3D 보기" allow="fullscreen"></iframe>
   </div>
 
@@ -569,7 +569,7 @@
 </div>
 </script>
 <script src="looks.js?v=1"></script>
-<script src="app.js?v=103"></script>
-<script src="easy.js?v=103" data-page="quick"></script>
+<script src="app.js?v=104"></script>
+<script src="easy.js?v=104" data-page="quick"></script>
 </body>
 </html>
