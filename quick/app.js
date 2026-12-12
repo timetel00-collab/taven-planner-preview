@@ -1209,7 +1209,7 @@ createApp({
       window.__S = S;
       try {
         if (!location.hash.startsWith('#p=')) {
-          const sv = JSON.parse(localStorage.getItem('taven_plan') || 'null');
+          try { localStorage.removeItem('taven_plan'); } catch (e) { } const sv = null; /* 다시 들어오면 항상 처음 화면에서 시작 */
           if (sv && sv.c && sv.c.length && loadCode(sv.c)) { Object.assign(f, sv.f || {}); update(false); ui.restored = true;
             const hasF = S.items.some(o => !isStr(o));
             if (sv.st) { ui.step = sv.st.s || 1; ui.done = sv.st.d || [false, false, false]; ui.fitKey = sv.st.k || null; } else if (hasF) { ui.step = 2; ui.done = [true, false, false]; ui.fitKey = structKey(); }
