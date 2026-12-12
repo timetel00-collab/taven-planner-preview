@@ -92,7 +92,8 @@
     bar.querySelector('#ezHelp').onclick = () => { const b = document.getElementById('ezbox'); if (b) b.remove(); if (PAGE === '3d') show(0); else video(false); };
     bar.querySelector('#ezBig').onclick = () => setBig(!big()); const eg = bar.querySelector('#ezGuide'); if (eg) eg.onclick = () => guide();
     document.addEventListener('keydown', e => { const vv = document.getElementById('ezvid'); if (e.key === 'Escape' && vv) { vv.querySelector('[data-z=x]').click(); return; } if (e.key === 'Escape' && document.getElementById('ezbox')) close(); const tg = (e.target && e.target.tagName) || ''; if (e.key === '?' && !/INPUT|TEXTAREA|SELECT/.test(tg)) { const b = document.getElementById('ezbox'); if (b) b.remove(); show(0); } });
-    if (!localStorage.getItem('taven_coach_' + PAGE) && !/[?&]nocoach/.test(location.search) && window.top === window) setTimeout(() => { if (!document.getElementById('ezbox')) { if (PAGE === '3d') ask(); else video(true); } }, 900);
+    if (/[?&]guide=1/.test(location.search) && PAGE !== '3d') { localStorage.setItem('taven_coach_' + PAGE, '1'); setTimeout(guide, 1200); }
+    else if (!localStorage.getItem('taven_coach_' + PAGE) && !/[?&]nocoach/.test(location.search) && window.top === window) setTimeout(() => { if (!document.getElementById('ezbox')) { if (PAGE === '3d') ask(); else video(true); } }, 900);
   }
 
   /* ---------- 👆 따라하기 서포터: 지금 눌러야 할 곳을 손가락으로 짚어주고, 누르면 다음으로 ---------- */
@@ -111,6 +112,7 @@
   const cnt = re => { const s = V(); return s ? s.S.items.filter(o => re.test(o.k)).length : 0; };
   const fr = () => { const f = document.querySelector('.v3d iframe'); try { return f && f.contentDocument; } catch (e) { return null; } };
   let G = null;
+  const psig = () => { const s = V(); return s ? JSON.stringify(s.prodPick) + s.S.items.map(o => o.p ? o.p.no : '').join() : ''; };
   const GS = [
     { k: '주소', run(s) { const sr = s.srch;
         if (sr.stage === 'addr') return [qv('header .drop .ditem'), '목록에서 <b>우리 건물</b>을 ' + CL];
@@ -133,8 +135,18 @@
         return [bt(/문 추가/), '출입문을 더 달려면 <b>문 추가</b>를 ' + CL, '기본 문이 하나 달려 있어요. 위치는 문을 끌어서 옮겨요']; },
       done(s) { return s.ui.step >= 2 || cnt(/^door$/) > this.b; } },
     { k: '벽 완료', run(s) { if (s.S.mode !== 'select') s.setMode && s.setMode('select'); return [bt(/벽 완료/), '<b>벽 완료 · 다음</b>을 ' + CL]; }, done: s => s.ui.step >= 2 },
-    { k: '가구', run(s) { const b = bt(/인원에 맞게 배치/); if (b) return [b, '직원 수를 맞추고 <b>인원에 맞게 배치</b>를 ' + CL, '책상·의자·회의 테이블이 벽에 맞춰 자동으로 놓여요'];
+    { k: '가구', run(s) { const b = bt(/인원에 맞게 배치/); if (b) return [b, '오른쪽 <b>직원 수</b>를 − + 로 맞추고 <b>인원에 맞게 배치</b>를 ' + CL, '책상과 의자가 알아서 놓여요. 하나씩 넣고 싶으면 아래 "가구 직접 고르고 배치"에서 + 를 눌러요'];
         return [bt(/가구 고르기/), '<b>가구 고르기</b>를 ' + CL]; }, done: s => s.seats > 0 },
+    { k: '제품 고르기', skip: '제품은 나중에', init() { this.b = psig(); this.sc = 0; },
+      run(s) { const m = qv('.prodsheet');
+        if (m) { if (psig() !== this.b) return [bt(/^\s*완료\s*$/, m), '잘했어요! <b>완료</b>를 ' + CL, '다른 책상도 하나씩 눌러서 다른 제품으로 바꿀 수 있어요'];
+          const sc = m.querySelector('.pscope'); if (sc && !this.sc) { this.sc = 1; this.st = Date.now(); }
+          if (sc && Date.now() - this.st < 4500) return [sc, '<b>전부 바꿀지, 이것만 바꿀지</b> 골라요', '처음엔 전부 똑같이 바뀌어요 · 이 책상만 다르게 하려면 "고른 것만"'];
+          return [m.querySelector('.pc .pimg'), '마음에 드는 <b>제품 사진</b>을 ' + CL, '누르면 도면 색과 3D 모양이 그 제품처럼 바뀌어요']; }
+        const pb = qv('.prodb'); if (pb) return [pb, '위에 생긴 <b>TAVEN 제품</b> 버튼을 ' + CL, '진짜 TAVEN 제품 중에서 고를 수 있어요'];
+        const i = s.S.items.findIndex(o => o.k === 'desk'); const d = i >= 0 ? qv('.canvas svg.plan g[data-i="' + i + '"]') : null;
+        return [d || qv('.canvas svg.plan'), '도면에서 <b>책상 하나</b>를 ' + CL, '누른 책상을 원하는 TAVEN 제품으로 바꿀 수 있어요']; },
+      done(s) { return psig() !== this.b && !s.ui.prod; } },
     { k: '가구 완료', run() { return [bt(/가구 완료|다음 →/), '마음에 들면 <b>가구 완료 · 다음</b>을 ' + CL, '가구는 끌어서 옮길 수 있어요']; }, done: s => s.ui.step >= 3 },
     { k: '파티션', skip: '파티션 필요 없어요', init() { this.b = cnt(/^h?wall$/); },
       run(s) { if (s.S.placing) return [qv('.canvas svg.plan'), '도면에서 <b>책상 앞이나 사이</b>를 ' + CL];
@@ -143,11 +155,14 @@
       done(s) { return s.ui.fin || cnt(/^h?wall$/) > this.b; } },
     { k: '파티션 완료', run(s) { return [bt(/파티션 완료/) || bt(/^\s*완료\s*$/), '<b>파티션 완료</b>를 ' + CL]; }, done: s => s.ui.fin },
     { k: '3D', run() { return [qv('.go3d') || bt(/3D로 보기/), '<b>3D로 보기</b>를 ' + CL, '입체로 바로 확인해요']; }, done: s => !!s.ui.v3d },
-    { k: '둘러보기', run(s) { const d = fr(), w = d && d.querySelector('[data-view=walk]');
-        if (w && !w.classList.contains('on') && !this.w) return [w, '<b>🚶 둘러보기</b>를 ' + CL, '사무실 안을 걸어다닐 수 있어요'];
-        if (w && w.classList.contains('on')) this.w = 1;
-        return [bt(/2D 도면으로/), '다 둘러봤으면 <b>← 2D 도면으로</b>를 ' + CL, '▲▼ 앞뒤 · ◀▶ 옆걸음 · 화면을 끌면 둘러보기']; },
-      done: s => !s.ui.v3d },
+    { k: '둘러보기', run() { const d = fr(), w = d && d.querySelector('[data-view=walk]'); return [w, '<b>🚶 둘러보기</b>를 ' + CL, '사무실 안에 들어가서 직접 걸어볼 수 있어요']; },
+      done() { const d = fr(), w = d && d.querySelector('[data-view=walk]'); return !!(w && w.classList.contains('on')); } },
+    { k: '걸어보기', skip: '다음으로', init() { this.mv = 0; this.hk = null; },
+      run() { const d = fr(); if (d && this.hk !== d) { this.hk = d; d.addEventListener('pointerdown', ev => { if (ev.target.closest && ev.target.closest('#walk button, #joy')) this.mv++; }, true); }
+        const up = d && [...d.querySelectorAll('#walk [data-w=f], #joy')].find(x => x.offsetParent !== null);
+        return [up, (up && up.id === 'joy' ? '<b>동그라미</b>를 위로 끌면' : '<b>▲ 앞</b> 버튼을 누르면') + ' 앞으로 걸어가요. 한번 해보세요!', '◀ ▶ 옆으로 · ▼ 뒤로 · 빈 곳을 끌면 고개를 돌려요 · 가구를 끌면 옮겨져요']; },
+      done() { return this.mv >= 2; } },
+    { k: '도면으로', run() { return [bt(/2D 도면으로/), '다 둘러봤으면 <b>← 2D 도면으로</b>를 ' + CL]; }, done: s => !s.ui.v3d },
     { k: '견적', run() { return [qv('.cta-top') || bt(/견적 상담/), '<b>견적 상담</b>을 ' + CL, '지금 만든 배치도와 품목이 함께 전달돼요']; }, done: s => !!s.ui.lead },
     { k: '상담', run(s) { const m = qv('.modal'), L = s.lead; if (!m) return [null, ''];
         const ip = m.querySelectorAll('input');

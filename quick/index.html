@@ -20,7 +20,7 @@
 <meta name="twitter:card" content="summary_large_image">
 <link rel="preconnect" href="https://cdn.jsdelivr.net">
 <link rel="stylesheet" href="https://cdn.jsdelivr.net/gh/orioncactus/pretendard@v1.3.9/dist/web/variable/pretendardvariable.min.css">
-<link rel="stylesheet" href="style.css?v=83">
+<link rel="stylesheet" href="style.css?v=101">
 <script src="https://cdn.jsdelivr.net/npm/vue@3.4.38/dist/vue.global.prod.js"></script>
 </head>
 <body>
@@ -315,7 +315,7 @@
           <template v-if="sel.k==='door'"><label>폭<input type="number" step="50" :value="sel.dw" @change="doorNum('w',$event.target.value)"></label><label>{{ sel.hz ? '왼쪽에서' : '위에서' }}<input type="number" step="50" :value="doorPosV" @change="doorNum('p',$event.target.value)"></label></template>
           <template v-if="!selGroup"><label v-if="sel.k!=='door'">{{ isW(sel) ? '길이' : '가로' }}<input type="number" step="50" :value="selLen" @change="selLen=$event.target.value"></label>
           <label v-if="!isW(sel) && sel.k!=='door'">세로<input type="number" step="50" :value="selDep" @change="selDep=$event.target.value"></label></template>
-          <button @click="rotateSel">⟳ {{ sel.k==='door' ? '방향 바꾸기' : '회전' }}</button><button v-if="slotCount" class="fill" @click="fillChairs">의자 채우기 {{ slotCount }}</button><button v-if="prodOfSel" class="prodb" @click="openProd(prodOfSel)">TAVEN 제품</button><button @click="dupSel">복제</button><button v-if="selGroup" @click="ungroup" title="세트를 풀어 하나씩 움직이기">세트 풀기</button><button class="del" @click="delSel">{{ selGroup ? '세트 삭제' : '삭제' }}</button>
+          <button @click="rotateSel">⟳ {{ sel.k==='door' ? '방향 바꾸기' : '회전' }}</button><button v-if="slotCount" class="fill" @click="fillChairs">의자 채우기 {{ slotCount }}</button><button v-if="prodOfSel" class="prodb" @click="openProd(prodOfSel,true)">TAVEN 제품</button><button @click="dupSel">복제</button><button v-if="selGroup" @click="ungroup" title="세트를 풀어 하나씩 움직이기">세트 풀기</button><button class="del" @click="delSel">{{ selGroup ? '세트 삭제' : '삭제' }}</button>
         </div>
         <div class="guide" v-if="ui.guide && !S.placing">
           <b>처음이세요? 3단계면 끝나요</b>
@@ -425,7 +425,7 @@
           <p class="hint small">도면의 가구를 실제 TAVEN 제품으로 고르면 상담 때 함께 전달돼요.</p>
           <button class="pr" v-for="k in planKinds" :key="'p'+k" @click="openProd(k)">
             <img v-if="prodPick[k]" :src="prodPick[k].img" alt="" loading="lazy"><span class="ph" v-else>+</span>
-            <span class="pt"><b>{{ PROD[k].n }}</b><small>{{ prodPick[k] ? prodPick[k].name : '제품 고르기' }}</small></span><span class="go">›</span>
+            <span class="pt"><b>{{ PROD[k].n }}</b><small>{{ prodPick[k] ? prodPick[k].name : '제품 고르기' }}{{ mixedKind(k) ? ' · 일부 다른 제품' : '' }}</small></span><span class="go">›</span>
           </button>
           <a class="shoplink" :href="'https://taven.co.kr/'" target="_blank" rel="noopener">TAVEN 쇼핑몰 전체 보기 ↗</a>
         </div>
@@ -537,14 +537,15 @@
   <div class="modal" v-if="prodSheet" @click.self="ui.prod=null">
     <div class="sheet prodsheet">
       <div class="phd"><h3>{{ prodSheet.n }} · TAVEN 제품</h3><button class="x" @click="ui.prod=null" aria-label="닫기">✕</button></div>
-      <p class="hint small">마음에 드는 제품을 고르면 상담 요청·품목리스트에 함께 들어가요. 금액은 수량·설치 조건에 맞춰 상담으로 안내해 드려요.</p>
+      <div class="pscope" v-if="ui.prodT && ui.prodT.length"><button type="button" :class="{on:!ui.prodOne}" @click="ui.prodOne=false">같은 종류 전부 바꾸기 <small>{{ S.items.filter(o=>o.k===prodSheet.k).length }}개 통일</small></button><button type="button" :class="{on:ui.prodOne}" @click="ui.prodOne=true">고른 것만 바꾸기 <small>{{ ui.prodT.length }}개</small></button></div>
+      <p class="hint small">{{ ui.prodT && ui.prodT.length ? (ui.prodOne ? '지금 고른 가구만 바뀌어요. 다른 가구는 그대로예요.' : '같은 종류 가구가 모두 이 제품으로 통일돼요.') : '고른 제품은 같은 종류 가구 전부에 들어가요. 하나만 바꾸려면 도면에서 그 가구를 누르고 TAVEN 제품을 누르세요.' }} 금액은 상담으로 안내해 드려요.</p>
       <p v-if="prodSheet.busy" class="hint">TAVEN 쇼핑몰에서 제품을 불러오고 있어요...</p>
       <p v-else-if="prodSheet.err" class="hint">제품을 불러오지 못했어요. 아래 버튼으로 쇼핑몰에서 바로 보세요.</p>
       <div class="pgrid" v-else>
-        <div class="pc" v-for="p in prodSheet.list" :key="p.no" :class="{on: prodPick[prodSheet.k] && prodPick[prodSheet.k].no===p.no}">
-          <button class="pimg" @click="choose(prodSheet.k,p)"><img :src="p.img" :alt="p.name" loading="lazy"><span class="ck" v-if="prodPick[prodSheet.k] && prodPick[prodSheet.k].no===p.no">✓ 선택됨</span></button>
+        <div class="pc" v-for="p in prodSheet.list" :key="p.no" :class="{on: isCur(p)}">
+          <button class="pimg" @click="choose(prodSheet.k,p)"><img :src="p.img" :alt="p.name" loading="lazy"><span class="ck" v-if="isCur(p)">✓ 선택됨</span></button>
           <div class="pn">{{ p.name }}</div>
-          <div class="pa"><button @click="choose(prodSheet.k,p)">{{ prodPick[prodSheet.k] && prodPick[prodSheet.k].no===p.no ? '선택 취소' : '선택' }}</button><a :href="prodUrl(p.no)" target="_blank" rel="noopener">상세 ↗</a></div>
+          <div class="pa"><button @click="choose(prodSheet.k,p)">{{ isCur(p) ? '선택 취소' : '선택' }}</button><a :href="prodUrl(p.no)" target="_blank" rel="noopener">상세 ↗</a></div>
         </div>
       </div>
       <div class="two btns"><a class="btn ghost" :href="prodSheet.all" target="_blank" rel="noopener">쇼핑몰에서 더 보기 ↗</a><button class="btn gold" @click="ui.prod=null">완료</button></div>
@@ -568,7 +569,7 @@
 </div>
 </script>
 <script src="looks.js?v=1"></script>
-<script src="app.js?v=100"></script>
-<script src="easy.js?v=91" data-page="quick"></script>
+<script src="app.js?v=101"></script>
+<script src="easy.js?v=101" data-page="quick"></script>
 </body>
 </html>

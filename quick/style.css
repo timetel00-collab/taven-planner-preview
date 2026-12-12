@@ -442,3 +442,6 @@ body.dropping::after{content:'여기에 놓으면 도면 사진으로 올려요'
 @media(max-width:760px){.blankcard{justify-content:flex-start;padding:12px;gap:10px}.blankcard .bcg{grid-template-columns:1fr}.blankcard .bct b{font-size:17px}.blankcard p{margin-left:0}}
 
 .tools .resetbtn{color:#a0472c}.tools .resetbtn:hover{background:#fbeee8}
+
+/* 제품 고르기: 전부/고른 것만 */
+.pscope{display:flex;gap:8px;margin:4px 0 8px}.pscope button{flex:1;font:inherit;font-size:15px;font-weight:700;padding:11px 10px;border-radius:12px;border:2px solid #e2d8ca;background:#fffdfa;color:#3d3127;cursor:pointer;line-height:1.3}.pscope button small{display:block;font-size:12.5px;font-weight:500;color:#8a7f73}.pscope button.on{border-color:#8a6f4e;background:#8a6f4e;color:#fff}.pscope button.on small{color:#f1e6d4}

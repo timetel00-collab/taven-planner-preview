@@ -206,7 +206,7 @@ createApp({
     const S = reactive({ W: 0, D: 0, items: [], sel: -1, layout: 'B', bg: null, bgT: null, addr: '', rot: false, warn: [], dirty: false, mode: 'select', vb: null, placing: null, ghost: null, draft: null, guides: [], target: null, dragI: -1, push: null, wguide: null, wallHov: null });
     const auto = reactive({});
     const srch = reactive({ q: '', msg: '', list: [], floors: [], hos: [], floor: null, base: null, stage: '', busy: false, query: null });
-    const ui = reactive({ blank: false, bq: '', bpy: '', map: false, libOpen: false, libTab: 'plan', libq: '', libfx: false, libfy: false, cal: null, detect: null, prod: null, ppl: 8, v3d: null, msheet: false, left: 'space', cat: 0, toast: '', toastOn: false, lead: false, badge: { x: 0, y: 0 }, coarse: window.matchMedia('(pointer:coarse)').matches, help: false, mag: true, menu: null, guide: false, restored: false, aisle: null, step: 1, done: [false, false, false], fin: false, fitKey: null, picks: {}, custom: false });
+    const ui = reactive({ blank: false, bq: '', bpy: '', map: false, libOpen: false, libTab: 'plan', libq: '', libfx: false, libfy: false, cal: null, detect: null, prod: null, prodT: null, prodOne: false, ppl: 8, v3d: null, msheet: false, left: 'space', cat: 0, toast: '', toastOn: false, lead: false, badge: { x: 0, y: 0 }, coarse: window.matchMedia('(pointer:coarse)').matches, help: false, mag: true, menu: null, guide: false, restored: false, aisle: null, step: 1, done: [false, false, false], fin: false, fitKey: null, picks: {}, custom: false });
     const lead = reactive({ name: '', tel: '', type: 'VR 증강현실 체험 (방문)', when: '', memo: '', agree: false });
     const svg = ref(null);
     const HIST = [], FUT = [];
@@ -520,9 +520,11 @@ createApp({
     });
     const fill = k => (COL[k] || ['#ddd', '#999'])[0];
     /* 고른 TAVEN 제품이 있으면 그 제품 색으로 칠하기 */
-    const lookOf = k => { const p = prodPick[k]; return p && window.TAVEN_LOOK && window.TAVEN_LOOK[p.no] || null; };
-    const fillOf = t => { const L = lookOf(t.k); return L ? L[0] : fill(t.k); };
-    const darkOf = t => { const L = lookOf(t.k); if (!L) return false; const n = parseInt(L[0].slice(1), 16); return (((n >> 16) & 255) * 0.3 + ((n >> 8) & 255) * 0.59 + (n & 255) * 0.11) < 120; };
+    /* 가구마다 따로 고른 제품(t.p)이 있으면 그것, 없으면 종류 전체에 고른 제품 */
+    const pickOf = t => t && (t.p || prodPick[t.k]) || null;
+    const lookOf = k => { const p = typeof k === 'string' ? prodPick[k] : pickOf(k); return p && window.TAVEN_LOOK && window.TAVEN_LOOK[p.no] || null; };
+    const fillOf = t => { const L = lookOf(t); return L ? L[0] : fill(t.k); };
+    const darkOf = t => { const L = lookOf(t); if (!L) return false; const n = parseInt(L[0].slice(1), 16); return (((n >> 16) & 255) * 0.3 + ((n >> 8) & 255) * 0.59 + (n & 255) * 0.11) < 120; };
     const inSelG = i => { const s = sel.value; return !!(s && s.g && S.items[i] && S.items[i].g === s.g); };
     const strokeOf = (t, i) => bad.value.has(i) ? '#b5482a' : i === S.sel || inSelG(i) ? '#c08a3e' : (COL[t.k] || ['#ddd', '#999'])[1];
     const swOf = i => bad.value.has(i) || i === S.sel ? 45 : inSelG(i) ? 30 : 18;
@@ -1178,8 +1180,10 @@ createApp({
     watch(prodPick, v => { try { localStorage.setItem('taven_prod', JSON.stringify(v)); } catch (e) { } }, { deep: true });
     const planKinds = computed(() => { const s = new Set(S.items.map(t => t.k)); return Object.keys(PROD).filter(k => s.has(k)); });
     const prodSheet = computed(() => { const k = ui.prod; if (!k || !PROD[k]) return null; const d = prodData[k]; return { k, n: PROD[k].n, list: d && d.list || [], busy: !d || d.busy, err: d && d.err, all: cateUrl(k) }; });
-    async function openProd(k) {
-      if (!PROD[k]) return; ui.prod = k; closeMenu(); if (prodData[k] && !prodData[k].err) return;
+    /* 도면에서 고른 가구만 바꿀지(ui.prodOne), 같은 종류 전부 바꿀지. 처음 고를 때는 전부 통일 */
+    function prodTargets(k) { const t = sel.value; if (!t) return null; if (selGroup.value) { const ix = S.items.map((o, j) => j).filter(j => S.items[j].g === t.g && S.items[j].k === k); return ix.length ? ix : null; } return t.k === k ? [S.sel] : null; }
+    async function openProd(k, fromSel) {
+      if (!PROD[k]) return; ui.prodT = fromSel ? prodTargets(k) : null; ui.prodOne = !!(ui.prodT && (prodPick[k] || S.items.some(o => o.k === k && o.p))); ui.prod = k; closeMenu(); if (prodData[k] && !prodData[k].err) return;
       prodData[k] = { busy: true, list: [] };
       try {
         const j = await (await fetch(`${CONFIG.api}/products?cate=${PROD[k].c.join(',')}`)).json(), seen = new Set(), list = [];
@@ -1188,8 +1192,14 @@ createApp({
       } catch (e) { prodData[k] = { busy: false, list: [], err: true }; }
     }
     const prodOfSel = computed(() => { const t = sel.value; if (!t) return ''; if (selGroup.value) { const ks = S.items.filter(o => o.g === t.g).map(o => o.k); return ['desk', 'mtable', 'round', 'sofa'].find(k => ks.includes(k)) || ''; } return PROD[t.k] ? t.k : ''; });
-    function choose(k, p) { if (prodPick[k] && prodPick[k].no === p.no) { delete prodPick[k]; toast('선택을 뺐어요'); } else { prodPick[k] = { no: p.no, name: p.name, img: p.img }; toast(`${PROD[k].n}: ${p.name} 선택했어요`); } }
-    const prodLines = () => { const ks = planKinds.value.filter(k => prodPick[k]); return ks.length ? '\n\n고른 TAVEN 제품:\n' + ks.map(k => `- ${PROD[k].n}: ${prodPick[k].name} (${prodUrl(prodPick[k].no)})`).join('\n') : ''; };
+    const curPick = () => { const k = ui.prod; if (ui.prodOne && ui.prodT && ui.prodT.length) return pickOf(S.items[ui.prodT[0]]); return prodPick[k] || null; };
+    const isCur = p => { const c = curPick(); return !!c && c.no === p.no; };
+    const mixedKind = k => { const ns = new Set(S.items.filter(o => o.k === k).map(o => (pickOf(o) || {}).no || 0)); return ns.size > 1; };
+    function choose(k, p) { const v = { no: p.no, name: p.name, img: p.img };
+      if (ui.prodOne && ui.prodT && ui.prodT.length) { snapH(); const same = isCur(p); ui.prodT.forEach(j => { const t = S.items[j]; if (!t) return; if (same) delete t.p; else t.p = v; }); S.dirty = true; toast(same ? '고른 가구의 제품 선택을 뺐어요' : `고른 ${PROD[k].n} ${ui.prodT.length}개만 ${p.name}(으)로 바꿨어요`); return; }
+      S.items.forEach(o => { if (o.k === k && o.p) delete o.p; });
+      if (prodPick[k] && prodPick[k].no === p.no) { delete prodPick[k]; toast('선택을 뺐어요'); } else { prodPick[k] = v; toast(`${PROD[k].n} 전부 ${p.name}(으)로 통일했어요`); } }
+    const prodLines = () => { const out = []; planKinds.value.forEach(k => { const m = {}; S.items.filter(o => o.k === k).forEach(o => { const p = pickOf(o); if (p) { m[p.no] = m[p.no] || { p, n: 0 }; m[p.no].n++; } }); Object.values(m).forEach(({ p, n }) => out.push(`- ${PROD[k].n}: ${p.name} ×${n} (${prodUrl(p.no)})`)); }); return out.length ? '\n\n고른 TAVEN 제품:\n' + out.join('\n') : ''; };
     function sendLead() {
       if (!lead.name.trim() || !/\d{3,}/.test(lead.tel)) return toast('이름과 연락처를 넣어주세요');
       if (!lead.agree) return toast('개인정보 수집·이용에 동의해 주세요');
@@ -1263,10 +1273,10 @@ createApp({
         const sw = rot % 180 !== 0;
         const it3 = { id: id(), model: m[0], name: t.n.replace(/\s*Ø?\d{3,4}(×\d{3,4})?$/, ''), x: cx, y: cy, w: sw ? t.h : t.w, d: sw ? t.w : t.h, h: m[1], rot, color: m[2], elev: t.k === 'hwall' ? 720 : 0 };
         /* 고른 TAVEN 제품 느낌으로 모형 바꾸기 (색·다리 모양·재질) */
-        const lk = lookOf(t.k);
+        const lk = lookOf(t);
         if (it3.model === 'coffee') { it3.st = 'glass'; it3.fc = '#b8b8b8'; }
         if (it3.model === 'partition') it3.fc = '#8a877f';
-        if (lk) { it3.color = lk[0]; it3.fc = lk[1]; if (lk[2]) it3.st = lk[2]; it3.pn = prodPick[t.k].name; it3.name = prodPick[t.k].name.replace(/\s*[-·]\s*$/, '');
+        if (lk) { it3.color = lk[0]; it3.fc = lk[1]; if (lk[2]) it3.st = lk[2]; it3.pn = pickOf(t).name; it3.name = pickOf(t).name.replace(/\s*[-·]\s*$/, '');
           if (t.k === 'chair' && lk[2] === 'exec') it3.model = 'execchair';
           if (t.k === 'cabinet' && /open|frame/.test(lk[2] || '')) it3.model = 'bookcase'; }
         items.push(it3);
@@ -1370,7 +1380,7 @@ createApp({
       rep,
       mp, openMap, mapSearch, mapGo, mapUse, quickStart, LIB, libList, libPy, libThumb, thumbFill, loadLib, useRec,
       planQuery, calClick, calLen, calPlain, calApply, detectPlan, bgRect, doorPosV, doorNum, isBlk, isStr,
-      PROD, prodPick, planKinds, fillOf, darkOf, prodSheet, openProd, prodOfSel, choose, prodUrl, cateUrl,
+      PROD, prodPick, planKinds, fillOf, darkOf, isCur, mixedKind, pickOf, prodSheet, openProd, prodOfSel, choose, prodUrl, cateUrl,
       TPLS, useTpl, byPeople, setPpl, pickHo, chairBack, dims, dimFs, copyLink, printPlan, open3DTab, goPicks, goCanvas, CAT, TYPES, typeName, lblFs, onSize, selGroup, ungroup, UNITS, unitSize, pickSeats, pickTotal, addPick, relayout, STEPS, PCAT, fitSeats, goStep, nextStep, canGo, aisleList, undoAisle, setAisle, palName, palSize, recs, startRec, barDown, slotView, isSnapSlot, clickSlot, fillChairs, slotCount, selPos, selbarEl, closeGuide, freshStart, to3D, closeMenu, menuCopy, menuDel, menuRot, f, S, auto, srch, ui, lead, svg, ratioLabel, viewBox, bad, gridX, gridY, doorX, seats, fp, groups, added, addedTotal, sel, ghostState,
       fill, strokeOf, swOf, doorPath, doorGap, rxOf, showLabel, sizeText, fmtQty, icon, isW, nameOf, selLen, selDep,
       update, pick, rebuild, onPy, onArea, search, pickAddr, pickFloor, closeSearch, undo, redo, setMode, zoomBy, fitView, startPlace, cancelPlace,
