@@ -900,7 +900,7 @@ function setView(v){
   T._walked=v==='walk';
   {const h=$('#dblhint'),seen=localStorage.getItem('taven_dbl');h.classList.remove('off');h.style.display=v==='walk'&&!seen?'block':'none';h.textContent=matchMedia('(pointer:coarse)').matches?'가고 싶은 바닥을 두 번 톡톡 누르면 그곳으로 걸어가요':'가고 싶은 바닥을 더블클릭하면 그곳으로 걸어가요';}
   $('#mmcap').style.display=v==='walk'?'block':'none';if(v==='walk'){['#mmap','#mmcap'].forEach(s=>{const el=$(s);el.classList.remove('pulse');void el.offsetWidth;el.classList.add('pulse');});}else{clearPath();if(NAV.ghost)setGhost(false);}
-  $('#mmap').style.display=v==='walk'?'block':'none';$('#joy').style.display=v==='walk'&&matchMedia('(pointer:coarse)').matches?'block':'none';$('#wpill').style.display=v==='walk'?'block':'none';if(v==='walk'){$('#wpill').textContent=matchMedia('(pointer:coarse)').matches?'동그라미를 끌면 걷기 · 빈 곳을 끌면 둘러보기 · 가구를 끌면 옮기기':'W A S D 걷기 · 빈 곳을 끌면 둘러보기 · 가구를 끌면 옮기기 · E 살펴보기';drawMini();}
+  $('#mmap').style.display=v==='walk'?'block':'none';$('#joy').style.display=v==='walk'&&matchMedia('(pointer:coarse)').matches?'block':'none';$('#wpill').style.display=v==='walk'?'block':'none';if(v==='walk'){$('#wpill').textContent=matchMedia('(pointer:coarse)').matches?'동그라미를 끌면 걷기 · 화면을 끌면 둘러보기 · 가구를 톡 누르면 살펴보기':'W A S D 걷기 · 빈 곳을 끌면 둘러보기 · 가구를 끌면 옮기기 · E 살펴보기';drawMini();}
   if(v==='walk'){WMODE='';wEnterShow('start');}else{if(WLOCK)document.exitPointerLock();$('#wEnter').hidden=true;$('#wInfo').hidden=true;if(T.fh)T.fh.visible=false;T.focus=null;wUi();}
 }
 /* ---------- 둘러보기 작은 지도 ---------- */
