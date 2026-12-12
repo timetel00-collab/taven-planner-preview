@@ -170,7 +170,7 @@ label{display:block;font-size:12px;color:#555;margin:9px 0 4px}
     </div>
     <div id="modes">
       <button data-view="2d" class="on">2D</button><button data-view="3d">3D</button><button data-view="walk" class="walkrec" title="추천: 실제로 걸어다니듯 사무실 안을 둘러보세요">🚶 둘러보기<em>추천</em></button>
-      <button id="loftTog" title="노출 천장·일자 조명·창가 햇빛으로 실제 사무실처럼">✨ 실사 분위기</button><button id="lowWall" title="3D에서 벽을 낮춰 안이 잘 보이게">벽 낮추기</button><button id="photoBtn" title="내 사무실 사진 위에 가구를 올려 미리 봐요">🖼 내 사진에 놓기</button><input type="file" id="photoIn" accept="image/*" hidden><button id="dimTog" class="on">치수</button>
+      <button id="lowWall" title="3D에서 벽을 낮춰 안이 잘 보이게">벽 낮추기</button><button id="photoBtn" title="내 사무실 사진 위에 가구를 올려 미리 봐요">🖼 내 사진에 놓기</button><input type="file" id="photoIn" accept="image/*" hidden><button id="dimTog" class="on">치수</button>
     </div>
     <div id="zoom"><button data-z="in">＋</button><button data-z="out">－</button><button data-z="fit" title="전체 보기">⤢</button></div>
     <div id="walk"><div class="wpad"><button data-w="tl" title="왼쪽으로 돌기 (← 또는 Q)">↺<small>돌기</small></button><button data-w="f" title="앞으로 (↑ 또는 W)">▲<small>앞</small></button><button data-w="tr" title="오른쪽으로 돌기 (→ 또는 E)">↻<small>돌기</small></button><button data-w="l" title="왼쪽 옆걸음 (A)">⇠<small>옆</small></button><button data-wx="eye" title="정면 보기">◉<small>정면</small></button><button data-w="r" title="오른쪽 옆걸음 (D)">⇢<small>옆</small></button><span></span><button data-w="b" title="뒤로 (↓ 또는 S)">▼<small>뒤</small></button><span></span></div><div class="wcol"><button data-w="lu" title="위 보기 (R)">⤒<small>위 보기</small></button><button data-w="ld" title="아래 보기 (F)">⤓<small>아래 보기</small></button><button data-wx="spd" title="걷는 속도">보통<small>속도</small></button></div></div><div id="joy"><i></i><span>끌어서 걷기</span></div>
@@ -718,7 +718,7 @@ function wall3D(w,ops,H){const g=new THREE.Group(),L=Math.hypot(w.x2-w.x1,w.y2-w
   g.position.set((w.x1+w.x2)/2000,0,(w.y1+w.y2)/2000);g.rotation.y=-Math.atan2(w.y2-w.y1,w.x2-w.x1);g.userData.wall=true;return g;}
 
 /* ---------- 실사 분위기(로프트): 노출 천장·일자 LED·따뜻한 창가 햇빛·메쉬 의자·화분·모니터 ---------- */
-const LOOK={loft:localStorage.getItem('taven_loft')!=='0'};let BGT=null;
+const LOOK={loft:true};let BGT=null;
 function meshMat(c){const k='mesh'+c;if(matC[k])return matC[k];const cv=document.createElement('canvas');cv.width=cv.height=128;const g=cv.getContext('2d');g.fillStyle='#fff';g.fillRect(0,0,128,128);g.fillStyle='rgba(0,0,0,.55)';for(let y=0;y<128;y+=4)for(let x=((y/4)%2)*2;x<128;x+=4)g.fillRect(x,y,2,2);
   const t=new THREE.CanvasTexture(cv);t.wrapS=t.wrapT=THREE.RepeatWrapping;t.repeat.set(3,4);t.colorSpace=THREE.SRGBColorSpace;return matC[k]=new THREE.MeshStandardMaterial({color:c,map:t,roughness:0.85,transparent:true,opacity:0.9,side:THREE.DoubleSide,depthWrite:false});}
 function topM(c){const q=new THREE.Color(c),hsl={};q.getHSL(hsl);if(!(hsl.h>0.04&&hsl.h<0.15&&hsl.s>0.15))return c;const k='top'+c;return matC[k]||(matC[k]=new THREE.MeshStandardMaterial({map:woodTex(c),color:'#ffffff',roughness:0.55}));}
@@ -829,7 +829,6 @@ function pathStep(dt){const A=T.pathA,cam=T.cam;if(!A)return;const [tx,tz]=A.pts
   const want=Math.atan2(-dx,-dz);let df=want-T.yaw;df=Math.atan2(Math.sin(df),Math.cos(df));if(A.quiet)df=0;else{T.yaw+=df*Math.min(1,dt*5);T.pitch+=(-0.08-T.pitch)*Math.min(1,dt*2);}
   if(d<=sp){cam.position.x=tx;cam.position.z=tz;A.k++;if(A.k>=A.pts.length){T.pathA=null;const g=T.pathG;let o=0.85;const fade=setInterval(()=>{o-=0.06;pathMat.opacity=Math.max(0,o);if(o<=0){clearInterval(fade);if(T.pathG===g){T.scene.remove(g);T.pathG=null;}pathMat.opacity=0.6;}},60);}}
   else{const slow=Math.abs(df)>1.2?0.5:1;cam.position.x+=dx/d*sp*slow;cam.position.z+=dz/d*sp*slow;}}$$('[data-view]').forEach(b=>b.onclick=()=>setView(b.dataset.view));
-$('#loftTog').onclick=()=>{LOOK.loft=!LOOK.loft;localStorage.setItem('taven_loft',LOOK.loft?'1':'0');if(view!=='2d')rebuild3D(true);else $('#loftTog').classList.toggle('on',LOOK.loft);};$('#loftTog').classList.toggle('on',LOOK.loft);
 $('#lowWall').onclick=e=>{lowWall=!lowWall;e.target.classList.toggle('on',lowWall);if(view!=='2d')rebuild3D(true);};
 $('#dimTog').onclick=e=>{dims=!dims;e.target.classList.toggle('on',dims);render2D();};
 $$('[data-z]').forEach(b=>b.onclick=()=>{const z=b.dataset.z;if(z==='fit')return fit();const f=z==='in'?1/1.25:1.25,cx=vb.x+vb.w/2,cy=vb.y+vbH()/2;vb.w*=f;vb.x=cx-vb.w/2;vb.y=cy-vbH()/2;render2D();});
