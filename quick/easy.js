@@ -49,7 +49,7 @@
   const st = document.createElement('style'); st.textContent = css; document.head.appendChild(st);
 
   const bar = document.createElement('div'); bar.id = 'ezbar'; bar.className = PAGE === '3d' ? 'p3d' : 'pq';
-  bar.innerHTML = '<button type="button" id="ezHelp" title="처음부터 하나씩 알려드려요 (? 키)">❓<span> 사용법</span></button><button type="button" id="ezBig" title="글씨와 버튼을 크게"></button>';
+  bar.innerHTML = (PAGE === '3d' ? '' : '<button type="button" id="ezGuide" title="눌러야 할 곳을 순서대로 짚어드려요">👆<span> 따라하기</span></button>') + '<button type="button" id="ezHelp" title="처음부터 하나씩 알려드려요 (? 키)">❓<span> 사용법</span></button><button type="button" id="ezBig" title="글씨와 버튼을 크게"></button>';
   const big = () => localStorage.getItem('taven_big') === '1';
   function setBig(v) { localStorage.setItem('taven_big', v ? '1' : '0'); document.documentElement.classList.toggle('ezbig', v); bar.querySelector('#ezBig').classList.toggle('on', v); bar.querySelector('#ezBig').innerHTML = v ? '가-<span> 글씨 보통</span>' : '가+<span> 글씨 크게</span>'; window.dispatchEvent(new Event('resize')); }
 
@@ -78,22 +78,117 @@
   function video(auto) {
     if (document.getElementById('ezvid')) return; const ob = document.getElementById('ezbox'); if (ob) ob.remove();
     const w = document.createElement('div'); w.id = 'ezvid'; w.setAttribute('role', 'dialog'); w.setAttribute('aria-label', '1분 사용법 영상');
-    w.innerHTML = '<div class="vb"><div class="vh">▶ 1분 사용법 <small>주소 → 벽 → 문 → 가구 → 파티션 → 3D → 견적 → VR 체험</small><button type="button" data-z="x" aria-label="닫기">✕</button></div><div class="vw"><video playsinline preload="auto" controls></video><button type="button" class="snd" data-z="snd" hidden>🔊 소리 켜고 보기</button><button type="button" class="skip" data-z="x" aria-label="영상 건너뛰기">SKIP ▶▶</button></div><div class="vf"><button type="button" data-z="x">건너뛰기</button><button type="button" class="go" data-z="coach">화면에서 하나씩 따라하기 ▶</button></div></div>';
+    w.innerHTML = '<div class="vb"><div class="vh">▶ 1분 사용법 <small>주소 → 벽 → 문 → 가구 → 파티션 → 3D → 견적 → VR 체험</small><button type="button" data-z="x" aria-label="닫기">✕</button></div><div class="vw"><video playsinline preload="auto" controls></video><button type="button" class="snd" data-z="snd" hidden>🔊 소리 켜고 보기</button><button type="button" class="skip" data-z="x" aria-label="영상 건너뛰기">SKIP ▶▶</button></div><div class="vf"><button type="button" data-z="x">건너뛰기</button><button type="button" class="go" data-z="coach">👆 눌러가며 따라하기 ▶</button></div></div>';
     document.body.appendChild(w); const v = w.querySelector('video'), snd = w.querySelector('.snd'); v.src = VID;
     const done = () => { try { v.pause(); } catch (e) { } w.remove(); localStorage.setItem('taven_coach_' + PAGE, '1'); };
     v.addEventListener('error', () => { done(); if (auto) ask(); });
     v.addEventListener('volumechange', () => { if (!v.muted) snd.hidden = true; });
     v.muted = false; v.play().catch(() => { v.muted = true; v.play().catch(() => { }); snd.hidden = false; });
-    w.onclick = e => { const z = e.target.dataset && e.target.dataset.z; if (e.target === w || z === 'x') done(); else if (z === 'snd') { v.muted = false; v.currentTime = 0; v.play(); snd.hidden = true; } else if (z === 'coach') { done(); show(0); } };
+    w.onclick = e => { const z = e.target.dataset && e.target.dataset.z; if (e.target === w || z === 'x') done(); else if (z === 'snd') { v.muted = false; v.currentTime = 0; v.play(); snd.hidden = true; } else if (z === 'coach') { done(); guide(); } };
   }
   function start() {
     const sp = PAGE === '3d' && document.querySelector('#top .sp'), sf = PAGE !== '3d' && matchMedia('(min-width:1100px)').matches && document.querySelector('header.top form.search');
     if (sp) { bar.classList.add('inhdr'); sp.after(bar); } else if (sf) { bar.classList.add('inhdr'); sf.after(bar); } else document.body.appendChild(bar); setBig(big());
     bar.querySelector('#ezHelp').onclick = () => { const b = document.getElementById('ezbox'); if (b) b.remove(); if (PAGE === '3d') show(0); else video(false); };
-    bar.querySelector('#ezBig').onclick = () => setBig(!big());
+    bar.querySelector('#ezBig').onclick = () => setBig(!big()); const eg = bar.querySelector('#ezGuide'); if (eg) eg.onclick = () => guide();
     document.addEventListener('keydown', e => { const vv = document.getElementById('ezvid'); if (e.key === 'Escape' && vv) { vv.querySelector('[data-z=x]').click(); return; } if (e.key === 'Escape' && document.getElementById('ezbox')) close(); const tg = (e.target && e.target.tagName) || ''; if (e.key === '?' && !/INPUT|TEXTAREA|SELECT/.test(tg)) { const b = document.getElementById('ezbox'); if (b) b.remove(); show(0); } });
     if (!localStorage.getItem('taven_coach_' + PAGE) && !/[?&]nocoach/.test(location.search) && window.top === window) setTimeout(() => { if (!document.getElementById('ezbox')) { if (PAGE === '3d') ask(); else video(true); } }, 900);
   }
-  window.tavenEasy = { show, close, setBig, video };
+
+  /* ---------- 👆 따라하기 서포터: 지금 눌러야 할 곳을 손가락으로 짚어주고, 누르면 다음으로 ---------- */
+  const TOUCH = matchMedia('(pointer:coarse)').matches, CL = TOUCH ? '누르세요' : '클릭하세요';
+  const gcss = '#gdRing{position:fixed;z-index:9600;pointer-events:none;border:4px solid #d6ab68;border-radius:12px;box-shadow:0 0 0 4000px rgba(20,18,15,.18),0 0 18px rgba(214,171,104,.9);transition:all .25s ease;animation:gdp 1.3s ease-in-out infinite}@keyframes gdp{50%{border-color:#f3d9a8}}'
+    + '#gdHand{position:fixed;z-index:9601;pointer-events:none;width:46px;height:46px;transition:left .25s ease,top .25s ease;animation:gdt 1.1s ease-in-out infinite;filter:drop-shadow(0 3px 5px rgba(0,0,0,.4))}@keyframes gdt{0%,100%{transform:translate(0,0)}50%{transform:translate(-6px,-8px)}}'
+    + "#gdBox{position:fixed;z-index:9700;width:min(380px,calc(100vw - 20px));background:#26241f;color:#fff;border-radius:14px;padding:13px 15px 11px;box-shadow:0 10px 30px rgba(0,0,0,.35);font-family:'Pretendard Variable',Pretendard,'Malgun Gothic',sans-serif;transition:top .25s ease,left .25s ease}"
+    + '#gdBox .n{font-size:12.5px;color:#e9cf9f;font-weight:700;margin-bottom:4px}#gdBox .t{font-size:16.5px;line-height:1.5;word-break:keep-all}#gdBox .t b{color:#f3d9a8}#gdBox .s{font-size:13px;color:#cfc4b2;margin-top:5px;line-height:1.45;word-break:keep-all}'
+    + '#gdBox .b{display:flex;gap:6px;margin-top:10px}#gdBox button{font:inherit;font-size:13.5px;font-weight:600;padding:8px 12px;border-radius:9px;border:0;cursor:pointer;background:#3a3731;color:#fff}#gdBox button.go{background:#c79a55;margin-left:auto}'
+    + '#gdBar{display:block;height:4px;background:rgba(255,255,255,.15);border-radius:3px;margin-top:9px;overflow:hidden}#gdBar i{display:block;height:100%;background:#c79a55;transition:width .3s}'
+    + 'html.ezbig #gdBox .t{font-size:19px}@media(prefers-reduced-motion:reduce){#gdRing,#gdHand{animation:none}}';
+  const gst = document.createElement('style'); gst.textContent = gcss; document.head.appendChild(gst);
+  const V = () => { try { return document.getElementById('app').__vue_app__._container._vnode.component.setupState; } catch (e) { return null; } };
+  const qv = (...ss) => { for (const s of ss) { const el = [...document.querySelectorAll(s)].find(vis); if (el) return el; } return null; };
+  const bt = (re, root) => [...(root || document).querySelectorAll('button')].find(b => vis(b) && re.test(b.textContent.replace(/\s+/g, ' ')));
+  const cnt = re => { const s = V(); return s ? s.S.items.filter(o => re.test(o.k)).length : 0; };
+  const fr = () => { const f = document.querySelector('.v3d iframe'); try { return f && f.contentDocument; } catch (e) { return null; } };
+  let G = null;
+  const GS = [
+    { k: '주소', run(s) { const sr = s.srch;
+        if (sr.stage === 'addr') return [qv('header .drop .ditem'), '목록에서 <b>우리 건물</b>을 ' + CL];
+        if (sr.stage === 'floor') return [qv('header .drop .ditem'), '<b>몇 층</b>인지 ' + CL];
+        if (sr.stage === 'ho') return [qv('header .drop .ditem'), '<b>호실</b>을 ' + CL, '층 전체를 쓰면 맨 위 "층 전체 사용"'];
+        if (sr.busy) return [qv('header form.search'), '찾고 있어요... 잠시만요'];
+        const fail = /못했|안 돼|없어요|직접/.test(sr.msg || '');
+        const py = qv('.blankcard .bco form input');
+        if (fail && py) return py.value ? [qv('.blankcard .bco form button'), '<b>방 만들기</b>를 ' + CL] : [py, '주소가 안 나오면 여기에 <b>평수</b>를 숫자로 적으세요', '예: 25 · 도면 사진을 올려도 돼요'];
+        const bi = qv('.blankcard .bcf input');
+        if (bi) return bi.value.trim() ? [qv('.blankcard .bcf button'), '<b>주소 찾기</b>를 ' + CL] : [bi, '먼저 <b>사무실 주소나 건물명</b>을 적으세요', '예: 센텀사이언스파크 5층 · 주소가 안 나오면 아래 "평수만 적기"'];
+        return [qv('header form.search input'), '사무실 <b>주소</b>를 적고 엔터를 누르세요']; },
+      done: s => !s.ui.blank && s.S.W > 0 && !s.srch.stage && !s.srch.busy },
+    { k: '벽', skip: '벽 필요 없어요', init() { this.b = cnt(/^iwall$/); },
+      run(s) { if (/^wall/.test(s.S.mode)) return [qv('.canvas svg.plan'), '도면 위에서 <b>벽을 넣을 곳</b>을 ' + CL, (TOUCH ? '톡' : '클릭') + ' = 점선 폭 전체 · 끌면 원하는 길이'];
+        return [bt(/^\s*가로 벽\s*$/) || bt(/가로 벽/), '방을 나눌 벽이 필요하면 <b>가로 벽</b>(또는 옆의 세로 벽)을 ' + CL, '나눌 벽이 없으면 아래 "벽 필요 없어요"']; },
+      done(s) { return s.ui.step >= 2 || cnt(/^iwall$/) > this.b; } },
+    { k: '문', skip: '문은 이대로', init() { this.b = cnt(/^door$/); },
+      run(s) { if (s.S.mode === 'door') return [qv('.canvas svg.plan'), '<b>문을 달 벽</b> 근처를 ' + CL];
+        return [bt(/문 추가/), '출입문을 더 달려면 <b>문 추가</b>를 ' + CL, '기본 문이 하나 달려 있어요. 위치는 문을 끌어서 옮겨요']; },
+      done(s) { return s.ui.step >= 2 || cnt(/^door$/) > this.b; } },
+    { k: '벽 완료', run(s) { if (s.S.mode !== 'select') s.setMode && s.setMode('select'); return [bt(/벽 완료/), '<b>벽 완료 · 다음</b>을 ' + CL]; }, done: s => s.ui.step >= 2 },
+    { k: '가구', run(s) { const b = bt(/인원에 맞게 배치/); if (b) return [b, '직원 수를 맞추고 <b>인원에 맞게 배치</b>를 ' + CL, '책상·의자·회의 테이블이 벽에 맞춰 자동으로 놓여요'];
+        return [bt(/가구 고르기/), '<b>가구 고르기</b>를 ' + CL]; }, done: s => s.seats > 0 },
+    { k: '가구 완료', run() { return [bt(/가구 완료|다음 →/), '마음에 들면 <b>가구 완료 · 다음</b>을 ' + CL, '가구는 끌어서 옮길 수 있어요']; }, done: s => s.ui.step >= 3 },
+    { k: '파티션', skip: '파티션 필요 없어요', init() { this.b = cnt(/^h?wall$/); },
+      run(s) { if (s.S.placing) return [qv('.canvas svg.plan'), '도면에서 <b>책상 앞이나 사이</b>를 ' + CL];
+        const b = [...document.querySelectorAll('button')].find(x => vis(x) && /놓기/.test(x.textContent) && /커버/.test(x.textContent));
+        return b ? [b, '추천 파티션의 <b>놓기</b>를 ' + CL, '반커버는 책상 위, 풀커버는 바닥부터 막아요'] : [bt(/파티션 고르기/), '<b>파티션 고르기</b>를 ' + CL]; },
+      done(s) { return s.ui.fin || cnt(/^h?wall$/) > this.b; } },
+    { k: '파티션 완료', run(s) { return [bt(/파티션 완료/) || bt(/^\s*완료\s*$/), '<b>파티션 완료</b>를 ' + CL]; }, done: s => s.ui.fin },
+    { k: '3D', run() { return [qv('.go3d') || bt(/3D로 보기/), '<b>3D로 보기</b>를 ' + CL, '입체로 바로 확인해요']; }, done: s => !!s.ui.v3d },
+    { k: '둘러보기', run(s) { const d = fr(), w = d && d.querySelector('[data-view=walk]');
+        if (w && !w.classList.contains('on') && !this.w) return [w, '<b>🚶 둘러보기</b>를 ' + CL, '사무실 안을 걸어다닐 수 있어요'];
+        if (w && w.classList.contains('on')) this.w = 1;
+        return [bt(/2D 도면으로/), '다 둘러봤으면 <b>← 2D 도면으로</b>를 ' + CL, '▲▼ 앞뒤 · ◀▶ 옆걸음 · 화면을 끌면 둘러보기']; },
+      done: s => !s.ui.v3d },
+    { k: '견적', run() { return [qv('.cta-top') || bt(/견적 상담/), '<b>견적 상담</b>을 ' + CL, '지금 만든 배치도와 품목이 함께 전달돼요']; }, done: s => !!s.ui.lead },
+    { k: '상담', run(s) { const m = qv('.modal'), L = s.lead; if (!m) return [null, ''];
+        const ip = m.querySelectorAll('input');
+        if (!L.name.trim()) return [ip[0], '<b>이름 / 회사명</b>을 적으세요'];
+        if (!L.tel.trim()) return [ip[1], '<b>연락처</b>를 적으세요'];
+        if (!this.ty) { this.ty = 1; this.tt = Date.now(); }
+        if (Date.now() - this.tt < 3500 && !L.agree) return [m.querySelector('select'), '<b>원하는 상담</b>을 고르세요', '"VR 증강현실 체험 (방문)"을 고르면 현장에서 VR로 우리 사무실을 미리 걸어볼 수 있어요'];
+        if (!L.agree) return [m.querySelector('input[type=checkbox]'), '<b>개인정보 동의</b>에 체크하세요'];
+        return [bt(/상담 요청하기/, m), '<b>상담 요청하기</b>를 ' + CL, '내용이 복사되고 문의 게시판이 열려요. 붙여넣고 비밀글로 등록하면 끝']; },
+      done(s) { return this.sent || !s.ui.lead; } }
+  ];
+  document.addEventListener('click', e => { if (G && GS[G.i] && GS[G.i].k === '상담' && e.target.closest('button') && /상담 요청하기/.test(e.target.closest('button').textContent)) { const L = V() && V().lead; if (L && L.name && L.tel && L.agree) GS[G.i].sent = 1; } }, true);
+  function gEls() { let r = document.getElementById('gdRing'); if (!r) { r = document.createElement('div'); r.id = 'gdRing'; document.body.appendChild(r);
+      const h = document.createElement('div'); h.id = 'gdHand'; h.innerHTML = TOUCH ? '<svg viewBox="0 0 48 48" width="46" height="46"><text x="4" y="40" font-size="38">👆</text></svg>' : '<svg viewBox="0 0 24 24" width="40" height="40"><path d="M5 3l14 7-6 2-2 6z" fill="#fff" stroke="#222" stroke-width="1.6" stroke-linejoin="round"/></svg>'; document.body.appendChild(h);
+      const b = document.createElement('div'); b.id = 'gdBox'; b.setAttribute('role', 'dialog'); b.setAttribute('aria-live', 'polite'); document.body.appendChild(b);
+      b.onclick = e => { const z = e.target.dataset && e.target.dataset.g; if (z === 'stop') gStop(); else if (z === 'skip') gNext(); else if (z === 'say') say(b.querySelector('.t').textContent + ' ' + (b.querySelector('.s') ? b.querySelector('.s').textContent : '')); }; }
+    return [r, document.getElementById('gdHand'), document.getElementById('gdBox')]; }
+  function gNext() { if (!G) return; G.i++; G.last = null; const s = GS[G.i]; if (s) { s.w = 0; s.ty = 0; s.sent = 0; s.init && s.init(); } }
+  function gStop(fin) { if (G) clearInterval(G.tm); G = null; ['gdRing', 'gdHand'].forEach(id => { const e = document.getElementById(id); if (e) e.remove(); });
+    const b = document.getElementById('gdBox'); if (!b) return; if (!fin) return b.remove();
+    b.style.left = '50%'; b.style.top = 'auto'; b.style.bottom = '20px'; b.style.transform = 'translateX(-50%)';
+    b.innerHTML = '<div class="n">끝까지 완성 🎉</div><div class="t">배치도 만들기부터 상담 요청까지 모두 마쳤어요. 현장 방문 때 VR로 미리 걸어보세요!</div><div class="b"><button type="button" class="go" data-g="stop">닫기</button></div>'; }
+  function gTick() { const s = V(); if (!s || !G) return; let st = GS[G.i]; let n = 0;
+    while (st && st.done(s) && n++ < 3) { gNext(); st = GS[G.i]; }
+    if (!st) return gStop(true);
+    let [el, t, sub] = st.run(s) || []; const [ring, hand, box] = gEls();
+    let r = null; if (el) { r = el.getBoundingClientRect(); if (el.ownerDocument !== document) { const f = document.querySelector('.v3d iframe').getBoundingClientRect(); r = { left: r.left + f.left, top: r.top + f.top, width: r.width, height: r.height, right: r.right + f.left, bottom: r.bottom + f.top }; }
+      if (!r.width) r = null; }
+    if (el && el !== G.last) { G.last = el; if (el.ownerDocument === document && r && (r.top < 60 || r.bottom > innerHeight - 20)) el.scrollIntoView({ block: 'center', behavior: 'smooth' }); }
+    if (r) { const big = r.width > innerWidth * 0.5 && r.height > innerHeight * 0.4; ring.style.display = 'block'; Object.assign(ring.style, { left: r.left - 6 + 'px', top: r.top - 6 + 'px', width: r.width + 12 + 'px', height: r.height + 12 + 'px', boxShadow: big ? '0 0 18px rgba(214,171,104,.9)' : '' });
+      hand.style.display = 'block'; const hx = big ? r.left + r.width / 2 : r.left + Math.min(r.width * 0.6, r.width - 8), hy = big ? r.top + r.height / 2 : r.top + r.height * 0.55; hand.style.left = hx + 'px'; hand.style.top = hy + 'px'; }
+    else { ring.style.display = 'none'; hand.style.display = 'none'; }
+    const key = G.i + '|' + t + '|' + sub; if (box.dataset.k !== key) { box.dataset.k = key;
+      box.innerHTML = '<div class="n">따라하기 ' + (G.i + 1) + ' / ' + GS.length + ' · ' + st.k + '</div><div class="t">' + (t || '') + '</div>' + (sub ? '<div class="s">' + sub + '</div>' : '') + '<span id="gdBar"><i style="width:' + Math.round(G.i / GS.length * 100) + '%"></i></span><div class="b"><button type="button" data-g="say">🔊</button><button type="button" data-g="stop">그만하기</button>' + (st.skip ? '<button type="button" class="go" data-g="skip">' + st.skip + ' ›</button>' : '') + '</div>'; }
+    const bw = box.offsetWidth, bh = box.offsetHeight; let bx, by;
+    if (r && !(r.width > innerWidth * 0.5 && r.height > innerHeight * 0.4)) { bx = Math.min(innerWidth - bw - 10, Math.max(10, r.left + r.width / 2 - bw / 2)); by = r.bottom + 52 + bh < innerHeight ? r.bottom + 52 : r.top - bh - 16; if (by < 8) by = Math.min(innerHeight - bh - 10, r.bottom + 52); }
+    else { bx = (innerWidth - bw) / 2; by = innerHeight - bh - 16; }
+    box.style.transform = ''; box.style.bottom = 'auto'; box.style.left = bx + 'px'; box.style.top = by + 'px'; }
+  function guide() { if (PAGE === '3d') return show(0); clear(); const ob = document.getElementById('ezbox'); if (ob) ob.remove(); gStop(); localStorage.setItem('taven_coach_' + PAGE, '1');
+    G = { i: 0, tm: 0, last: null }; GS.forEach(s => { s.w = 0; s.ty = 0; s.sent = 0; }); GS[0].init && GS[0].init(); G.tm = setInterval(gTick, 220); gTick(); }
+  window.addEventListener('keydown', e => { if (e.key === 'Escape' && G) gStop(); });
+  window.tavenEasy = { show, close, setBig, video, guide };
   if (document.readyState === 'complete') setTimeout(start, 600); else window.addEventListener('load', () => setTimeout(start, 600));
 })();
