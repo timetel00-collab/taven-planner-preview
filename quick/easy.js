@@ -159,17 +159,17 @@
         return [bt(/상담 요청하기/, m), '<b>상담 요청하기</b>를 ' + CL, '내용이 복사되고 문의 게시판이 열려요. 붙여넣고 비밀글로 등록하면 끝']; },
       done(s) { return this.sent || !s.ui.lead; } }
   ];
-  document.addEventListener('click', e => { if (G && GS[G.i] && GS[G.i].k === '상담' && e.target.closest('button') && /상담 요청하기/.test(e.target.closest('button').textContent)) { const L = V() && V().lead; if (L && L.name && L.tel && L.agree) GS[G.i].sent = 1; } }, true);
+  document.addEventListener('click', e => { if (G && GS[G.i] && GS[G.i].k === '상담' && e.target.closest('button') && /상담 요청하기/.test(e.target.closest('button').textContent)) { const L = V() && V().lead; if (L && L.name && L.tel && L.agree) { GS[G.i].sent = 1; G.sent = 1; } } }, true);
   function gEls() { let r = document.getElementById('gdRing'); if (!r) { r = document.createElement('div'); r.id = 'gdRing'; document.body.appendChild(r);
       const h = document.createElement('div'); h.id = 'gdHand'; h.innerHTML = TOUCH ? '<svg viewBox="0 0 48 48" width="46" height="46"><text x="4" y="40" font-size="38">👆</text></svg>' : '<svg viewBox="0 0 24 24" width="40" height="40"><path d="M5 3l14 7-6 2-2 6z" fill="#fff" stroke="#222" stroke-width="1.6" stroke-linejoin="round"/></svg>'; document.body.appendChild(h);
       const b = document.createElement('div'); b.id = 'gdBox'; b.setAttribute('role', 'dialog'); b.setAttribute('aria-live', 'polite'); document.body.appendChild(b);
       b.onclick = e => { const z = e.target.dataset && e.target.dataset.g; if (z === 'stop') gStop(); else if (z === 'skip') gNext(); else if (z === 'say') say(b.querySelector('.t').textContent + ' ' + (b.querySelector('.s') ? b.querySelector('.s').textContent : '')); }; }
     return [r, document.getElementById('gdHand'), document.getElementById('gdBox')]; }
   function gNext() { if (!G) return; G.i++; G.last = null; const s = GS[G.i]; if (s) { s.w = 0; s.ty = 0; s.sent = 0; s.init && s.init(); } }
-  function gStop(fin) { if (G) clearInterval(G.tm); G = null; ['gdRing', 'gdHand'].forEach(id => { const e = document.getElementById(id); if (e) e.remove(); });
+  function gStop(fin) { const sent = G && G.sent; if (G) clearInterval(G.tm); G = null; ['gdRing', 'gdHand'].forEach(id => { const e = document.getElementById(id); if (e) e.remove(); });
     const b = document.getElementById('gdBox'); if (!b) return; if (!fin) return b.remove();
     b.style.left = '50%'; b.style.top = 'auto'; b.style.bottom = '20px'; b.style.transform = 'translateX(-50%)';
-    b.innerHTML = '<div class="n">끝까지 완성 🎉</div><div class="t">배치도 만들기부터 상담 요청까지 모두 마쳤어요. 현장 방문 때 VR로 미리 걸어보세요!</div><div class="b"><button type="button" class="go" data-g="stop">닫기</button></div>'; }
+    b.innerHTML = '<div class="n">끝까지 완성 🎉</div><div class="t">' + (sent ? '배치도 만들기부터 상담 요청까지 모두 마쳤어요. 현장 방문 때 VR로 미리 걸어보세요!' : '배치도를 끝까지 만들었어요. 상담이 필요하면 언제든 위의 견적 상담을 눌러주세요.') + '</div><div class="b"><button type="button" class="go" data-g="stop">닫기</button></div>'; }
   function gTick() { const s = V(); if (!s || !G) return; let st = GS[G.i]; let n = 0;
     while (st && st.done(s) && n++ < 3) { gNext(); st = GS[G.i]; }
     if (!st) return gStop(true);
