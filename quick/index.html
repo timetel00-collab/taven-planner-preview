@@ -324,7 +324,7 @@
           <button @click="closeGuide">알겠어요</button>
         </div>
         <div class="restored" v-if="ui.restored && !ui.guide && !sel">전에 만들던 배치를 불러왔어요 <button @click="freshStart">새로 시작</button><button class="x" @click="ui.restored=false">✕</button></div>
-        <div class="emptyhint" v-if="ui.step===2 && !S.placing && !S.items.some(o=>!isStr(o))"><b>아직 가구가 없어요</b><span>👆 도면에서 가구를 놓고 싶은 곳을 <b>{{ ui.coarse ? '톡 눌러' : '클릭해' }}</b> 보세요<br>그 자리에 놓을 가구를 바로 고를 수 있어요<small>여러 개를 한 번에 놓으려면 {{ ui.coarse ? '아래' : '오른쪽' }} 가구 고르고 배치를 쓰세요</small></span></div>
+        <div class="emptyhint" v-if="ui.step===2 && !S.placing && !ui.tapPick && !S.items.some(o=>!isStr(o))"><b>아직 가구가 없어요</b><span>👆 도면에서 가구를 놓고 싶은 곳을 <b>{{ ui.coarse ? '톡 눌러' : '클릭해' }}</b> 보세요<br>그 자리에 놓을 가구를 바로 고를 수 있어요<small>여러 개를 한 번에 놓으려면 {{ ui.coarse ? '아래' : '오른쪽' }} 가구 고르고 배치를 쓰세요</small></span></div>
         <div class="taphint" v-if="(ui.step===2||ui.step===3) && S.mode==='select' && !S.placing && !sel && !ui.tapPick && S.items.some(o=>!isStr(o))">👆 빈 곳을 {{ ui.coarse ? '누르면' : '클릭하면' }} 그 자리에 {{ ui.step===3 ? '파티션' : '가구' }}를 놓아요</div>
         <div class="tappick" v-if="ui.tapPick" :style="tapStyle" @pointerdown.stop>
           <div class="tph"><b>{{ ui.step===3 ? '여기에 어떤 파티션을 놓을까요?' : '여기에 무엇을 놓을까요?' }}</b><button type="button" class="x" @click="ui.tapPick=null" aria-label="닫기">✕</button></div>
@@ -577,7 +577,7 @@
 </div>
 </script>
 <script src="looks.js?v=1"></script>
-<script src="app.js?v=116"></script>
+<script src="app.js?v=117"></script>
 <script src="easy.js?v=104" data-page="quick"></script>
 </body>
 </html>
