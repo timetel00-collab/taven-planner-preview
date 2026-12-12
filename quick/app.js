@@ -1197,6 +1197,7 @@ createApp({
         prodData[k] = { busy: false, list, err: !list.length };
       } catch (e) { prodData[k] = { busy: false, list: [], err: true }; }
     }
+    window.addEventListener('message', e => { const d = e.data && e.data.tavenPick; if (!d || !PROD[d.k] || !d.all || !d.p) return; prodPick[d.k] = { no: d.p.no, name: d.p.name, img: d.p.img }; S.items.forEach(t => { if (t.k === d.k) delete t.p; }); S.dirty = true; });
     const prodOfSel = computed(() => { const t = sel.value; if (!t) return ''; if (selGroup.value) { const ks = S.items.filter(o => o.g === t.g).map(o => o.k); return ['desk', 'mtable', 'round', 'sofa'].find(k => ks.includes(k)) || ''; } return PROD[t.k] ? t.k : ''; });
     const curPick = () => { const k = ui.prod; if (ui.prodOne && ui.prodT && ui.prodT.length) return pickOf(S.items[ui.prodT[0]]); return prodPick[k] || null; };
     const isCur = p => { const c = curPick(); return !!c && c.no === p.no; };
@@ -1290,7 +1291,7 @@ createApp({
       });
       const P3 = { v: 1, name: S.addr ? S.addr.slice(0, 40) : '내 사무실', walls, openings, rooms: [{ id: id(), name: '사무실', pts, floor: 'carpet', walls: ids }], items, wallColor: 'white', bg: null, addr: S.addr || '' };
       const code = 'j' + btoa(unescape(encodeURIComponent(JSON.stringify(P3)))).replace(/\+/g, '-').replace(/\//g, '_').replace(/=+$/, '');
-      const url = new URL('../3d/?v=110', location.href).href + '#d=' + code;
+      const url = new URL('../3d/?v=111', location.href).href + '#d=' + code;
       ui.v3d = url; S.sel = -1; /* 새 창 대신 같은 화면 위에 3D를 열기 */
     }
     function open3DTab() { const u = ui.v3d; if (u) window.open(u, '_blank'); }
