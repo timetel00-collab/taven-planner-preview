@@ -1035,7 +1035,7 @@ $('#top').addEventListener('click',async e=>{const a=e.target.closest('[data-act
 buildLib();new ResizeObserver(()=>render2D()).observe(svg);
 (async()=>{
   if(location.hash.startsWith('#d=')){try{P=await dec(location.hash.slice(3));changed();fit();setView('3d');toast('공유된 배치를 불러왔어요');return;}catch(e){toast('링크를 열 수 없어요');}}
-  const cur=localStorage.getItem('taven3d_cur');if(cur){try{P=JSON.parse(cur);if(P.walls.length){changed();fit();return;}}catch(e){}}
+  try{localStorage.removeItem('taven3d_cur');}catch(e){}const cur=null;/* 다시 들어오면 항상 처음 화면 */if(cur){try{P=JSON.parse(cur);if(P.walls.length){changed();fit();return;}}catch(e){}}
   P=blank();changed();openM('mStart');
 })();
 window.__T=()=>({P,sel,view,T,setView,autoLayout,itemAct,makeOffice,genLayout,clashes,fit,goTo,setGhost,NAV,navGrid,navFind,rebuild3D,renderShot,changed:typeof changed==="function"?changed:null});
