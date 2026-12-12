@@ -472,3 +472,13 @@ header.top form.search.nobar>:not(.drop){display:none!important}
 .tappick .tpgrid button:hover{background:#f3eadb;border-color:#c9b48f}.tappick .tpgrid small{font-size:11px;color:#8a7f73}
 .tappick .tpf{margin-top:8px;font-size:11.5px;color:#8a7f73;text-align:center}
 @media (max-width:760px){.tappick{left:8px!important;right:8px!important;top:auto!important;bottom:calc(74px + env(safe-area-inset-bottom))!important;width:auto}.tappick .tpgrid button{min-height:64px;font-size:13.5px}.tappick .tpscroll{max-height:28vh}body:has(.tappick) #ezbar{display:none!important}}
+
+/* 통로 부족 경고창 안에서 기준 바로 조절 */
+.aislebox .aisleadj{display:flex;align-items:center;justify-content:center;gap:10px;margin:12px 0 6px;padding:10px;border-radius:12px;background:#f6f0e6}
+.aislebox .aisleadj .al{font-size:14px;color:#5e554b;font-weight:600;margin-right:4px}
+.aislebox .aisleadj .ab{width:48px;height:48px;border-radius:12px;border:1px solid #c9b48f;background:#fff;font-size:24px;font-weight:700;color:#6e5638;cursor:pointer;line-height:1}
+.aislebox .aisleadj .ab:disabled{opacity:.35;cursor:not-allowed}
+.aislebox .aisleadj .av{min-width:72px;text-align:center;font-size:20px;color:#2b2620}
+.aislebox .aisleok{color:#2f7a3d;font-weight:700;font-size:14px;text-align:center;margin:4px 0 8px}
+.aislebox .aislebad{color:#b4543a;font-size:13px;text-align:center;margin:4px 0 8px}
+.aislebox .aislefit{display:block;margin:0 auto 10px;border:0;background:none;color:#8a6f4e;text-decoration:underline;font-size:13px;cursor:pointer}

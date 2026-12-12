@@ -20,7 +20,7 @@
 <meta name="twitter:card" content="summary_large_image">
 <link rel="preconnect" href="https://cdn.jsdelivr.net">
 <link rel="stylesheet" href="https://cdn.jsdelivr.net/gh/orioncactus/pretendard@v1.3.9/dist/web/variable/pretendardvariable.min.css">
-<link rel="stylesheet" href="style.css?v=118">
+<link rel="stylesheet" href="style.css?v=119">
 <script src="https://cdn.jsdelivr.net/npm/vue@3.4.38/dist/vue.global.prod.js"></script>
 </head>
 <body>
@@ -485,6 +485,15 @@
       <div class="aico">!</div>
       <h3>이동경로 확보 공간이 부족합니다</h3>
       <p class="hint">의자 뒤 통로가 <b>{{ (ui.aisle.free/1000).toFixed(2) }}m</b>예요. 지정한 기준은 <b>{{ f.aisle }}m</b>예요.<br>도면의 빨간 표시를 보고 책상을 조금 옮겨주세요.</p>
+      <div class="aisleadj">
+        <span class="al">이동경로 기준</span>
+        <button type="button" class="ab" @click="setAisle(-0.1)" :disabled="f.aisle<=0" aria-label="이동경로 줄이기">−</button>
+        <b class="av">{{ (+f.aisle||0).toFixed(1) }} m</b>
+        <button type="button" class="ab" @click="setAisle(0.1)" :disabled="f.aisle>=3" aria-label="이동경로 늘리기">+</button>
+      </div>
+      <p class="aisleok" v-if="!aisleList.length">✓ 이제 모든 자리 통로가 기준에 맞아요</p>
+      <p class="aislebad" v-else>아직 좁은 곳 {{ aisleList.length }}군데 · − 를 눌러 기준을 줄이거나 책상을 옮겨주세요</p>
+      <button type="button" class="aislefit" v-if="aisleList.length && ui.aisle.free>0" @click="setAisle(Math.floor(ui.aisle.free/100)/10-(+f.aisle||0))">지금 통로({{ (Math.floor(ui.aisle.free/100)/10).toFixed(1) }}m)에 맞추기</button>
       <div class="two btns"><button class="btn gold" @click="ui.aisle=null">확인</button><button class="btn ghost" @click="undoAisle">놓기 전으로</button></div>
     </div>
   </div>
