@@ -229,8 +229,8 @@
               </template>
               <rect v-else :x="t.x" :y="t.y" :width="t.w" :height="t.h" :rx="rxOf(t)" :fill="fillOf(t)" :stroke="strokeOf(t,i)" :stroke-width="swOf(i)"/>
               <template v-if="showLabel(t)">
-                <text :x="t.x+t.w/2" :y="t.y+t.h/2+(typeName(t,i)?-lblFs(t)*0.15:lblFs(t)*0.35)" text-anchor="middle" :font-size="lblFs(t)" fill="#5a4a37" pointer-events="none">{{ sizeText(t) }}</text>
-                <text v-if="typeName(t,i)" :x="t.x+t.w/2" :y="t.y+t.h/2+lblFs(t)*1.05" text-anchor="middle" :font-size="Math.min(lblFs(t)*0.92, t.w/(typeName(t,i).length*1.05+0.6), t.w>=t.h?9999:9999)" font-weight="700" fill="#3d3127" pointer-events="none">{{ typeName(t,i) }}</text>
+                <text :x="t.x+t.w/2" :y="t.y+t.h/2+(typeName(t,i)?-lblFs(t)*0.15:lblFs(t)*0.35)" text-anchor="middle" :font-size="lblFs(t)" :fill="darkOf(t)?'#e8e2d8':'#5a4a37'" pointer-events="none">{{ sizeText(t) }}</text>
+                <text v-if="typeName(t,i)" :x="t.x+t.w/2" :y="t.y+t.h/2+lblFs(t)*1.05" text-anchor="middle" :font-size="Math.min(lblFs(t)*0.92, t.w/(typeName(t,i).length*1.05+0.6), t.w>=t.h?9999:9999)" font-weight="700" :fill="darkOf(t)?'#ffffff':'#3d3127'" pointer-events="none">{{ typeName(t,i) }}</text>
               </template>
               <rect v-else-if="/chair/.test(t.k) && chairBack[i]" :x="chairBack[i].x" :y="chairBack[i].y" :width="chairBack[i].w" :height="chairBack[i].h" :rx="Math.min(chairBack[i].w,chairBack[i].h)/2" :fill="t.k==='chair'?'#16150f':'#544b42'" pointer-events="none"/>
               <text v-else-if="t.k==='wall' && Math.min(t.w,t.h)>=250" :x="t.x+t.w/2" :y="t.y+t.h/2+Math.min(150,Math.min(t.w,t.h)*0.4)*0.35" text-anchor="middle" :font-size="Math.min(150,Math.min(t.w,t.h)*0.4)" font-weight="700" fill="#fff" pointer-events="none">{{ typeName(t,i) }}</text>
@@ -568,7 +568,7 @@
 </div>
 </script>
 <script src="looks.js?v=1"></script>
-<script src="app.js?v=96"></script>
+<script src="app.js?v=97"></script>
 <script src="easy.js?v=91" data-page="quick"></script>
 </body>
 </html>

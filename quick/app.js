@@ -522,6 +522,7 @@ createApp({
     /* 고른 TAVEN 제품이 있으면 그 제품 색으로 칠하기 */
     const lookOf = k => { const p = prodPick[k]; return p && window.TAVEN_LOOK && window.TAVEN_LOOK[p.no] || null; };
     const fillOf = t => { const L = lookOf(t.k); return L ? L[0] : fill(t.k); };
+    const darkOf = t => { const L = lookOf(t.k); if (!L) return false; const n = parseInt(L[0].slice(1), 16); return (((n >> 16) & 255) * 0.3 + ((n >> 8) & 255) * 0.59 + (n & 255) * 0.11) < 120; };
     const inSelG = i => { const s = sel.value; return !!(s && s.g && S.items[i] && S.items[i].g === s.g); };
     const strokeOf = (t, i) => bad.value.has(i) ? '#b5482a' : i === S.sel || inSelG(i) ? '#c08a3e' : (COL[t.k] || ['#ddd', '#999'])[1];
     const swOf = i => bad.value.has(i) || i === S.sel ? 45 : inSelG(i) ? 30 : 18;
@@ -1269,7 +1270,7 @@ createApp({
       });
       const P3 = { v: 1, name: S.addr ? S.addr.slice(0, 40) : '내 사무실', walls, openings, rooms: [{ id: id(), name: '사무실', pts, floor: 'carpet', walls: ids }], items, wallColor: 'white', bg: null, addr: S.addr || '' };
       const code = 'j' + btoa(unescape(encodeURIComponent(JSON.stringify(P3)))).replace(/\+/g, '-').replace(/\//g, '_').replace(/=+$/, '');
-      const url = new URL('../3d/?v=96', location.href).href + '#d=' + code;
+      const url = new URL('../3d/?v=97', location.href).href + '#d=' + code;
       ui.v3d = url; S.sel = -1; /* 새 창 대신 같은 화면 위에 3D를 열기 */
     }
     function open3DTab() { const u = ui.v3d; if (u) window.open(u, '_blank'); }
@@ -1366,7 +1367,7 @@ createApp({
       rep,
       mp, openMap, mapSearch, mapGo, mapUse, quickStart, LIB, libList, libPy, libThumb, thumbFill, loadLib, useRec,
       planQuery, calClick, calLen, calPlain, calApply, detectPlan, bgRect, doorPosV, doorNum, isBlk, isStr,
-      PROD, prodPick, planKinds, fillOf, prodSheet, openProd, prodOfSel, choose, prodUrl, cateUrl,
+      PROD, prodPick, planKinds, fillOf, darkOf, prodSheet, openProd, prodOfSel, choose, prodUrl, cateUrl,
       TPLS, useTpl, byPeople, setPpl, pickHo, chairBack, dims, dimFs, copyLink, printPlan, open3DTab, goPicks, goCanvas, CAT, TYPES, typeName, lblFs, onSize, selGroup, ungroup, UNITS, unitSize, pickSeats, pickTotal, addPick, relayout, STEPS, PCAT, fitSeats, goStep, nextStep, canGo, aisleList, undoAisle, setAisle, palName, palSize, recs, startRec, barDown, slotView, isSnapSlot, clickSlot, fillChairs, slotCount, selPos, selbarEl, closeGuide, freshStart, to3D, closeMenu, menuCopy, menuDel, menuRot, f, S, auto, srch, ui, lead, svg, ratioLabel, viewBox, bad, gridX, gridY, doorX, seats, fp, groups, added, addedTotal, sel, ghostState,
       fill, strokeOf, swOf, doorPath, doorGap, rxOf, showLabel, sizeText, fmtQty, icon, isW, nameOf, selLen, selDep,
       update, pick, rebuild, onPy, onArea, search, pickAddr, pickFloor, closeSearch, undo, redo, setMode, zoomBy, fitView, startPlace, cancelPlace,
