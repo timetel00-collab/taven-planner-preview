@@ -1220,7 +1220,7 @@ createApp({
       } catch (e) { }
       watch(() => [S.items, S.W, S.D, S.addr, ui.step, ui.done, ui.picks], () => { try { if (S.dirty || S.addr || ui.step > 1 || S.items.some(o => o.k === 'iwall')) localStorage.setItem('taven_plan', JSON.stringify({ c: planCode(), f: { ...f }, st: { s: ui.step, d: ui.done, k: ui.fitKey, p: ui.picks } })); } catch (e) { } }, { deep: true });
       document.addEventListener('keydown', e => { if (e.key === 'Escape' && ui.v3d) ui.v3d = null; });
-      const q0 = new URLSearchParams(location.search).get('q'); if (q0) { srch.q = q0; search(); }
+      const q0 = new URLSearchParams(location.search).get('q'); if (q0) { srch.q = q0; ui.bq = q0; search(); }
     });
 
     /* 3D로 보기: 지금 배치를 3D 플래너 형식으로 바꿔서 열기 */
@@ -1255,7 +1255,7 @@ createApp({
       });
       const P3 = { v: 1, name: S.addr ? S.addr.slice(0, 40) : '내 사무실', walls, openings, rooms: [{ id: id(), name: '사무실', pts, floor: 'carpet', walls: ids }], items, wallColor: 'white', bg: null, addr: S.addr || '' };
       const code = 'j' + btoa(unescape(encodeURIComponent(JSON.stringify(P3)))).replace(/\+/g, '-').replace(/\//g, '_').replace(/=+$/, '');
-      const url = new URL('../3d/?v=88', location.href).href + '#d=' + code;
+      const url = new URL('../3d/?v=93', location.href).href + '#d=' + code;
       ui.v3d = url; S.sel = -1; /* 새 창 대신 같은 화면 위에 3D를 열기 */
     }
     function open3DTab() { const u = ui.v3d; if (u) window.open(u, '_blank'); }
