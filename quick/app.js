@@ -12,7 +12,7 @@ const CONFIG = {
 };
 
 /* ---------- 가구 목록 (규격만, 제품명·가격 없음) ---------- */
-const PT_FULL = 500, PT_HALF = 30; /* 풀커버(바닥~책상 위) 두께, 반커버(책상 위에 올림) 두께 mm */
+const PT_FULL = 45, PT_HALF = 30; /* 풀커버 두께 45mm (TAVEN FX1 45T 기준), 반커버(책상 위에 올림) 두께 mm */
 /* 세트: ['set', 가로, 세로, 이름, [[종류, x, y, w, h, 이름], ...]]  (규격은 실제 판매 가구 사이즈를 종류별로 묶은 대표값) */
 const D1 = (x, y) => [['desk', x, y, 1400, 800, '책상 1400×800']];
 const C1 = (x, y) => [['chair', x, y, 620, 620, '업무 의자']];
@@ -1238,7 +1238,8 @@ createApp({
         openings.push({ id: id(), wall: ids[wi], t: tt, kind: 'door', w: t.dw, h: 2100, sill: 0 }); });
       const ww = S.rot ? ids[1] : ids[0], wl = S.rot ? D : W, nWin = Math.max(1, Math.floor(wl / 4000));
       for (let i = 0; i < nWin; i++) openings.push({ id: id(), wall: ww, t: (i + 0.5) / nWin, kind: 'window', w: Math.min(1800, wl / nWin - 800), h: 1300, sill: 900 });
-      const M = { desk: ['desk', 720, 'oak'], ceodesk: ['execdesk', 750, 'walnut'], chair: ['chair', 1050, 'charcoal'], gchair: ['gchair', 820, 'gray'], cabinet: ['cabinet', 1200, 'white'], locker: ['locker', 1800, 'gray'], mtable: ['mtable', 720, 'oak'], round: ['round', 720, 'white'], wall: ['partition', 1150, 'gray'], hwall: ['partition', 400, 'beige'], sofa: ['sofa', 780, 'beige'], drawer: ['drawer', 600, 'white'], side: ['side', 720, 'oak'] };
+      /* 기본 색도 TAVEN 판매 색상 중에서 */
+      const M = { desk: ['desk', 720, '#d6b06a'], ceodesk: ['execdesk', 750, '#4a2c22'], chair: ['chair', 1050, '#3a3a3a'], gchair: ['gchair', 820, '#2a2a2a'], cabinet: ['cabinet', 1200, '#efefed'], locker: ['locker', 1800, '#eeeeec'], mtable: ['mtable', 720, '#d6a96a'], round: ['round', 720, '#d6a96a'], wall: ['partition', 1150, '#d6d6d2'], hwall: ['partition', 400, '#eeeeee'], sofa: ['sofa', 780, '#d8d2c2'], drawer: ['drawer', 600, '#efefed'], side: ['side', 720, '#d6a96a'] };
       const tables = S.items.filter(t => /desk|table|side|round/.test(t.k));
       const items = [];
       S.items.forEach(t => {
@@ -1246,7 +1247,7 @@ createApp({
         if (t.k === 'door') return;
         if (t.k === 'col') { const hz = t.w >= t.h; walls.push(hz ? { id: id(), x1: t.x, y1: t.y + t.h / 2, x2: t.x + t.w, y2: t.y + t.h / 2, t: t.h, h: 2700 } : { id: id(), x1: t.x + t.w / 2, y1: t.y, x2: t.x + t.w / 2, y2: t.y + t.h, t: t.w, h: 2700 }); return; }
         if (t.k === 'iwall') { const hz = t.w >= t.h; const wid = id(); S.items.filter(dd => dd.k === 'door' && dd.io && dd.hz === hz && Math.abs(dd.L - (hz ? cy : cx)) < 5).forEach(dd => { const c = (hz ? dd.x - t.x : dd.y - t.y) + dd.dw / 2, len = hz ? t.w : t.h; if (c > 0 && c < len) openings.push({ id: id(), wall: wid, t: c / len, kind: 'door', w: dd.dw, h: 2100, sill: 0 }); }); walls.push(hz ? { id: wid, x1: t.x, y1: cy, x2: t.x + t.w, y2: cy, t: 100, h: 2700 } : { id: wid, x1: cx, y1: t.y, x2: cx, y2: t.y + t.h, t: 100, h: 2700 }); return; }
-        let m = M[t.k] || ['cabinet', 720, 'white']; if (t.k === 'side' && /소파|사이드/.test(t.n)) m = ['coffee', 420, 'walnut'];
+        let m = M[t.k] || ['cabinet', 720, 'white']; if (t.k === 'side' && /소파|사이드/.test(t.n)) m = ['coffee', 420, '#1b1b1b'];
         let rot = 0;
         if (/chair/.test(t.k)) {
           let best = null, bd = 1e9; tables.forEach(o => { const d = Math.hypot(o.x + o.w / 2 - cx, o.y + o.h / 2 - cy); if (d < bd) { bd = d; best = o; } });
@@ -1263,6 +1264,8 @@ createApp({
         const it3 = { id: id(), model: m[0], name: t.n.replace(/\s*Ø?\d{3,4}(×\d{3,4})?$/, ''), x: cx, y: cy, w: sw ? t.h : t.w, d: sw ? t.w : t.h, h: m[1], rot, color: m[2], elev: t.k === 'hwall' ? 720 : 0 };
         /* 고른 TAVEN 제품 느낌으로 모형 바꾸기 (색·다리 모양·재질) */
         const lk = lookOf(t.k);
+        if (it3.model === 'coffee') { it3.st = 'glass'; it3.fc = '#b8b8b8'; }
+        if (it3.model === 'partition') it3.fc = '#8a877f';
         if (lk) { it3.color = lk[0]; it3.fc = lk[1]; if (lk[2]) it3.st = lk[2]; it3.pn = prodPick[t.k].name; it3.name = prodPick[t.k].name.replace(/\s*[-·]\s*$/, '');
           if (t.k === 'chair' && lk[2] === 'exec') it3.model = 'execchair';
           if (t.k === 'cabinet' && /open|frame/.test(lk[2] || '')) it3.model = 'bookcase'; }
@@ -1270,7 +1273,7 @@ createApp({
       });
       const P3 = { v: 1, name: S.addr ? S.addr.slice(0, 40) : '내 사무실', walls, openings, rooms: [{ id: id(), name: '사무실', pts, floor: 'carpet', walls: ids }], items, wallColor: 'white', bg: null, addr: S.addr || '' };
       const code = 'j' + btoa(unescape(encodeURIComponent(JSON.stringify(P3)))).replace(/\+/g, '-').replace(/\//g, '_').replace(/=+$/, '');
-      const url = new URL('../3d/?v=97', location.href).href + '#d=' + code;
+      const url = new URL('../3d/?v=99', location.href).href + '#d=' + code;
       ui.v3d = url; S.sel = -1; /* 새 창 대신 같은 화면 위에 3D를 열기 */
     }
     function open3DTab() { const u = ui.v3d; if (u) window.open(u, '_blank'); }
