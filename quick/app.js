@@ -815,6 +815,10 @@ createApp({
     function moveGhost(p, e) { const g = S.ghost; if (!g) return; g.x = sn(p.x - g.w / 2); g.y = sn(p.y - g.h / 2); if (!e || !e.altKey) magnet(g, -1); else { S.guides = []; S.target = null; } }
     function rotateGhost() { const g = S.ghost; const cx = g.x + g.w / 2, cy = g.y + g.h / 2; g.parts = g.parts.map(a => ({ ...a, x: g.h - (a.y + a.h), y: a.x, w: a.h, h: a.w }));[g.w, g.h] = [g.h, g.w]; g.x = sn(cx - g.w / 2); g.y = sn(cy - g.h / 2); magnet(g, -1); }
     function toggleMag() { ui.mag = !ui.mag; S.guides = []; S.target = null; toast(ui.mag ? '자석 켰어요. 가까이 가져가면 자동으로 붙어요' : '자석 껐어요. 원하는 곳에 자유롭게 놓을 수 있어요'); }
+    /* 도면 전체를 시계 방향 90° 돌리기 (벽·문·가구 모두 함께) */
+    function rotatePlan() { if (S.placing) cancelPlace(); snapH(); const W0 = S.W, D0 = S.D, doors = [];
+      S.items.forEach(t => { if (t.k === 'door') { const w = t.dw || t.w; const px = t.hz ? t.x + w / 2 : t.L, py = t.hz ? t.L : t.y + w / 2; doors.push([t, D0 - py, px]); return; } const nx = D0 - (t.y + t.h), ny = t.x; [t.w, t.h] = [t.h, t.w]; t.x = nx; t.y = ny; });
+      S.W = D0; S.D = W0; doors.forEach(([t, x, y]) => setDoorAt(t, x, y)); S.sel = -1; S.vb = null; S.dirty = true; ui.tapPick = null; nextTick(() => { try { fitView(); } catch (e) { } }); toast('도면을 90° 돌렸어요 · 한 번 더 누르면 또 돌아가요 · 원래대로는 ↶'); }
     function rotateSel() { const t = sel.value; if (!t) return; snapH();
       if (t.g && selGroup.value) { const b = selGroup.value, cx = b.x + b.w / 2, cy = b.y + b.h / 2, nx0 = sn(cx - b.h / 2), ny0 = sn(cy - b.w / 2); S.items.forEach(o => { if (o.g !== t.g) return; const rx = o.x - b.x, ry = o.y - b.y; const nx = b.h - (ry + o.h), ny = rx;[o.w, o.h] = [o.h, o.w]; o.x = nx0 + nx; o.y = ny0 + ny; }); S.dirty = true; aisleAfter(S.items.map((o, j) => j).filter(j => S.items[j].g === t.g)); return; } if (t.k === 'door') { t.m = t.m ? 0 : 1; S.dirty = true; return; } const cx = t.x + t.w / 2, cy = t.y + t.h / 2;[t.w, t.h] = [t.h, t.w]; t.x = sn(cx - t.w / 2); t.y = sn(cy - t.h / 2); S.dirty = true; aisleAfter([S.sel]); }
     function dupSel() {
@@ -1400,7 +1404,7 @@ createApp({
       rep,
       mp, openMap, mapSearch, mapGo, mapUse, quickStart, LIB, libList, libPy, libThumb, thumbFill, loadLib, useRec,
       planQuery, calClick, calLen, calPlain, calApply, detectPlan, bgRect, doorPosV, doorNum, isBlk, isStr,
-      tapList, tapStyle, tapPlace, tapFits, PROD, prodPick, planKinds, fillOf, darkOf, isCur, mixedKind, pickOf, prodSheet, openProd, prodOfSel, choose, prodUrl, cateUrl,
+      tapList, tapStyle, tapPlace, tapFits, rotatePlan, PROD, prodPick, planKinds, fillOf, darkOf, isCur, mixedKind, pickOf, prodSheet, openProd, prodOfSel, choose, prodUrl, cateUrl,
       TPLS, useTpl, byPeople, setPpl, pickHo, chairBack, dims, dimFs, copyLink, printPlan, open3DTab, goPicks, goCanvas, CAT, TYPES, typeName, lblFs, onSize, selGroup, ungroup, UNITS, unitSize, pickSeats, pickTotal, addPick, relayout, STEPS, PCAT, fitSeats, goStep, nextStep, canGo, aisleList, undoAisle, setAisle, palName, palSize, recs, startRec, barDown, slotView, isSnapSlot, clickSlot, fillChairs, slotCount, selPos, selbarEl, closeGuide, freshStart, to3D, closeMenu, menuCopy, menuDel, menuRot, f, S, auto, srch, ui, lead, svg, ratioLabel, viewBox, bad, gridX, gridY, doorX, seats, fp, groups, added, addedTotal, sel, ghostState,
       fill, strokeOf, swOf, doorPath, doorGap, rxOf, showLabel, sizeText, fmtQty, icon, isW, nameOf, selLen, selDep,
       update, pick, rebuild, onPy, onArea, search, pickAddr, pickFloor, closeSearch, undo, redo, setMode, zoomBy, fitView, startPlace, cancelPlace,
