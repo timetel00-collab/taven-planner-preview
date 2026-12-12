@@ -662,9 +662,9 @@ function init3D(){
       const tu=(k.tl?1:0)-(k.tr?1:0)+0;if(tu)T.yaw+=tu*1.6*dt*(k.shift?1.4:1);const lk=(k.lu?1:0)-(k.ld?1:0);if(lk)T.pitch=Math.max(-1.2,Math.min(1.2,T.pitch+lk*0.9*dt));if(tu||lk){if(T.pathA)clearPath();}
       if((f||s)&&T.pathA)clearPath();f=T.vf;s=T.vs;
       if(T.pathA)pathStep(dt);
-      if(f||s){const mx=(Math.sin(T.yaw)*-f+Math.cos(T.yaw)*s)*sp,mz=(Math.cos(T.yaw)*-f-Math.sin(T.yaw)*s)*sp,px=cam.position.x,pz=cam.position.z;if(!navHit(px+mx,pz+mz)){cam.position.x+=mx;cam.position.z+=mz;}else if(!navHit(px+mx,pz)){cam.position.x+=mx;}else if(!navHit(px,pz+mz)){cam.position.z+=mz;}
+      wAnimTick(dt);if(f||s){const mx=(Math.sin(T.yaw)*-f+Math.cos(T.yaw)*s)*sp,mz=(Math.cos(T.yaw)*-f-Math.sin(T.yaw)*s)*sp,px=cam.position.x,pz=cam.position.z;wAhead(mx,mz);if(!navHit(px+mx,pz+mz)){cam.position.x+=mx;cam.position.z+=mz;}else if(!navHit(px+mx,pz)){cam.position.x+=mx;}else if(!navHit(px,pz+mz)){cam.position.z+=mz;}
         /* 가구에 막혀 못 움직이면 0.35초 뒤 앞을 막은 의자 등을 자동으로 정돈 */
-        if(Math.hypot(cam.position.x-px,cam.position.z-pz)<sp*0.2&&(Math.abs(f)>0.3||Math.abs(s)>0.3)){T.blk=(T.blk||0)+dt;if(T.blk>0.35&&performance.now()-(T.blkT||0)>700){T.blk=0;T.blkT=performance.now();wClear(mx,mz);}}else T.blk=0;}
+        if(Math.hypot(cam.position.x-px,cam.position.z-pz)<sp*0.2&&(Math.abs(f)>0.3||Math.abs(s)>0.3)){T.blk=(T.blk||0)+dt;if(T.blk>0.25&&performance.now()-(T.blkT||0)>500){T.blk=0;T.blkT=performance.now();wClear(mx,mz);}}else T.blk=0;}
       if(T.stepA&&T.stepA.t===0&&navHit(T.stepA.tx,T.stepA.tz))T.stepA=null;
       if(T.stepA){const a=T.stepA;a.t=Math.min(1,a.t+dt/0.4);const e2=a.t<.5?2*a.t*a.t:1-Math.pow(-2*a.t+2,2)/2;cam.position.x=a.fx+(a.tx-a.fx)*e2;cam.position.z=a.fz+(a.tz-a.fz)*e2;if(a.t>=1)T.stepA=null;}
       cam.rotation.set(T.pitch,T.yaw,0,'YXZ');wFocusTick();T._mm=(T._mm||0)+1;if(T._mm%3===0)drawMini();}
@@ -883,13 +883,13 @@ function dblDone(){try{localStorage.setItem('taven_dbl','1');}catch(e){}const h=
 /* ---------- 길 안내: 가구·벽을 피해 통로로 가는 길을 바닥에 은은하게 표시하고 그 길로 걸어감 ---------- */
 const NAV={cs:0.25,pad:0.28};
 function navGrid(){const xs=P.walls.flatMap(w=>[w.x1,w.x2]),ys=P.walls.flatMap(w=>[w.y1,w.y2]);const x0=Math.min(...xs)/1000,z0=Math.min(...ys)/1000,x1=Math.max(...xs)/1000,z1=Math.max(...ys)/1000,cs=NAV.cs;
-  const nx=Math.ceil((x1-x0)/cs),nz=Math.ceil((z1-z0)/cs),bl=new Uint8Array(nx*nz),boxes=NAV.ghost?[]:P.items.filter(i=>(i.elev||0)<1200&&i.h>150).map(i=>{const a=aabb(i);return [a.x/1000-NAV.pad,a.y/1000-NAV.pad,(a.x+a.w)/1000+NAV.pad,(a.y+a.h)/1000+NAV.pad];});
+  const nx=Math.ceil((x1-x0)/cs),nz=Math.ceil((z1-z0)/cs),bl=new Uint8Array(nx*nz),boxes=(NAV.ghost||(NAV.thru||0)>performance.now())?[]:P.items.filter(i=>(i.elev||0)<1200&&i.h>150).map(i=>{const a=aabb(i);return [a.x/1000-NAV.pad,a.y/1000-NAV.pad,(a.x+a.w)/1000+NAV.pad,(a.y+a.h)/1000+NAV.pad];});
   for(let gz=0;gz<nz;gz++)for(let gx=0;gx<nx;gx++){const x=x0+(gx+0.5)*cs,z=z0+(gz+0.5)*cs;let b=boxes.some(q=>x>q[0]&&x<q[2]&&z>q[1]&&z<q[3]);
     if(!b&&!NAV.ghost)for(const w of P.walls){const ax=w.x1/1000,az=w.y1/1000,bx=w.x2/1000,bz=w.y2/1000,L=Math.hypot(bx-ax,bz-az);if(L<0.01)continue;const u=((x-ax)*(bx-ax)+(z-az)*(bz-az))/L,uc=Math.max(0,Math.min(L,u)),d=Math.hypot(x-(ax+(bx-ax)*uc/L),z-(az+(bz-az)*uc/L));
       if(d>(w.t||150)/2000+NAV.pad)continue;if(P.openings.some(o=>o.wall===w.id&&o.kind!=='window'&&Math.abs(u-o.t*L)<o.w/2000-0.12))continue;b=true;break;}
     bl[gz*nx+gx]=b?1:0;}
   return {x0,z0,nx,nz,cs,bl};}
-function navHit(x,z){if(!T||!P.walls.length)return false;const key=JSON.stringify([NAV.ghost?1:0,P.walls.length,P.items.map(i=>[i.x,i.y,i.w,i.d,i.rot]),P.openings.map(o=>o.t)]);if(!T.navG||T.navK!==key){T.navG=navGrid();T.navK=key;}const G=T.navG,gx=Math.floor((x-G.x0)/G.cs),gz=Math.floor((z-G.z0)/G.cs);if(gx<0||gz<0||gx>=G.nx||gz>=G.nz)return true;const cur=T.cam,cx=Math.floor((cur.position.x-G.x0)/G.cs),cz=Math.floor((cur.position.z-G.z0)/G.cs);if(cx===gx&&cz===gz)return false;return !!G.bl[gz*G.nx+gx];}
+function navHit(x,z){if(!T||!P.walls.length)return false;const key=JSON.stringify([NAV.ghost?1:0,(NAV.thru||0)>performance.now()?1:0,P.walls.length,P.items.map(i=>[i.x,i.y,i.w,i.d,i.rot]),P.openings.map(o=>o.t)]);if(!T.navG||T.navK!==key){T.navG=navGrid();T.navK=key;}const G=T.navG,gx=Math.floor((x-G.x0)/G.cs),gz=Math.floor((z-G.z0)/G.cs);if(gx<0||gz<0||gx>=G.nx||gz>=G.nz)return true;const cur=T.cam,cx=Math.floor((cur.position.x-G.x0)/G.cs),cz=Math.floor((cur.position.z-G.z0)/G.cs);if(cx===gx&&cz===gz)return false;return !!G.bl[gz*G.nx+gx];}
 function navFind(G,sx,sz,tx,tz){const cl=(x,z)=>[Math.max(0,Math.min(G.nx-1,Math.floor((x-G.x0)/G.cs))),Math.max(0,Math.min(G.nz-1,Math.floor((z-G.z0)/G.cs)))];
   const near=([gx,gz])=>{if(!G.bl[gz*G.nx+gx])return [gx,gz];for(let r=1;r<12;r++){let best=null,bd=1e9;for(let dz=-r;dz<=r;dz++)for(let dx=-r;dx<=r;dx++){const x=gx+dx,z=gz+dz;if(x<0||z<0||x>=G.nx||z>=G.nz||G.bl[z*G.nx+x])continue;const d=dx*dx+dz*dz;if(d<bd){bd=d;best=[x,z];}}if(best)return best;}return null;};
   const s=near(cl(sx,sz)),t=near(cl(tx,tz));if(!s||!t)return null;const N=G.nx*G.nz,gs=new Float32Array(N).fill(1e9),from=new Int32Array(N).fill(-1),done=new Uint8Array(N),si=s[1]*G.nx+s[0],ti=t[1]*G.nx+t[0];gs[si]=0;
@@ -900,7 +900,7 @@ function navFind(G,sx,sz,tx,tz){const cl=(x,z)=>[Math.max(0,Math.min(G.nx-1,Math
   const free=(a,b)=>{const L=Math.hypot(b[0]-a[0],b[1]-a[1]),n=Math.ceil(L/(G.cs*0.4));for(let k=0;k<=n;k++){const x=a[0]+(b[0]-a[0])*k/n,z=a[1]+(b[1]-a[1])*k/n,gx=Math.floor((x-G.x0)/G.cs),gz=Math.floor((z-G.z0)/G.cs);if(G.bl[gz*G.nx+gx])return false;}return true;};
   const pts=[[sx,sz]];let a=0;const all=[[sx,sz],...cells];while(a<all.length-1){let b=all.length-1;while(b>a+1&&!free(all[a],all[b]))b--;pts.push(all[b]);a=b;}return pts;}
 const pathDot=new THREE.CircleGeometry(0.05,18),pathMat=new THREE.MeshBasicMaterial({color:'#c08a3e',transparent:true,opacity:0.6,depthWrite:false});
-/* 임시로 통과: 벽이나 큰 가구에 막힌 곳도 지나서 이동. 둘러보기를 나가면 자동으로 꺼짐 */
+/* 임시로 통과: 문을 안 만들어 막힌 벽도 지나서 이동. 둘러보기를 나가면 자동으로 꺼짐 */
 function setGhost(v){NAV.ghost=!!v;if(T){T.navG=null;}const b=$('#ghostBtn');if(b){b.classList.toggle('on',NAV.ghost);b.textContent=NAV.ghost?'🚪 통과 중 · 누르면 끄기':'🚪 임시로 통과';}if(T)T.root.children.forEach(o=>{if(o.userData.wall)o.traverse(m=>{if(m.isMesh&&m.material&&!m.userData.ghostKeep){if(NAV.ghost){if(m.userData._op===undefined){m.userData._op=m.material.opacity;m.userData._tr=m.material.transparent;}m.material=m.material.clone();m.material.transparent=true;m.material.opacity=0.45;}else if(m.userData._op!==undefined){m.material.opacity=m.userData._op;m.material.transparent=m.userData._tr;delete m.userData._op;}}});});}
 $('#ghostBtn').onclick=e=>{e.stopPropagation();setGhost(!NAV.ghost);toast(NAV.ghost?'벽을 지나갈 수 있어요. 지도에서 가고 싶은 곳을 누르세요':'다시 벽을 피해서 걸어요');};function clearPath(){if(T&&T.pathG){T.scene.remove(T.pathG);T.pathG=null;}if(T)T.pathA=null;}
 function goTo(x,z,quiet){if(!T)return false;clearPath();const G=navGrid(),pts=navFind(G,T.cam.position.x,T.cam.position.z,x,z);if(!pts||pts.length<2){if(!quiet){let viaWall=false;if(!NAV.ghost){NAV.ghost=true;const G2=navGrid(),p2=navFind(G2,T.cam.position.x,T.cam.position.z,x,z);NAV.ghost=false;viaWall=!!(p2&&p2.length>=2);}if(viaWall){toast('문이 없어서 갈 수 없어요. 지도 아래 \'🚪 임시로 통과\'를 누르면 벽을 지나갈 수 있어요');const gb=$('#ghostBtn');gb.classList.remove('nudge');void gb.offsetWidth;gb.classList.add('nudge');}else toast('그 자리는 가구가 막고 있어요. 통로 쪽을 눌러 주세요');}return false;}
@@ -921,22 +921,32 @@ $$('#walk [data-wx]').forEach(b=>b.addEventListener('click',()=>{if(!T)return;if
 document.getElementById('three').addEventListener('wheel',e=>{if(view!=='walk'||!T)return;e.preventDefault();const dir=e.deltaY<0?1:-1,st=0.5*(T.spd||1),x=T.cam.position.x-Math.sin(T.yaw)*st*dir,z=T.cam.position.z-Math.cos(T.yaw)*st*dir;if(T.pathA)clearPath();if(!navHit(x,z))T.stepA={fx:T.cam.position.x,fz:T.cam.position.z,tx:x,tz:z,t:0};},{passive:false});
 $('#ibar').addEventListener('click',e=>{const b=e.target.closest('[data-ia]');if(b)itemAct(b.dataset.ia);});
 
-/* ---------- 걷다가 막히면: 앞을 막은 의자·보조 가구를 책상 쪽으로 넣거나 옆으로 비켜 놓기 ---------- */
+/* ---------- 걷다가 앞에 의자 등이 있으면: 다가가는 동안 책상 안으로 스르륵 넣고, 큰 가구는 살짝 지나가기 ---------- */
 const MOVABLE=['chair','execchair','gchair','stool','drawer','plant','side','coffee'],TABLES3=['desk','execdesk','ldesk','standdesk','mtable','round','reception'];
-function wClear(mx,mz){if(!T)return;const L=Math.hypot(mx,mz);if(!L)return;const dx=mx/L,dz=mz/L,cx=T.cam.position.x,cz=T.cam.position.z,pd=NAV.pad||0.25;
-  let best=null,bd=9;P.items.forEach(i=>{if(!MOVABLE.includes(i.model)||i.locked)return;const a=aabb(i),x0=a.x/1000-pd,z0=a.y/1000-pd,x1=(a.x+a.w)/1000+pd,z1=(a.y+a.h)/1000+pd;
-    for(let t=0.15;t<=1.0;t+=0.05){const x=cx+dx*t,z=cz+dz*t;if(x>x0&&x<x1&&z>z0&&z<z1){if(t<bd){bd=t;best=i;}break;}}});
-  if(!best){if(!NAV.ghost&&performance.now()-(T.hintT||0)>6000){T.hintT=performance.now();toast('큰 가구에 막혔어요. 오른쪽 위 "🚪 임시로 통과"를 누르면 지나갈 수 있어요');const g=$('#ghostBtn');if(g){g.classList.add('pulse');setTimeout(()=>g.classList.remove('pulse'),3000);}}return;}const it=best,ix=it.x/1000,iz=it.y/1000;let tx=ix,tz=iz,how='';
-  /* 1) 의자는 가장 가까운 책상·테이블 쪽으로 밀어 넣기 */
+function wPathItem(dx,dz,maxT){const cx=T.cam.position.x,cz=T.cam.position.z,pd=NAV.pad||0.25,now=performance.now();let best=null,bd=9;
+  P.items.forEach(i=>{if(!MOVABLE.includes(i.model)||i.locked||(i._mv&&now-i._mv<2500))return;const a=aabb(i),x0=a.x/1000-pd,z0=a.y/1000-pd,x1=(a.x+a.w)/1000+pd,z1=(a.y+a.h)/1000+pd;
+    for(let t=0.1;t<=maxT;t+=0.05){const x=cx+dx*t,z=cz+dz*t;if(x>x0&&x<x1&&z>z0&&z<z1){if(t<bd){bd=t;best=i;}break;}}});return best;}
+function wTarget(it,dx,dz){const cx=T.cam.position.x,cz=T.cam.position.z,ix=it.x/1000,iz=it.y/1000;let tx=ix,tz=iz,how='';
   if(/chair|stool/.test(it.model)){let tb=null,td=9;P.items.forEach(o=>{if(!TABLES3.includes(o.model))return;const d=Math.hypot(o.x/1000-ix,o.y/1000-iz);if(d<td){td=d;tb=o;}});
     if(tb&&td<2.2){const a=aabb(tb),ax=a.x/1000,az=a.y/1000,bx=(a.x+a.w)/1000,bz=(a.y+a.h)/1000,ca=aabb(it),hw=ca.w/2000,hd=ca.h/2000;
       const ox=ix<ax?ax-ix:ix>bx?ix-bx:0,oz=iz<az?az-iz:iz>bz?iz-bz:0;
-      if(oz>=ox){const dir=iz<az?1:-1,edge=iz<az?az:bz,goal=edge-dir*(hd-0.22);tz=Math.abs(goal-iz)<0.8?goal:iz+dir*0.5;}else{const dir=ix<ax?1:-1,edge=ix<ax?ax:bx,goal=edge-dir*(hw-0.22);tx=Math.abs(goal-ix)<0.8?goal:ix+dir*0.5;}how='책상 쪽으로 넣었어요';}}
-  /* 2) 넣을 데가 없으면 걷는 방향 옆으로 0.6m 비켜 놓기 */
-  if(!how){const sx=-dz,sz=dx,side=((ix-cx)*sx+(iz-cz)*sz)>=0?1:-1;tx=ix+sx*side*0.6;tz=iz+sz*side*0.6;how='옆으로 비켜 놓았어요';}
+      if(oz>=ox){const dir=iz<az?1:-1,edge=iz<az?az:bz;tz=edge-dir*(hd-0.18);}else{const dir=ix<ax?1:-1,edge=ix<ax?ax:bx;tx=edge-dir*(hw-0.18);}
+      if(Math.hypot(tx-ix,tz-iz)>0.02)how='in';}}
+  if(!how){const sx=-dz,sz=dx,side=((ix-cx)*sx+(iz-cz)*sz)>=0?1:-1;tx=ix+sx*side*0.65;tz=iz+sz*side*0.65;how='side';}
   const xs=P.walls.flatMap(w=>[w.x1,w.x2]),zs=P.walls.flatMap(w=>[w.y1,w.y2]);if(xs.length){const m=0.3;tx=Math.max(Math.min(...xs)/1000+m,Math.min(Math.max(...xs)/1000-m,tx));tz=Math.max(Math.min(...zs)/1000+m,Math.min(Math.max(...zs)/1000-m,tz));}
-  snap();it.x=Math.round(tx*100)*10;it.y=Math.round(tz*100)*10;const o=T.root.children.find(c=>c.userData.id===it.id);if(o){o.position.x=it.x/1000;o.position.z=it.y/1000;}
-  T.navG=null;T.focus=undefined;render2D();autosave();drawMini();toast('길을 막던 '+(it.name||'가구')+'를 '+how);}
+  return [tx,tz,how];}
+function wMoveItem(it,dx,dz){const [tx,tz,how]=wTarget(it,dx,dz),o=T.root.children.find(c=>c.userData.id===it.id);snap();
+  if(o){T.anims=(T.anims||[]).filter(a=>a.o!==o);T.anims.push({o,fx:o.position.x,fz:o.position.z,tx:Math.round(tx*100)/100,tz:Math.round(tz*100)/100,t:0});}
+  it.x=Math.round(tx*100)*10;it.y=Math.round(tz*100)*10;it._mv=performance.now();T.navG=null;T.focus=undefined;render2D();autosave();
+  if(performance.now()-(T.mvT||0)>8000){T.mvT=performance.now();toast(how==='in'?'지나가는 길의 의자를 책상 안으로 넣었어요':'지나가는 길의 '+(it.name||'가구')+'를 옆으로 비켜 놓았어요');}}
+function wAnimTick(dt){if(!T.anims||!T.anims.length)return;T.anims=T.anims.filter(a=>{a.t=Math.min(1,a.t+dt/0.5);const e=a.t<.5?2*a.t*a.t:1-Math.pow(-2*a.t+2,2)/2;a.o.position.x=a.fx+(a.tx-a.fx)*e;a.o.position.z=a.fz+(a.tz-a.fz)*e;if(a.t>=1){drawMini();return false;}return true;});}
+/* 앞 1.3m 안에 의자 등이 있으면 미리 치우기 (멈추지 않고 자연스럽게) */
+function wAhead(mx,mz){const L=Math.hypot(mx,mz);if(!L||performance.now()-(T.ahT||0)<120)return;T.ahT=performance.now();const it=wPathItem(mx/L,mz/L,1.3);if(it)wMoveItem(it,mx/L,mz/L);}
+/* 그래도 막히면: 남은 의자 치우기, 없으면 큰 가구는 잠깐 통과 */
+function wClear(mx,mz){if(!T)return;const L=Math.hypot(mx,mz);if(!L)return;const dx=mx/L,dz=mz/L,it=wPathItem(dx,dz,1.0);
+  if(it){wMoveItem(it,dx,dz);return;}
+  NAV.thru=performance.now()+1600;T.navG=null;
+  if(performance.now()-(T.thT||0)>8000){T.thT=performance.now();toast('큰 가구는 살짝 지나갈게요');}}
 /* ---------- 둘러보기: 들어가기 카드 · 마우스 잠금 시점 · 조준점 · 가구 살펴보기 (Graffico Office 참고) ---------- */
 const COARSE=matchMedia('(pointer:coarse)').matches;let WLOCK=false,WMODE='';
 function wKeysHtml(resume){return COARSE?'<div class="wlb">이렇게 움직여요</div><div class="wr"><span class="wk"><kbd>◎</kbd></span>왼쪽 동그라미를 끌면 걷기</div><div class="wr"><span class="wk"><kbd>☝</kbd></span>다른 곳을 끌면 둘러보기</div><div class="wr"><span class="wk"><kbd class="g">👆</kbd></span>가구 가까이 가면 <b>살펴보기</b> 버튼</div><div class="wr"><span class="wk"><kbd>✋</kbd></span>가구를 끌면 옮기기</div>'
