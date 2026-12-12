@@ -294,7 +294,7 @@ createApp({
       if (window.innerWidth < 1000) nextTick(() => { const c = document.querySelector('.steps'); if (c) c.scrollIntoView({ behavior: 'smooth', block: 'start' }); });
     }
     /* ---------- 가구 고르기 → 공간에 맞게 재배치 ---------- */
-    const UNITS = [['d1', '1인 책상 세트', 1], ['d2', '2인 마주보기', 2], ['d4', '4인 그룹', 4], ['m4', '4인 회의 세트', 0], ['m6', '6인 회의 세트', 0], ['rd', '원형 상담 세트', 0], ['sf', '소파 응접 세트', 0], ['cb', '수납장 800×400', 0], ['lk', '사물함·옷장', 0]];
+    const UNITS = [['d1', '1인 책상 세트', 1], ['d2', '2인 마주보기', 2], ['d4', '4인 그룹', 4], ['ceo', '대표 책상 세트', 1], ['m4', '4인 회의 세트', 0], ['m6', '6인 회의 세트', 0], ['m8', '8인 회의 세트', 0], ['rd', '원형 상담 세트', 0], ['t2', '2인 상담 테이블', 0], ['sf', '소파 응접 세트', 0], ['s2', '2인 소파 세트', 0], ['cb', '수납장 800×400', 0], ['cw', '수납장 1200×400', 0], ['lk', '사물함·옷장', 0], ['xd', '이동서랍', 0]];
     function buildUnit(key) {
       const dw = +f.deskW, dd = +f.deskD, cs = +f.chairS, dn = nameOf('desk', dw, dd), cn = chairName(cs), P = [];
       const dk = (x, y) => P.push({ k: 'desk', x, y, w: dw, h: dd, n: dn }), ch = (x, y) => P.push({ k: 'chair', x, y, w: cs, h: cs, n: cn });
@@ -302,6 +302,12 @@ createApp({
       if (key === 'd1') { dk(0, 0); ch((dw - cs) / 2, dd + 60); }
       else if (key === 'd2' || key === 'd4') { const n = key === 'd2' ? 1 : 2; for (let c = 0; c < n; c++) { const x = c * dw; ch(x + (dw - cs) / 2, 0); dk(x, cs + 60); dk(x, cs + 60 + dd); ch(x + (dw - cs) / 2, cs + 120 + 2 * dd); } }
       else if (key === 'm4') P.push(...fromSet(3)); else if (key === 'm6') P.push(...fromSet(4)); else if (key === 'rd') P.push(...fromSet(5)); else if (key === 'sf') P.push(...fromSet(6));
+      else if (key === 'ceo') { /* 대표 책상 1800×900 + 대표 의자 + 앞쪽 손님 의자 2 + 이동서랍 */ P.push({ k: 'gchair', x: 380, y: 0, w: 520, h: 520, n: '회의·손님 의자' }, { k: 'gchair', x: 900, y: 0, w: 520, h: 520, n: '회의·손님 의자' }, { k: 'ceodesk', x: 0, y: 580, w: 1800, h: 900, n: '대표 책상' }, { k: 'chair', x: 560, y: 1540, w: 680, h: 680, n: '업무 의자 큰' }, { k: 'drawer', x: 1400, y: 1540, w: 400, h: 550, n: '이동서랍' }); }
+      else if (key === 'm8') { for (let i = 0; i < 4; i++) P.push({ k: 'gchair', x: 40 + i * 600, y: 0, w: 520, h: 520, n: '회의·손님 의자' }); P.push({ k: 'mtable', x: 0, y: 570, w: 2400, h: 1200, n: '회의 테이블 2400×1200' }); for (let i = 0; i < 4; i++) P.push({ k: 'gchair', x: 40 + i * 600, y: 1820, w: 520, h: 520, n: '회의·손님 의자' }); }
+      else if (key === 't2') P.push({ k: 'gchair', x: 140, y: 0, w: 520, h: 520, n: '회의·손님 의자' }, { k: 'mtable', x: 0, y: 570, w: 800, h: 600, n: '작은 테이블' }, { k: 'gchair', x: 140, y: 1220, w: 520, h: 520, n: '회의·손님 의자' });
+      else if (key === 's2') P.push({ k: 'sofa', x: 0, y: 0, w: 1300, h: 800, n: '2인 소파' }, { k: 'side', x: 150, y: 1200, w: 1000, h: 500, n: '소파 테이블' });
+      else if (key === 'cw') P.push({ k: 'cabinet', x: 0, y: 0, w: 1200, h: 400, n: '수납장 넓은' });
+      else if (key === 'xd') P.push({ k: 'drawer', x: 0, y: 0, w: 400, h: 550, n: '이동서랍' });
       else if (key === 'cb') P.push({ k: 'cabinet', x: 0, y: 0, w: 800, h: 400, n: '수납장' }); else if (key === 'lk') P.push({ k: 'locker', x: 0, y: 0, w: 900, h: 500, n: '사물함·옷장' });
       const w = Math.max(...P.map(p => p.x + p.w)), h = Math.max(...P.map(p => p.y + p.h)); return { key, parts: P, w, h };
     }
@@ -324,7 +330,7 @@ createApp({
       { /* 실제로 놓인 세트 이름으로 세기 (새로고침 후 수량이 바뀌던 문제) */
         const p = {}, seen = new Set(); let any = false; UNITS.forEach(u => p[u[0]] = 0);
         S.items.forEach(o => { if (!o.g || seen.has(o.g)) return; seen.add(o.g); const u = UNITS.find(v => v[1] === o.gn); if (u) { p[u[0]]++; any = true; } });
-        S.items.forEach(o => { if (o.g || !o.u) return; if (o.k === 'cabinet' && o.n === '수납장') { p.cb++; any = true; } if (o.k === 'locker') { p.lk++; any = true; } });
+        S.items.forEach(o => { if (o.g || !o.u) return; if (o.k === 'cabinet' && o.n === '수납장') { p.cb++; any = true; } if (o.k === 'cabinet' && o.n === '수납장 넓은') { p.cw++; any = true; } if (o.k === 'drawer') { p.xd++; any = true; } if (o.k === 'locker') { p.lk++; any = true; } });
         if (any) { ui.picks = p; return; } }
       const it = S.items, d = it.filter(o => o.k === 'desk').length, p = {}; UNITS.forEach(u => p[u[0]] = 0);
       if (S.layout === 'C') { p.d4 = Math.floor(d / 4); const r = d % 4; p.d2 = Math.floor(r / 2); p.d1 = r % 2; }
@@ -357,8 +363,8 @@ createApp({
           const cx = c.x + c.w / 2, cy = c.y + c.h / 2;
           const e = 150, x0 = Math.min(c.x - e, t.x), x1 = Math.max(c.x + c.w + e, t.x + t.w), y0 = Math.min(c.y - e, t.y), y1 = Math.max(c.y + c.h + e, t.y + t.h);
           const s = cy >= t.y + t.h ? { x: x0, y: c.y + c.h, w: x1 - x0, h: A } : cy <= t.y ? { x: x0, y: c.y - A, w: x1 - x0, h: A } : cx >= t.x + t.w ? { x: c.x + c.w, y: y0, w: A, h: y1 - y0 } : cx <= t.x ? { x: c.x - A, y: y0, w: A, h: y1 - y0 } : null; if (s) out2.push(s); });
-        if (/^sf$/.test(u.key)) out2.push({ x: 0, y: u.h, w: u.w, h: 600 }); return out2; };
-      const isCab = u => u.key === 'cb' || u.key === 'lk', padOf = u => isCab(u) ? 0 : /^d/.test(u.key) ? (mode === 'rand' ? 250 : 0) : 300;
+        if (/^(sf|s2)$/.test(u.key)) out2.push({ x: 0, y: u.h, w: u.w, h: 600 }); return out2; };
+      const isCab = u => ['cb', 'cw', 'lk', 'xd'].includes(u.key), padOf = u => isCab(u) ? 0 : /^d/.test(u.key) ? (mode === 'rand' ? 250 : 0) : 300;
       /* rec: {u, x, y, ss(rel strips), room} */
       const boxOf = (rc, dx = 0, dy = 0) => ({ x: rc.x + dx, y: rc.y + dy, w: rc.u.w, h: rc.u.h });
       const stripsOf = (rc, dx = 0, dy = 0) => rc.ss.map(s => ({ x: s.x + rc.x + dx, y: s.y + rc.y + dy, w: s.w, h: s.h }));
@@ -410,7 +416,7 @@ createApp({
     }
     function relayout(silent, mode) { if (typeof silent === 'string') { mode = silent; silent = false; } mode = mode || ui.packMode || 'each'; ui.packMode = mode;
       if (!pickTotal.value) return silent ? 0 : toast('넣을 가구를 하나 이상 골라주세요');
-      const order = ['d4', 'd2', 'd1', 'm6', 'm4', 'rd', 'sf', 'lk', 'cb'], list = [];
+      const order = ['d4', 'd2', 'd1', 'ceo', 'm8', 'm6', 'm4', 'rd', 't2', 'sf', 's2', 'lk', 'cw', 'cb', 'xd'], list = [];
       order.forEach(k => { for (let i = 0; i < (ui.picks[k] || 0); i++) list.push(buildUnit(k)); });
       const t0 = performance.now(); let r;
       if (mode === 'max') { r = packUnits(list, true, 'max'); const r2 = packUnits(list, false, 'max'); if (r2.placed > r.placed) r = r2; }
@@ -504,7 +510,7 @@ createApp({
     const gridX = computed(() => { const a = []; for (let x = 1000; x < S.W; x += 1000) a.push(x); return a; });
     const gridY = computed(() => { const a = []; for (let y = 1000; y < S.D; y += 1000) a.push(y); return a; });
     const doorX = computed(() => S.items.some(t => t.n === '수납장' && (S.rot ? t.y < 10 : t.x < 10)) ? 1500 : 600);
-    const seats = computed(() => S.items.filter(t => t.k === 'desk').length);
+    const seats = computed(() => S.items.filter(t => t.k === 'desk' || t.k === 'ceodesk').length);
     const rep = computed(() => { const m2 = S.W * S.D / 1e6, n = seats.value, per = n ? m2 / n : 0; const lv = !n ? '' : per < 5 ? '빽빽해요' : per < 9 ? '적당해요' : '여유 있어요'; const pos = !n ? 0 : Math.max(3, Math.min(97, (per - 3) / (13 - 3) * 100)); return { m2, py: m2 / 3.3058, n, per, perPy: per / 3.3058, lv, pos, cls: per < 5 ? 'd' : per < 9 ? 'e' : 's', free: Math.max(0, 100 - fp.value) }; });
     const fp = computed(() => S.W ? S.items.reduce((a, t) => a + (isW(t) || t.k === 'door' || t.k === 'col' ? 0 : t.w * t.h), 0) / (S.W * S.D) * 100 : 0);
     const groups = computed(() => { const g = {}; S.items.forEach(t => { if (t.k === 'door' || t.k === 'col') return; const key = t.k === 'wall' ? '풀커버 파티션' : t.k === 'hwall' ? '반커버 파티션' : t.k === 'iwall' ? '벽' : t.n; g[key] = (g[key] || 0) + (isW(t) ? Math.max(t.w, t.h) / 1000 : 1); }); return g; });
@@ -1269,7 +1275,7 @@ createApp({
           if (best && bd < 3000) { const ddx = best.x + best.w / 2 - cx, ddy = best.y + best.h / 2 - cy; rot = Math.abs(ddy) >= Math.abs(ddx) ? (ddy > 0 ? 0 : 180) : (ddx > 0 ? 270 : 90); }
           else if (t.h > t.w) rot = 90;
         } else if (t.h > t.w) rot = 90;
-        if (t.k === 'desk' || t.k === 'ceodesk') { const ch = S.items.find(c => /chair/.test(c.k) && Math.abs(c.x + c.w / 2 - cx) < t.w / 2 + 200 && Math.abs(c.y + c.h / 2 - cy) < t.h / 2 + 900); if (ch && ch.y + ch.h / 2 < cy && t.w >= t.h) rot = 180; }
+        if (t.k === 'desk' || t.k === 'ceodesk') { const ch = S.items.find(c => c.k === 'chair' && Math.abs(c.x + c.w / 2 - cx) < t.w / 2 + 200 && Math.abs(c.y + c.h / 2 - cy) < t.h / 2 + 900); if (ch && ch.y + ch.h / 2 < cy && t.w >= t.h) rot = 180; }
         const sw = rot % 180 !== 0;
         const it3 = { id: id(), model: m[0], name: t.n.replace(/\s*Ø?\d{3,4}(×\d{3,4})?$/, ''), x: cx, y: cy, w: sw ? t.h : t.w, d: sw ? t.w : t.h, h: m[1], rot, color: m[2], elev: t.k === 'hwall' ? 720 : 0 };
         /* 고른 TAVEN 제품 느낌으로 모형 바꾸기 (색·다리 모양·재질) */
@@ -1283,7 +1289,7 @@ createApp({
       });
       const P3 = { v: 1, name: S.addr ? S.addr.slice(0, 40) : '내 사무실', walls, openings, rooms: [{ id: id(), name: '사무실', pts, floor: 'carpet', walls: ids }], items, wallColor: 'white', bg: null, addr: S.addr || '' };
       const code = 'j' + btoa(unescape(encodeURIComponent(JSON.stringify(P3)))).replace(/\+/g, '-').replace(/\//g, '_').replace(/=+$/, '');
-      const url = new URL('../3d/?v=100', location.href).href + '#d=' + code;
+      const url = new URL('../3d/?v=102', location.href).href + '#d=' + code;
       ui.v3d = url; S.sel = -1; /* 새 창 대신 같은 화면 위에 3D를 열기 */
     }
     function open3DTab() { const u = ui.v3d; if (u) window.open(u, '_blank'); }
