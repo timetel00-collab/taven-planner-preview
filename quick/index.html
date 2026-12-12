@@ -20,7 +20,7 @@
 <meta name="twitter:card" content="summary_large_image">
 <link rel="preconnect" href="https://cdn.jsdelivr.net">
 <link rel="stylesheet" href="https://cdn.jsdelivr.net/gh/orioncactus/pretendard@v1.3.9/dist/web/variable/pretendardvariable.min.css">
-<link rel="stylesheet" href="style.css?v=115">
+<link rel="stylesheet" href="style.css?v=116">
 <script src="https://cdn.jsdelivr.net/npm/vue@3.4.38/dist/vue.global.prod.js"></script>
 </head>
 <body>
@@ -307,6 +307,7 @@
             <text :x="S.W/2" y="-330" text-anchor="middle" font-size="230" fill="#2b2b2b">{{ (S.W/1000).toFixed(1) }} m</text>
             <text :x="S.rot?S.W+380:-380" :y="S.D/2" text-anchor="middle" font-size="230" fill="#2b2b2b" :transform="`rotate(-90 ${S.rot?S.W+380:-380} ${S.D/2})`">{{ (S.D/1000).toFixed(1) }} m</text>
           </template>
+          <g v-if="ui.tapPick" class="tapmark" pointer-events="none"><rect v-if="ui.tapHov" :x="ui.tapPick.p.x-ui.tapHov.w/2" :y="ui.tapPick.p.y-ui.tapHov.d/2" :width="ui.tapHov.w" :height="ui.tapHov.d" rx="40" fill="rgba(176,138,82,.18)" stroke="#b08a52" stroke-width="30" stroke-dasharray="90 60"/><circle :cx="ui.tapPick.p.x" :cy="ui.tapPick.p.y" r="230" fill="rgba(176,138,82,.22)" class="tmr"/><circle :cx="ui.tapPick.p.x" :cy="ui.tapPick.p.y" r="80" fill="#b08a52" stroke="#fff" stroke-width="30"/></g>
         </svg>
 
         <!-- 선택한 가구 편집 -->
@@ -326,9 +327,10 @@
         <div class="emptyhint" v-if="ui.step===2 && !S.placing && !S.items.some(o=>!isStr(o))"><b>아직 가구가 없어요</b><span>👆 도면에서 가구를 놓고 싶은 곳을 <b>{{ ui.coarse ? '톡 눌러' : '클릭해' }}</b> 보세요<br>그 자리에 놓을 가구를 바로 고를 수 있어요<small>여러 개를 한 번에 놓으려면 {{ ui.coarse ? '아래' : '오른쪽' }} 가구 고르고 배치를 쓰세요</small></span></div>
         <div class="taphint" v-if="(ui.step===2||ui.step===3) && S.mode==='select' && !S.placing && !sel && !ui.tapPick && S.items.some(o=>!isStr(o))">👆 빈 곳을 {{ ui.coarse ? '누르면' : '클릭하면' }} 그 자리에 {{ ui.step===3 ? '파티션' : '가구' }}를 놓아요</div>
         <div class="tappick" v-if="ui.tapPick" :style="tapStyle" @pointerdown.stop>
-          <div class="tph"><b>여기에 무엇을 놓을까요?</b><button type="button" class="x" @click="ui.tapPick=null" aria-label="닫기">✕</button></div>
-          <div class="tpgrid"><button type="button" v-for="o in tapList" :key="o.ci+'-'+o.pi" @click="tapPlace(o.ci,o.pi)"><b>{{ o.n }}</b><small>{{ o.s }}</small></button></div>
-          <div class="tpf">누른 자리에 바로 놓여요 · 놓은 뒤 끌어서 옮길 수 있어요</div>
+          <div class="tph"><b>{{ ui.step===3 ? '여기에 어떤 파티션을 놓을까요?' : '여기에 무엇을 놓을까요?' }}</b><button type="button" class="x" @click="ui.tapPick=null" aria-label="닫기">✕</button></div>
+          <div class="tpsub">● 표시한 자리에 가운데를 맞춰 놓아요</div>
+          <div class="tpscroll"><template v-for="g in tapList" :key="g.h"><div class="tpgh">{{ g.h }}</div><div class="tpgrid"><button type="button" v-for="o in g.items" :key="o.ci+'-'+o.pi" :disabled="!tapFits(o)" @pointerenter="ui.tapHov=o" @focus="ui.tapHov=o" @pointerleave="ui.tapHov=null" @click="tapPlace(o.ci,o.pi)"><b>{{ o.n }}</b><small>{{ o.s }}</small></button></div></template></div>
+          <div class="tpf">놓은 뒤 끌어서 옮기거나 <b>회전</b>으로 방향을 바꿀 수 있어요</div>
         </div>
         <div class="modehint" v-if="S.mode==='door'">문을 달 벽 근처를 {{ ui.coarse ? '눌러' : '클릭해' }} 주세요 · 다시 누르면 취소</div>
         <div class="modehint" v-if="/^wall/.test(S.mode)">{{ S.mode==='wallH' ? '가로 벽' : '세로 벽' }} · {{ ui.coarse ? '톡 누르면 점선 폭 전체 · 끌면 원하는 길이' : '클릭하면 점선 폭 전체 · 끌면 원하는 길이 · Esc 끝' }}</div>
@@ -575,7 +577,7 @@
 </div>
 </script>
 <script src="looks.js?v=1"></script>
-<script src="app.js?v=114"></script>
+<script src="app.js?v=116"></script>
 <script src="easy.js?v=104" data-page="quick"></script>
 </body>
 </html>

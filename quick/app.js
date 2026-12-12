@@ -903,10 +903,11 @@ createApp({
       drag = null; pan = null; S.dragI = -1; if (!S.placing) { S.guides = []; S.target = null; }
     }
     let tapS = null;
-    const TAPQ = { 2: [[0, 0], [0, 2], [0, 3], [0, 5], [0, 6], [1, 2], [1, 3], [1, 5], [1, 7], [2, 0], [2, 2], [3, 2], [3, 5], [4, 1], [4, 3], [5, 0], [5, 2], [5, 3]], 3: [[6, 1], [6, 3], [6, 4], [6, 5], [6, 10], [6, 11], [6, 12]] };
-    const tapList = computed(() => (TAPQ[ui.step] || []).filter(([c, i]) => CAT[c] && CAT[c][1][i]).map(([c, i]) => { const q = CAT[c][1][i]; return { ci: c, pi: i, n: q[3] || ({ desk: '책상', mtable: '회의 테이블' }[q[0]] || q[0]), s: (q[1] / 1000).toFixed(1) + '×' + (q[2] / 1000).toFixed(1) + 'm' }; }));
+    const TAPQ = { 2: [['자주 쓰는 세트', [[0, 0], [0, 2], [0, 3], [0, 5], [0, 6]]], ['책상', [[1, 2], [1, 3], [1, 5], [1, 7]]], ['의자', [[2, 0], [2, 2]]], ['테이블', [[3, 2], [3, 5]]], ['수납', [[4, 1], [4, 3]]], ['소파', [[5, 0], [5, 2], [5, 3]]]], 3: [['풀커버 · 바닥부터 막기', [[6, 1], [6, 3], [6, 4], [6, 5]]], ['반커버 · 책상 위에 올리기', [[6, 10], [6, 11], [6, 12]]]] };
+    const tapList = computed(() => (TAPQ[ui.step] || []).map(([h, arr]) => ({ h, items: arr.filter(([c, i]) => CAT[c] && CAT[c][1][i]).map(([c, i]) => { const q = CAT[c][1][i]; return { ci: c, pi: i, w: q[1], d: q[2], n: q[3] || ({ desk: '책상', mtable: '회의 테이블' }[q[0]] || q[0]), s: (q[1] / 1000).toFixed(1) + '×' + (q[2] / 1000).toFixed(1) + 'm' }; }) })));
+    const tapFits = o => { const t = ui.tapPick; return !t || (o.w <= S.W && o.d <= S.D); };
     const tapStyle = computed(() => { const t = ui.tapPick; if (!t) return {}; return { left: Math.max(8, Math.min(t.x - 170, window.innerWidth - 348)) + 'px', top: Math.max(8, Math.min(t.y + 14, window.innerHeight - 380)) + 'px' }; });
-    function tapPlace(ci, pi) { const t = ui.tapPick; ui.tapPick = null; if (!t) return; startItem(CAT[ci][1][pi], ci + '-' + pi); const g = S.ghost; if (!g) return; g.x = sn(Math.min(Math.max(0, t.p.x - g.w / 2), Math.max(0, S.W - g.w))); g.y = sn(Math.min(Math.max(0, t.p.y - g.h / 2), Math.max(0, S.D - g.h))); try { magnet(g, -1); } catch (er) { } placeGhost(false); }
+    function tapPlace(ci, pi) { const t = ui.tapPick; ui.tapPick = null; ui.tapHov = null; if (!t) return; startItem(CAT[ci][1][pi], ci + '-' + pi); const g = S.ghost; if (!g) return; g.x = sn(Math.min(Math.max(0, t.p.x - g.w / 2), Math.max(0, S.W - g.w))); g.y = sn(Math.min(Math.max(0, t.p.y - g.h / 2), Math.max(0, S.D - g.h))); try { magnet(g, -1); } catch (er) { } placeGhost(false); setTimeout(() => toast('놓았어요 · 끌어서 옮기고, 회전으로 방향을 바꿔요 · 잘못 놓았으면 ↶'), 60); }
     function wheel(e) { const p = pt(e); zoomBy(e.deltaY > 0 ? 1.15 : 0.87, p.x, p.y); }
     function dbl(e) { if (S.mode === 'select' && !e.target.closest('g[data-i]')) fitView(); }
     function ctx(e) { e.preventDefault(); if (S.placing) { cancelPlace(); return; } const g = e.target.closest('g[data-i]'); if (g && S.mode === 'select') { clearTimeout(lpT); drag = null; openMenu(+g.dataset.i, e.clientX, e.clientY); } }
@@ -1396,7 +1397,7 @@ createApp({
       rep,
       mp, openMap, mapSearch, mapGo, mapUse, quickStart, LIB, libList, libPy, libThumb, thumbFill, loadLib, useRec,
       planQuery, calClick, calLen, calPlain, calApply, detectPlan, bgRect, doorPosV, doorNum, isBlk, isStr,
-      tapList, tapStyle, tapPlace, PROD, prodPick, planKinds, fillOf, darkOf, isCur, mixedKind, pickOf, prodSheet, openProd, prodOfSel, choose, prodUrl, cateUrl,
+      tapList, tapStyle, tapPlace, tapFits, PROD, prodPick, planKinds, fillOf, darkOf, isCur, mixedKind, pickOf, prodSheet, openProd, prodOfSel, choose, prodUrl, cateUrl,
       TPLS, useTpl, byPeople, setPpl, pickHo, chairBack, dims, dimFs, copyLink, printPlan, open3DTab, goPicks, goCanvas, CAT, TYPES, typeName, lblFs, onSize, selGroup, ungroup, UNITS, unitSize, pickSeats, pickTotal, addPick, relayout, STEPS, PCAT, fitSeats, goStep, nextStep, canGo, aisleList, undoAisle, setAisle, palName, palSize, recs, startRec, barDown, slotView, isSnapSlot, clickSlot, fillChairs, slotCount, selPos, selbarEl, closeGuide, freshStart, to3D, closeMenu, menuCopy, menuDel, menuRot, f, S, auto, srch, ui, lead, svg, ratioLabel, viewBox, bad, gridX, gridY, doorX, seats, fp, groups, added, addedTotal, sel, ghostState,
       fill, strokeOf, swOf, doorPath, doorGap, rxOf, showLabel, sizeText, fmtQty, icon, isW, nameOf, selLen, selDep,
       update, pick, rebuild, onPy, onArea, search, pickAddr, pickFloor, closeSearch, undo, redo, setMode, zoomBy, fitView, startPlace, cancelPlace,
