@@ -129,6 +129,10 @@ label{display:block;font-size:12px;color:#555;margin:9px 0 4px}
 .tpb{display:flex;gap:10px;align-items:center;margin:8px 0 10px;padding:9px;border-radius:12px;background:#f6f0e6;border:1px solid #e6dccd}.tpb img{width:58px;height:58px;object-fit:cover;border-radius:8px;background:#fff;flex:none}.tpb small{display:block;font-size:11.5px;color:#8a7f73}.tpb b{display:block;font-size:14.5px;color:#2b2620;line-height:1.35}.tpb a{display:inline-block;margin-top:3px;font-size:12.5px;color:#8a6f4e;font-weight:700}.tpb span{display:block;font-size:12px;color:#8a7f73;margin-top:2px;line-height:1.4}.tpb.none{background:#faf7f2}
 #wInfo .tpb{background:rgba(255,255,255,.08);border-color:rgba(241,223,192,.25)}#wInfo .tpb b{color:#fff}#wInfo .tpb small,#wInfo .tpb span{color:#cfc4b2}#wInfo .tpb a{color:#f3d9a8}
 #ghostBtn.pulse{box-shadow:0 0 0 3px rgba(243,217,168,.85);transition:box-shadow .3s}
+.tpo{width:100%;margin:0 0 8px;padding:9px 10px;border-radius:10px;border:1px solid #c9b48f;background:#fff;color:#6e5638;font-weight:700;font-size:13.5px;cursor:pointer}.tpo:hover{background:#f6efe3}
+.tpl{margin:0 0 10px}.tpm{font-size:12.5px;color:#8a7f73;padding:6px 2px}.tpa{display:flex;gap:6px;align-items:center;font-size:12.5px;color:#5e554b;margin:0 0 6px;cursor:pointer}
+.tpg{display:grid;grid-template-columns:repeat(3,1fr);gap:6px;max-height:230px;overflow:auto;padding-right:2px}.tpg button{display:flex;flex-direction:column;gap:3px;align-items:center;padding:5px;border-radius:9px;border:1px solid #e3d9ca;background:#fff;cursor:pointer;font-size:11px;line-height:1.25;color:#3a332b}.tpg button.on{border:2px solid #b08a52}.tpg img{width:100%;aspect-ratio:1;object-fit:cover;border-radius:6px;background:#f4f0ea}.tpg span{display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden;text-align:center}
+#wInfo .tpo{background:rgba(255,255,255,.1);border-color:rgba(243,217,168,.5);color:#f3d9a8}#wInfo .tpa{color:#e8dccb}#wInfo .tpm{color:#cfc4b2}#wInfo .tpg button{background:rgba(255,255,255,.93)}#wInfo{max-height:calc(100% - 40px);overflow:auto}
 #wDot{position:absolute;left:50%;top:50%;width:8px;height:8px;margin:-4px 0 0 -4px;border-radius:50%;background:rgba(255,255,255,.9);box-shadow:0 0 0 2px rgba(0,0,0,.25);z-index:8;pointer-events:none;display:none;transition:transform .15s}#wDot.on{transform:scale(1.8);background:#f3d9a8}
 #wPrompt{position:absolute;left:50%;top:calc(50% + 34px);transform:translateX(-50%);z-index:8;pointer-events:none;display:none;background:rgba(30,26,21,.78);color:#fff;font-size:15px;padding:8px 14px;border-radius:10px;white-space:nowrap}#wPrompt kbd{display:inline-block;border:1.5px solid #d6ab68;color:#f3d9a8;border-radius:6px;padding:1px 7px;margin-right:6px;font-weight:700}
 #wAct{position:absolute;right:18px;bottom:250px;z-index:9;width:78px;height:78px;border-radius:50%;border:3px solid #fff;background:rgba(199,154,85,.92);color:#fff;font:700 14px/1.2 inherit;display:none;box-shadow:0 6px 18px rgba(0,0,0,.3)}
@@ -532,7 +536,24 @@ function delSel(){if(!sel)return;if(sel.k==='item')return itemAct('del');snap();
 /* ---------- 오른쪽 패널 ---------- */
 function seats(){return P.items.filter(i=>['chair','execchair'].includes(i.model)&&!i.hidden).length;}
 function groups(){const g={};P.items.filter(i=>!i.deco&&!i.hidden).forEach(i=>{const k=`${i.name} ${i.w}×${i.d}`;g[k]=(g[k]||0)+1;});return g;}
-const PRODHTML=it=>it.pn?`<div class="tpb">${it.pimg?`<img src="${it.pimg}" alt="" loading="lazy">`:''}<div><small>고른 TAVEN 제품</small><b>${esc3(it.pn)}</b>${it.pno?`<a href="https://taven.co.kr/product/detail.html?product_no=${it.pno}" target="_blank" rel="noopener">제품 자세히 보기 ↗</a>`:''}</div></div>`:`<div class="tpb none"><div><small>고른 TAVEN 제품</small><b>아직 고르지 않았어요</b><span>플래너 도면에서 이 가구를 누르고 "TAVEN 제품"으로 고를 수 있어요</span></div></div>`;
+const PKIND={chair:'chair',execchair:'chair',gchair:'gchair',desk:'desk',ldesk:'desk',standdesk:'desk',execdesk:'ceodesk',drawer:'drawer',mtable:'mtable',round:'round',cabinet:'cabinet',bookcase:'cabinet',locker:'locker',sofa:'sofa',side:'side',coffee:'side',partition:'wall'};
+const PCATE={chair:[148,149],gchair:[150],desk:[242,243],ceodesk:[246,245],drawer:[248],mtable:[156,157,158],round:[159],cabinet:[162,163,164],locker:[166],sofa:[170],side:[171],wall:[177,173]};
+const PAPI=/taven-office\.pages\.dev$/.test(location.hostname)?'/api':'https://taven-office.pages.dev/api',PDATA={};
+async function prodList(k){if(PDATA[k])return PDATA[k];const j=await (await fetch(PAPI+'/products?cate='+PCATE[k].join(','))).json(),seen=new Set(),list=[];PCATE[k].forEach(c=>(j[c]||[]).forEach(p=>{if(!seen.has(p.no)){seen.add(p.no);list.push(p);}}));if(!list.length)throw 0;return PDATA[k]=list;}
+if(!window.TAVEN_LOOK){const sc=document.createElement('script');sc.src='../quick/looks.js?v=1';document.head.appendChild(sc);}
+const PRODHTML=it=>{const k=PKIND[it.model];return '<div class="tpw" data-id="'+it.id+'">'+(it.pn?'<div class="tpb">'+(it.pimg?'<img src="'+it.pimg+'" alt="" loading="lazy">':'')+'<div><small>고른 TAVEN 제품</small><b>'+esc3(it.pn)+'</b>'+(it.pno?'<a href="https://taven.co.kr/product/detail.html?product_no='+it.pno+'" target="_blank" rel="noopener">제품 자세히 보기 ↗</a>':'')+'</div></div>'
+  :'<div class="tpb none"><div><small>고른 TAVEN 제품</small><b>아직 고르지 않았어요</b>'+(k?'<span>아래 버튼을 눌러 여기서 바로 고를 수 있어요</span>':'')+'</div></div>')
+  +(k?'<button type="button" class="tpo" data-pp="open">'+(it.pn?'다른 TAVEN 제품으로 바꾸기':'TAVEN 제품 고르기')+' ▾</button><div class="tpl" hidden></div>':'')+'</div>';};
+document.addEventListener('click',async e=>{const w=e.target.closest('.tpw');if(!w)return;const b=e.target.closest('button');if(!b)return;const it=getItem(w.dataset.id);if(!it)return;const k=PKIND[it.model];if(!k)return;
+  if(b.dataset.pp==='open'){const L=w.querySelector('.tpl');if(!L.hidden){L.hidden=true;return;}L.hidden=false;L.innerHTML='<div class="tpm">제품 불러오는 중…</div>';
+    try{const list=await prodList(k),same=P.items.filter(o=>PKIND[o.model]===k).length;
+      L.innerHTML=(same>1?'<label class="tpa"><input type="checkbox" data-all> 같은 종류 '+same+'개 전부 바꾸기</label>':'')+'<div class="tpg">'+list.map(p=>'<button type="button" data-pno="'+p.no+'" class="'+(p.no===it.pno?'on':'')+'"><img src="'+p.img+'" loading="lazy" alt=""><span>'+esc3(p.name)+'</span></button>').join('')+'</div>';}
+    catch(_){L.innerHTML='<div class="tpm">제품을 불러오지 못했어요. 잠시 뒤 다시 눌러 주세요.</div>';}return;}
+  if(b.dataset.pno){const p=(PDATA[k]||[]).find(x=>String(x.no)===b.dataset.pno);if(!p)return;const all=!!(w.querySelector('[data-all]')||{}).checked,tg=all?P.items.filter(o=>PKIND[o.model]===k):[it],lk=window.TAVEN_LOOK&&window.TAVEN_LOOK[p.no];snap();
+    tg.forEach(o=>{o.pn=p.name;o.pno=p.no;o.pimg=p.img||'';if(lk){o.color=lk[0];o.fc=lk[1];if(lk[2])o.st=lk[2];else delete o.st;}});
+    const wi=$('#wInfo'),rl=wi.dataset.relock;changed();if(T)T.focus=undefined;if(!wi.hidden&&wi.dataset.id===it.id){wInfo(it.id);wi.dataset.relock=rl;}props();
+    toast((all?'같은 종류 '+tg.length+'개를 ':'')+p.name+'(으)로 바꿨어요');
+    try{if(window.parent!==window)window.parent.postMessage({tavenPick:{k,all,p:{no:p.no,name:p.name,img:p.img}}},'*');}catch(_){}}});
 function props(){
   const el=$('#props');const it=curItem();
   if(it){el.innerHTML=`<h3>${it.name}</h3>${PRODHTML(it)}
