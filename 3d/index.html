@@ -242,7 +242,7 @@ const toast=t=>{const e=$('#toast');e.textContent=t;e.classList.add('on');clearT
 const closeM=id=>$('#'+id).classList.remove('on'),openM=id=>$('#'+id).classList.add('on');
 
 const COLORS={white:['화이트','#eeebe5'],oak:['라이트오크','#d2b58c'],walnut:['월넛','#74553a'],beige:['베이지','#d8ccb6'],gray:['그레이','#9d9d9a'],charcoal:['차콜','#3e3e3e'],black:['블랙','#232323'],navy:['네이비','#2f3b54'],green:['그린','#58705c']};
-const col=k=>(COLORS[k]||COLORS.gray)[1];
+const col=k=>/^#[0-9a-f]{6}$/i.test(k||'')?k:(COLORS[k]||COLORS.gray)[1];
 const FLOORS={carpet:['타일카펫 그레이','#8f9193',500,500],carpetC:['타일카펫 차콜','#55575a',500,500],oak:['데코타일 오크','#dcc6a2',1260,1260],walnut:['데코타일 월넛','#87674b',1260,1260],tile:['포세린 타일 화이트','#e3e0db',600,600],tileG:['포세린 타일 그레이 (600×1200)','#bdbab5',1200,1200],marble:['대리석 타일','#eceae6',800,800],terrazzo:['테라조','#e4dfd6',1000,1000],herring:['헤링본 오크','#d6bf98',720,720],carpetM:['타일카펫 방향교차','#7f8286',1000,1000],concrete:['폴리싱 콘크리트','#b3b0aa',2400,2400],epoxy:['에폭시','#b9bdc0',2000,2000]};
 const WALLC={white:['화이트','#f1eee8'],warm:['웜그레이','#d8d3cb'],beige:['베이지','#e4d7c2'],sage:['세이지','#b9c4b2'],navy:['네이비','#45516b']};
 const LIB=[
@@ -662,39 +662,52 @@ const RB=(w,h,d,c,x=0,y=0,z=0,r=0.03)=>{const rr=Math.min(r,w/2-0.001,h/2-0.001,
 const EDGE=new THREE.LineBasicMaterial({color:'#2a2622',transparent:true,opacity:0.42});
 function addEdges(root,ang=32){root.traverse(o=>{if(!o.isMesh||o.userData.noEdge||(o.material&&o.material.transparent))return;if(o.children.some(k=>k.isLineSegments))return;const e=new THREE.LineSegments(new THREE.EdgesGeometry(o.geometry,ang),EDGE);e.raycast=()=>{};o.add(e);});return root;}
 const Cy=(r1,r2,h,c,x=0,y=0,z=0,seg=24)=>{const m=new THREE.Mesh(new THREE.CylinderGeometry(r1,r2,h,seg),mat(c));m.position.set(x,y+h/2,z);m.castShadow=m.receiveShadow=true;return m;};
+/* TAVEN 제품 느낌: 다리 모양 (loop=ㅁ자 철제, a=가는 다리, panel=측판, leather=가죽 몸통, t=T자, glass=유리책상 타공판) */
+function legs3D(add,w,d,h,st,fc){const th=0.04;
+  if(st==='loop'){[-1,1].forEach(s=>{const x=s*(w/2-0.05);add(B(th,h,th,fc,x,0,-d/2+0.06),B(th,h,th,fc,x,0,d/2-0.06),B(th,th,d-0.08,fc,x,0,0),B(th,th,d-0.08,fc,x,h-th,0));});add(B(w-0.14,0.22,0.012,fc,0,h-0.26,-d/2+0.08));}
+  else if(st==='a'){[-1,1].forEach(s=>[-1,1].forEach(u=>{const m=B(0.032,h,0.032,fc,s*(w/2-0.12),0,u*(d/2-0.1));m.rotation.z=s*0.07;add(m);}));add(B(w-0.3,0.04,0.03,fc,0,h-0.06,0));}
+  else if(st==='panel'||st==='leather'){const pw=st==='leather'?0.4:0.04;[-1,1].forEach(s=>add(B(pw,h,d*0.94,fc,s*(w/2-pw/2-0.01))));add(B(w-0.1,h*0.6,0.025,fc,0,h*0.38,-d/2+0.05));}
+  else if(st==='t'){[-1,1].forEach(s=>{const x=s*(w/2-Math.min(0.35,w*0.2));add(B(0.08,h,0.08,fc,x,0,0),B(0.09,0.04,d*0.78,fc,x,0,0),B(0.06,0.03,d*0.6,fc,x,h-0.03,0));});}
+  else if(st==='glass'){[-1,1].forEach(s=>add(B(0.05,h,0.05,fc,s*(w/2-0.08),0,-d/2+0.12),B(0.05,h,0.05,fc,s*(w/2-0.08),0,d/2-0.12)));add(B(w-0.18,0.36,0.012,perfM(),0,h-0.44,-d/2+0.14));}
+  else add(B(0.04,h,d*0.85,fc,-w/2+0.06),B(0.04,h,d*0.85,fc,w/2-0.06),B(w-0.16,0.3,0.015,fc,0,h-0.315,-d/2+0.07));}
+function glassM(c){const k='glass'+c;if(matC[k])return matC[k];const l=new THREE.Color(c).getHSL({}).l;return matC[k]=new THREE.MeshStandardMaterial({color:c,transparent:true,opacity:l>0.5?0.38:0.88,roughness:0.06,metalness:0.2});}
+function perfM(){if(matC.perf)return matC.perf;const cv=document.createElement('canvas');cv.width=cv.height=64;const g=cv.getContext('2d');g.fillStyle='#262626';g.fillRect(0,0,64,64);g.fillStyle='#777';for(let y=4;y<64;y+=8)for(let x=4;x<64;x+=8){g.beginPath();g.arc(x,y,1.6,0,7);g.fill();}const t=new THREE.CanvasTexture(cv);t.wrapS=t.wrapT=THREE.RepeatWrapping;t.repeat.set(12,3);return matC.perf=new THREE.MeshStandardMaterial({map:t,roughness:0.5,metalness:0.4});}
+function skinM(i,c){return i.st==='leather'||i.st==='exec'?mat(c,{r:0.38}):c;}
 function model3D(i){
-  const g=new THREE.Group(),w=i.w/1000,d=i.d/1000,h=i.h/1000,c=col(i.color),metal=['white','beige','oak'].includes(i.color)?'#cfcfcd':'#4a4a4a',dk=dark(c,.6);
+  const g=new THREE.Group(),w=i.w/1000,d=i.d/1000,h=i.h/1000,c=col(i.color),metal=i.fc||(['white','beige','oak'].includes(i.color)?'#cfcfcd':'#4a4a4a'),dk=dark(c,.6);
   const add=(...m)=>m.forEach(x=>g.add(x));
   switch(i.model){
-    case 'desk':case 'side':add(B(w,0.025,d,topM(c),0,h-0.025),B(0.04,h-0.025,d*0.85,metal,-w/2+0.06),B(0.04,h-0.025,d*0.85,metal,w/2-0.06),B(w-0.16,0.3,0.015,metal,0,h-0.34,-d/2+0.07));break;
+    case 'desk':case 'side':{if(!i.st){add(B(w,0.025,d,topM(c),0,h-0.025),B(0.04,h-0.025,d*0.85,metal,-w/2+0.06),B(0.04,h-0.025,d*0.85,metal,w/2-0.06),B(w-0.16,0.3,0.015,metal,0,h-0.34,-d/2+0.07));break;}
+      const tt=i.st==='leather'?0.05:i.st==='glass'?0.012:0.025;add(B(w,tt,d,i.st==='glass'?glassM(c):i.st==='leather'?mat(c,{r:0.4}):topM(c),0,h-tt));legs3D(add,w,d,h-tt,i.st,metal);break;}
     case 'standdesk':add(B(w,0.025,d,topM(c),0,h-0.025),B(0.07,h-0.025,0.07,metal,-w/2+0.15),B(0.07,h-0.025,0.07,metal,w/2-0.15),B(0.07,0.04,d*0.8,metal,-w/2+0.15),B(0.07,0.04,d*0.8,metal,w/2-0.15),B(w-0.3,0.05,0.05,metal,0,h-0.08));break;
-    case 'execdesk':add(B(w,0.045,d,c,0,h-0.045),B(0.45,h-0.045,d*0.9,c,-w/2+0.25),B(0.45,h-0.045,d*0.9,c,w/2-0.25),B(w-0.9,0.45,0.02,c,0,h-0.5,-d/2+0.06));break;
+    case 'execdesk':if(i.st){const tt=i.st==='leather'?0.05:i.st==='glass'?0.012:0.03;add(B(w,tt,d,i.st==='glass'?glassM(c):i.st==='leather'?mat(c,{r:0.4}):topM(c),0,h-tt));legs3D(add,w,d,h-tt,i.st,metal);break;}add(B(w,0.045,d,c,0,h-0.045),B(0.45,h-0.045,d*0.9,c,-w/2+0.25),B(0.45,h-0.045,d*0.9,c,w/2-0.25),B(w-0.9,0.45,0.02,c,0,h-0.5,-d/2+0.06));break;
     case 'ldesk':add(B(w,0.025,0.7,c,0,h-0.025,-d/2+0.35),B(0.6,0.025,d-0.7,c,-w/2+0.3,h-0.025,0.35),B(0.04,h-0.025,0.6,metal,w/2-0.06,0,-d/2+0.35),B(0.5,h-0.025,0.04,metal,-w/2+0.3,0,d/2-0.06),B(0.04,h-0.025,0.6,metal,-w/2+0.06,0,-d/2+0.35));break;
-    case 'mtable':add(B(w,0.03,d,topM(c),0,h-0.03),B(0.05,h-0.03,d*0.7,metal,-w/2+w*0.15),B(0.05,h-0.03,d*0.7,metal,w/2-w*0.15),B(w*0.7,0.05,0.05,metal,0,0.05));break;
-    case 'round':add(Cy(w/2,w/2,0.03,c,0,h-0.03),Cy(0.04,0.04,h-0.03,metal),Cy(w*0.25,w*0.27,0.03,metal));break;
-    case 'coffee':add(B(w,0.04,d,c,0,h-0.04),B(w-0.06,h-0.04,d-0.06,dk,0,0));break;
+    case 'mtable':if(i.st){add(B(w,0.03,d,topM(c),0,h-0.03));legs3D(add,w,d,h-0.03,i.st,metal);break;}add(B(w,0.03,d,topM(c),0,h-0.03),B(0.05,h-0.03,d*0.7,metal,-w/2+w*0.15),B(0.05,h-0.03,d*0.7,metal,w/2-w*0.15),B(w*0.7,0.05,0.05,metal,0,0.05));break;
+    case 'round':add(i.st==='glass'?new THREE.Mesh(new THREE.CylinderGeometry(w/2,w/2,0.012,40),glassM(c)).translateY(h-0.006):Cy(w/2,w/2,0.03,c,0,h-0.03),Cy(0.04,0.04,h-0.03,metal),Cy(w*0.25,w*0.27,0.03,metal));break;
+    case 'coffee':if(i.st==='glass'){add(B(w,0.012,d,glassM(c),0,h-0.012),B(w*0.9,0.01,d*0.85,glassM(c),0,0.1));[-1,1].forEach(s=>[-1,1].forEach(u=>add(B(0.03,h-0.012,0.03,metal,s*(w/2-0.04),0,u*(d/2-0.04)))));break;}add(B(w,0.04,d,c,0,h-0.04),B(w-0.06,h-0.04,d-0.06,dk,0,0));break;
     case 'reception':add(B(w,h,0.4,c,0,0,-d/2+0.2),B(0.5,h*0.72,d-0.4,c,w/2-0.25,0,0.2),B(w+0.04,0.03,0.46,dk,0,h,-d/2+0.2));break;
-    case 'chair':case 'execchair':{const ex=i.model==='execchair',sh=0.47,bk=ex?h-sh-0.04:h-sh-0.07,fr='#2b2b2b';
+    case 'chair':case 'execchair':{const ex=i.model==='execchair',sh=0.47,bk=ex?h-sh-0.04:h-sh-0.07,fr=i.fc||'#2b2b2b';
       for(let k=0;k<5;k++){const a=k/5*Math.PI*2+Math.PI/2,m=RB(0.3,0.035,0.045,fr,Math.cos(a)*0.15,0.045,Math.sin(a)*0.15,0.015);m.rotation.y=-a;g.add(m);
         const wh=new THREE.Mesh(new THREE.SphereGeometry(0.028,12,8),mat('#1e1e1e'));wh.position.set(Math.cos(a)*0.29,0.028,Math.sin(a)*0.29);g.add(wh);}
       add(Cy(0.045,0.05,0.06,fr,0,0.06),Cy(0.022,0.022,sh-0.2,'#9a9a9a',0,0.12,0,16),RB(0.24,0.03,0.24,fr,0,sh-0.1),
-        RB(w*0.8,0.085,d*0.74,c,0,sh-0.07,-0.01,0.035),RB(w*0.07,0.02,0.2,fr,0,sh-0.04,d*0.3,0.008));
-      const back=RB(w*(ex?0.78:0.74),bk,ex?0.09:0.03,ex?c:meshMat(c),0,0,0,ex?0.045:0.014);back.position.set(0,sh+0.06+bk/2,d*0.36);back.rotation.x=0.1;g.add(back);
+        RB(w*0.8,0.085,d*0.74,skinM(i,c),0,sh-0.07,-0.01,0.035),RB(w*0.07,0.02,0.2,fr,0,sh-0.04,d*0.3,0.008));
+      const back=RB(w*(ex?0.78:0.74),bk,ex?0.09:0.03,ex?skinM(i,c):meshMat(c),0,0,0,ex?0.045:0.014);back.position.set(0,sh+0.06+bk/2,d*0.36);back.rotation.x=0.1;g.add(back);
       if(!ex){[-1,1].forEach(s=>{const p=RB(0.03,bk,0.035,fr,0,0,0,0.012);p.position.set(s*w*0.37,sh+0.06+bk/2,d*0.36);p.rotation.x=0.1;g.add(p);});const tb=RB(w*0.77,0.035,0.04,fr,0,0,0,0.015);tb.position.set(0,sh+0.06+bk,d*0.36+0.05*bk);tb.rotation.x=0.1;g.add(tb);const lb=RB(w*0.6,0.06,0.035,fr,0,0,0,0.015);lb.position.set(0,sh+0.06+bk*0.3,d*0.36-0.02*bk);lb.rotation.x=0.1;g.add(lb);}
       [-1,1].forEach(s=>{add(B(0.025,0.2,0.025,fr,s*w*0.42,sh-0.02,0.02),RB(0.06,0.03,0.24,fr,s*w*0.42,sh+0.18,0.0,0.012));});
       if(ex){const hr=RB(w*0.5,0.16,0.08,c,0,0,0,0.04);hr.position.set(0,sh+0.06+bk+0.04,d*0.42);hr.rotation.x=0.12;g.add(hr);}break;}
-    case 'gchair':{const sh=0.45,lg='#4a4a4a';[[-1,-1],[1,-1],[-1,1],[1,1]].forEach(([a,b])=>g.add(Cy(0.012,0.012,sh,lg,a*w*0.36,0,b*d*0.34,10)));
+    case 'gchair':{const sh=0.45,lg=i.fc||'#4a4a4a';[[-1,-1],[1,-1],[-1,1],[1,1]].forEach(([a,b])=>g.add(Cy(0.012,0.012,sh,lg,a*w*0.36,0,b*d*0.34,10)));
       [[-1],[1]].forEach(([a])=>{g.add(Cy(0.01,0.01,d*0.68,lg,a*w*0.36,0.12,0,8).rotateX(Math.PI/2));});
       add(RB(w*0.86,0.055,d*0.8,c,0,sh-0.01,0,0.025));const bk=RB(w*0.82,(h-sh)*0.55,0.035,c,0,0,0,0.017);bk.position.set(0,sh+(h-sh)*0.62,d*0.37);bk.rotation.x=0.14;g.add(bk);
       [-1,1].forEach(s=>{const p=Cy(0.011,0.011,h-sh,lg,s*w*0.36,sh,d*0.34,8);p.rotation.x=0.14;g.add(p);});break;}
     case 'stool':add(Cy(w/2,w/2,0.05,c,0,h-0.05),Cy(0.03,0.03,h-0.05,metal),Cy(w*0.35,w*0.38,0.02,metal));break;
-    case 'cabinet':case 'drawer':{add(B(w,h,d,c));const n=i.model==='drawer'?3:2;for(let k=1;k<n;k++){if(i.model==='drawer')g.add(B(w*0.96,0.006,0.005,dk,0,h*k/n,d/2+0.003));else g.add(B(0.006,h*0.96,0.005,dk,w*(k/n-0.5),h*0.02,d/2+0.003));}
+    case 'cabinet':case 'drawer':{add(B(w,h,d,c));if(i.fc&&i.fc!==c||i.st==='glass')add(B(w*0.97,h*0.94,0.012,i.st==='glass'?glassM(i.fc||'#d8e6ea'):i.fc,0,h*0.03,d/2+0.006));const n=i.model==='drawer'?3:2;for(let k=1;k<n;k++){if(i.model==='drawer')g.add(B(w*0.96,0.006,0.005,dk,0,h*k/n,d/2+0.003));else g.add(B(0.006,h*0.96,0.005,dk,w*(k/n-0.5),h*0.02,d/2+0.003));}
       add(B(0.015,0.12,0.02,'#777',-0.04,h*0.55,d/2+0.01),B(0.015,0.12,0.02,'#777',0.04,h*0.55,d/2+0.01));break;}
-    case 'bookcase':{const t=0.02;add(B(t,h,d,c,-w/2+t/2),B(t,h,d,c,w/2-t/2),B(w,t,d,c,0,h-t),B(w,t,d,c,0,0),B(w,h,0.01,dk,0,0,-d/2+0.005));const n=Math.max(1,Math.floor(h/0.36));for(let k=1;k<n;k++)g.add(B(w-2*t,t,d-0.02,c,0,h*k/n));break;}
-    case 'locker':{add(B(w,h,d,c));const cols=3,rows=Math.max(2,Math.round(h/0.45));for(let a=1;a<cols;a++)g.add(B(0.006,h,0.005,dk,w*(a/cols-0.5),0,d/2+0.003));for(let b=1;b<rows;b++)g.add(B(w,0.006,0.005,dk,0,h*b/rows,d/2+0.003));break;}
-    case 'partition':add(B(w,h,d,c),B(w+0.01,0.03,d+0.01,'#666',0,h-0.03));break;
+    case 'bookcase':if(i.st==='frame'){const f=i.fc||'#1f1f1f';[-1,1].forEach(s=>[-1,1].forEach(u=>add(B(0.025,h,0.025,f,s*(w/2-0.012),0,u*(d/2-0.012)))));const n=Math.max(2,Math.floor(h/0.36));for(let k=0;k<=n;k++)add(B(w,0.025,d,c,0,Math.min(h-0.025,h*k/n)));break;}
+    {const t=0.02;add(B(t,h,d,c,-w/2+t/2),B(t,h,d,c,w/2-t/2),B(w,t,d,c,0,h-t),B(w,t,d,c,0,0),B(w,h,0.01,dk,0,0,-d/2+0.005));const n=Math.max(1,Math.floor(h/0.36));for(let k=1;k<n;k++)g.add(B(w-2*t,t,d-0.02,c,0,h*k/n));break;}
+    case 'locker':{add(B(w,h,d,c));if(i.fc&&i.fc!==c)add(B(w*0.97,h*0.95,0.01,i.fc,0,h*0.03,d/2+0.005));const cols=3,rows=Math.max(2,Math.round(h/0.45));for(let a=1;a<cols;a++)g.add(B(0.006,h,0.005,dk,w*(a/cols-0.5),0,d/2+0.003));for(let b=1;b<rows;b++)g.add(B(w,0.006,0.005,dk,0,h*b/rows,d/2+0.003));break;}
+    case 'partition':if(/band|glass/.test(i.st||'')){const gs=/glass/.test(i.st)?Math.min(0.35,h*0.25):0;add(B(w,h-gs,d,c));if(gs)add(B(w,gs,d*0.4,glassM('#dfe8ea'),0,h-gs));if(/band/.test(i.st))add(B(w+0.004,Math.min(0.3,h*0.22),d+0.004,i.fc,0,h-gs-Math.min(0.3,h*0.22)-0.05));add(B(w+0.01,0.03,d+0.01,'#666',0,h-0.03));break;}add(B(w,h,d,i.st==='glass'?glassM(c):c),B(w+0.01,0.03,d+0.01,'#666',0,h-0.03));break;
     case 'glasswall':add(B(w,h,0.012,new THREE.MeshStandardMaterial({color:'#cfe6ee',transparent:true,opacity:0.28,roughness:0.05})),B(w,0.05,d,'#555',0,0),B(w,0.05,d,'#555',0,h-0.05),B(0.04,h,d,'#555',-w/2+0.02),B(0.04,h,d,'#555',w/2-0.02));break;
-    case 'sofa':add(B(w,0.2,d,dk,0,0.05),B(w-0.32,0.18,d-0.2,c,0,0.25,0.06),B(w,0.42,0.2,c,0,0.25,-d/2+0.1),B(0.16,0.4,d,c,-w/2+0.08,0.2),B(0.16,0.4,d,c,w/2-0.08,0.2));break;
+    case 'sofa':{const sc=skinM(i,c);add(B(w,0.2,d,i.fc?sc:dk,0,0.07),B(w-0.32,0.18,d-0.2,sc,0,0.27,0.06),B(w,0.42,0.2,sc,0,0.27,-d/2+0.1),B(0.16,0.4,d,i.fc?i.fc:sc,-w/2+0.08,0.22),B(0.16,0.4,d,i.fc?i.fc:sc,w/2-0.08,0.22));[-1,1].forEach(s=>[-1,1].forEach(u=>add(Cy(0.02,0.015,0.07,i.fc||'#3a3a3a',s*(w/2-0.1),0,u*(d/2-0.1),10))));break;}
     case 'plant':{add(Cy(w*0.3,w*0.22,0.38,'#3a3836'),Cy(w*0.28,w*0.28,0.02,'#4a3b2a',0,0.36));const lv=[mat('#3f6b3a',{r:0.8}),mat('#4f7d45',{r:0.8}),mat('#2f5a33',{r:0.8})],stems=13;for(let k=0;k<stems;k++){const a=k*2.4,t=k/stems,L=(h-0.4)*(0.55+0.45*((k*7)%5)/4);const st=Cy(0.006,0.008,L*0.7,'#4d5e37',0,0.37,0,6);st.rotation.z=Math.cos(a)*(0.25+t*0.35);st.rotation.x=Math.sin(a)*(0.25+t*0.35);g.add(st);const lf=new THREE.Mesh(new THREE.SphereGeometry(1,10,6),lv[k%3]);lf.scale.set(w*0.11,L*0.28,w*0.035);const dx=Math.sin(st.rotation.z)*-L*0.7,dz=Math.sin(st.rotation.x)*L*0.7;lf.position.set(dx,0.37+L*0.62+L*0.18,dz);lf.rotation.set(st.rotation.x*1.3,a,st.rotation.z*1.3);lf.castShadow=true;lf.userData.noEdge=true;g.add(lf);}break;}
     case 'monitor':add(B(0.22,0.015,0.16,'#222',0,0,-d/2+0.1),B(0.04,h*0.4,0.03,'#222',0,0,-d/2+0.08),B(w,h*0.62,0.025,'#1b1b1b',0,h*0.33,-d/2+0.06));{const s=new THREE.Mesh(new THREE.PlaneGeometry(w*0.94,h*0.56),mat('#33414f',{r:0.2,m:0.1}));s.position.set(0,h*0.33+h*0.31,-d/2+0.074);g.add(s);}break;
     case 'printer':add(B(w,h*0.85,d,c),B(w*0.9,h*0.15,d*0.8,'#555',0,h*0.85));break;
