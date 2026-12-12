@@ -188,7 +188,6 @@
     box.style.transform = ''; box.style.bottom = 'auto'; box.style.left = bx + 'px'; box.style.top = by + 'px'; }
   function guide() { if (PAGE === '3d') return show(0); clear(); const ob = document.getElementById('ezbox'); if (ob) ob.remove(); gStop(); localStorage.setItem('taven_coach_' + PAGE, '1');
     G = { i: 0, tm: 0, last: null }; GS.forEach(s => { s.w = 0; s.ty = 0; s.sent = 0; }); GS[0].init && GS[0].init(); G.tm = setInterval(gTick, 220); gTick(); }
-  window.addEventListener('keydown', e => { if (e.key === 'Escape' && G) gStop(); });
   window.tavenEasy = { show, close, setBig, video, guide };
   if (document.readyState === 'complete') setTimeout(start, 600); else window.addEventListener('load', () => setTimeout(start, 600));
 })();
