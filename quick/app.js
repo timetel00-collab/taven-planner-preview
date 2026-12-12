@@ -1162,15 +1162,18 @@ createApp({
     }
     async function mapSearch() {
       const q = mp.q.trim(); if (!q || !LMAP) return; mp.busy = true; mp.msg = '찾는 중...';
-      try { const j = await (await fetch(`${NOM}/search?format=jsonv2&addressdetails=1&countrycodes=kr&accept-language=ko&limit=6&q=${encodeURIComponent(q)}`)).json();
-        mp.list = j.map(r => ({ lat: +r.lat, lon: +r.lon, name: r.name || '', label: r.display_name, addr: nomAddr(r.address || {}) }));
-        mp.msg = mp.list.length ? '목록에서 고르거나 지도에서 건물을 직접 눌러주세요' : '못 찾았어요. 지도를 옮겨서 건물을 직접 눌러주세요';
-        if (mp.list[0]) LMAP.setView([mp.list[0].lat, mp.list[0].lon], 18);
+      try { /* 건물명은 정부 도로명주소(건물명 포함)에서 먼저 찾고, 지도(OSM) 결과는 뒤에 붙이기 */
+        const kw = parseQuery(q).keyword || q;
+        const [jr, nr] = await Promise.allSettled([fetch(`${CONFIG.api}/juso?keyword=${encodeURIComponent(kw)}`).then(r => r.json()), fetch(`${NOM}/search?format=jsonv2&addressdetails=1&countrycodes=kr&accept-language=ko&limit=4&q=${encodeURIComponent(q)}`).then(r => r.json())]);
+        const jl = jr.status === 'fulfilled' && jr.value && jr.value.results && jr.value.results.juso || [], nl = nr.status === 'fulfilled' && Array.isArray(nr.value) ? nr.value : [];
+        mp.list = [...jl.slice(0, 8).map(a => ({ j: a, name: a.bdNm || '', label: a.roadAddr + (a.jibunAddr ? ' (지번 ' + a.jibunAddr.replace(/^\S+\s\S+\s/, '') + ')' : ''), addr: a.roadAddr })), ...nl.map(r => ({ lat: +r.lat, lon: +r.lon, name: r.name || '', label: r.display_name, addr: nomAddr(r.address || {}) }))];
+        mp.msg = jl.length ? '건물을 누르면 면적을 바로 불러와요' : mp.list.length ? '목록에서 고르거나 지도에서 건물을 직접 눌러주세요' : '못 찾았어요. 도로명 주소(예: 센텀동로 99)로 찾거나 지도에서 건물을 눌러주세요';
+        const fl = mp.list.find(r => r.lat); if (fl && !jl.length) LMAP.setView([fl.lat, fl.lon], 18);
       } catch (e) { mp.msg = '검색이 잠시 안 돼요. 지도에서 직접 눌러주세요'; } finally { mp.busy = false; }
     }
     const nomAddr = a => [a.city || a.province || a.state || '', a.borough || a.county || a.city_district || '', a.road || '', a.house_number || ''].filter(Boolean).join(' ');
     /* 목록에서 고르면 그 결과(건물명·주소)를 그대로 사용 (주변 가게 주소로 바뀌지 않게) */
-    function mapGo(r) { LMAP.setView([r.lat, r.lon], 18); mp.list = []; if (LMK) LMK.remove(); LMK = window.L.marker([r.lat, r.lon]).addTo(LMAP); mp.pick = { lat: r.lat, lon: r.lon, name: r.name, addr: r.addr, label: (r.name ? r.name + ' · ' : '') + (r.addr || r.label) }; }
+    function mapGo(r) { if (r.j) { const q0 = mp.q.trim(); ui.map = false; mp.list = []; srch.q = (r.j.bdNm || r.j.roadAddr) + (parseQuery(q0).floor ? ' ' + parseQuery(q0).floor + '층' : '') + (parseQuery(q0).ho ? ' ' + parseQuery(q0).ho + '호' : ''); srch.query = parseQuery(q0); ui.bq = srch.q; pickAddr(r.j); toast((r.j.bdNm || '이 건물') + ' 면적을 불러오고 있어요'); return; } LMAP.setView([r.lat, r.lon], 18); mp.list = []; if (LMK) LMK.remove(); LMK = window.L.marker([r.lat, r.lon]).addTo(LMAP); mp.pick = { lat: r.lat, lon: r.lon, name: r.name, addr: r.addr, label: (r.name ? r.name + ' · ' : '') + (r.addr || r.label) }; }
     async function mapPick(lat, lon) {
       if (LMK) LMK.remove(); LMK = window.L.marker([lat, lon]).addTo(LMAP); mp.pick = { lat, lon, label: '주소를 찾는 중...', addr: '', name: '' };
       try { const r = await (await fetch(`${NOM}/reverse?format=jsonv2&accept-language=ko&zoom=18&layer=address&addressdetails=1&lat=${lat}&lon=${lon}`)).json(), a = r.address || {};
