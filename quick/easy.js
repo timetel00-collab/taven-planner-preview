@@ -158,7 +158,8 @@
     { k: '둘러보기', run() { const d = fr(), w = d && d.querySelector('[data-view=walk]'); return [w, '<b>🚶 둘러보기</b>를 ' + CL, '사무실 안에 들어가서 직접 걸어볼 수 있어요']; },
       done() { const d = fr(), w = d && d.querySelector('[data-view=walk]'); return !!(w && w.classList.contains('on')); } },
     { k: '걸어보기', skip: '다음으로', init() { this.mv = 0; this.hk = null; },
-      run() { const d = fr(); if (d && this.hk !== d) { this.hk = d; d.addEventListener('pointerdown', ev => { if (ev.target.closest && ev.target.closest('#walk button, #joy')) this.mv++; }, true); }
+      run() { const d = fr(); const en = d && d.querySelector('#wEnter'); if (en && !en.hidden) { const b = [...en.querySelectorAll('#wBtn, #wGo')].find(x => x.offsetParent !== null); return [b, '<b>' + (b ? b.textContent : '들어가기') + '</b>를 ' + CL, '처음엔 버튼으로 천천히 걸어보는 게 쉬워요']; }
+        if (d && this.hk !== d) { this.hk = d; d.addEventListener('pointerdown', ev => { if (ev.target.closest && ev.target.closest('#walk button, #joy')) this.mv++; }, true); }
         const up = d && [...d.querySelectorAll('#walk [data-w=f], #joy')].find(x => x.offsetParent !== null);
         return [up, (up && up.id === 'joy' ? '<b>동그라미</b>를 위로 끌면' : '<b>▲ 앞</b> 버튼을 누르면') + ' 앞으로 걸어가요. 한번 해보세요!', '◀ ▶ 옆으로 · ▼ 뒤로 · 빈 곳을 끌면 고개를 돌려요 · 가구를 끌면 옮겨져요']; },
       done() { return this.mv >= 2; } },
