@@ -633,10 +633,10 @@ function init3D(){
   const floorHit=e=>{T.ray.setFromCamera(ndc(e),cam);const p=new THREE.Vector3();return T.ray.ray.intersectPlane(new THREE.Plane(new THREE.Vector3(0,1,0),0),p)?p:null;};
   T.floorHit=floorHit;
   cv.addEventListener('pointerdown',e=>{
-    if(view==='walk'){d3={look:true,x:e.clientX,y:e.clientY};cv.setPointerCapture(e.pointerId);return;}
     T.ray.setFromCamera(ndc(e),cam);const hits=T.ray.intersectObjects(root.children.filter(o=>o.userData.id),true);
+    if(view==='walk'&&(!hits.length||hits[0].distance>9)){d3={look:true,x:e.clientX,y:e.clientY};cv.setPointerCapture(e.pointerId);return;}
     if(hits.length){let o=hits[0].object;while(o&&!o.userData.id)o=o.parent;const it=getItem(o.userData.id);sel={k:'item',id:it.id};showSel3D();props();render2D();openRight();
-      const p=floorHit(e);if(!it.locked&&p){ctl.enabled=false;d3={it,obj:o,dx:p.x-o.position.x,dz:p.z-o.position.z,moved:false};cv.setPointerCapture(e.pointerId);}}
+      const p=floorHit(e);if(view==='walk')dblDone&&dblDone();if(!it.locked&&p){ctl.enabled=false;d3={it,obj:o,dx:p.x-o.position.x,dz:p.z-o.position.z,moved:false};cv.setPointerCapture(e.pointerId);}}
     else d3={click:true,x:e.clientX,y:e.clientY};});
   /* 둘러보기: 화면을 두 번 누르면 누른 쪽으로 한 걸음(0.6m)만 이동 (벽 밖으로 못 나감) */
   let tapT=0,tapX=0,tapY=0,downX=0,downY=0;
@@ -653,7 +653,7 @@ function init3D(){
     if(d3.look){T.yaw-=(e.clientX-d3.x)*0.004;T.pitch=Math.max(-1.2,Math.min(1.2,T.pitch-(e.clientY-d3.y)*0.004));d3.x=e.clientX;d3.y=e.clientY;return;}
     if(d3.it){const p=floorHit(e);if(!p)return;if(!d3.moved){snap();d3.moved=true;}d3.obj.position.x=p.x-d3.dx;d3.obj.position.z=p.z-d3.dz;d3.it.x=Math.round(d3.obj.position.x*100)*10;d3.it.y=Math.round(d3.obj.position.z*100)*10;}});
   cv.addEventListener('pointerup',e=>{if(d3&&d3.click&&Math.abs(e.clientX-d3.x)+Math.abs(e.clientY-d3.y)<5){sel=null;showSel3D();props();render2D();closeRight();}
-    if(d3&&d3.it){ctl.enabled=true;if(d3.moved){render2D();props();autosave();}}d3=null;});
+    if(d3&&d3.it){ctl.enabled=view!=='walk';if(d3.moved){render2D();props();autosave();T.navG=null;if(view==='walk')drawMini();}}d3=null;});
 }
 function pick3DFloor(e){if(!T)return null;const p=T.floorHit(e);return p?[p.x*1000,p.z*1000]:null;}
 function showSel3D(){if(!T)return;const o=sel&&sel.k==='item'?T.root.children.find(c=>c.userData.id===sel.id):null;T.helper.visible=!!o;if(o)T.helper.setFromObject(o);$('#ibar').classList.toggle('on',!!(sel&&sel.k==='item'));}
@@ -780,7 +780,7 @@ function setView(v){
   T._walked=v==='walk';
   {const h=$('#dblhint'),seen=localStorage.getItem('taven_dbl');h.classList.remove('off');h.style.display=v==='walk'&&!seen?'block':'none';h.textContent=matchMedia('(pointer:coarse)').matches?'가고 싶은 바닥을 두 번 톡톡 누르면 그곳으로 걸어가요':'가고 싶은 바닥을 더블클릭하면 그곳으로 걸어가요';}
   $('#mmcap').style.display=v==='walk'?'block':'none';if(v==='walk'){['#mmap','#mmcap'].forEach(s=>{const el=$(s);el.classList.remove('pulse');void el.offsetWidth;el.classList.add('pulse');});}else{clearPath();if(NAV.ghost)setGhost(false);}
-  $('#mmap').style.display=v==='walk'?'block':'none';$('#joy').style.display=v==='walk'&&matchMedia('(pointer:coarse)').matches?'block':'none';$('#wpill').style.display=v==='walk'?'block':'none';if(v==='walk'){$('#wpill').textContent=matchMedia('(pointer:coarse)').matches?'왼쪽 동그라미를 끌면 걷기 · 화면을 끌면 둘러보기 · 지도를 누르면 길 안내':'↑↓ 앞뒤 · ←→ 옆걸음 · 화면을 끌면 둘러보기 · R/F 위아래 보기 · 휠로 앞뒤';drawMini();}
+  $('#mmap').style.display=v==='walk'?'block':'none';$('#joy').style.display=v==='walk'&&matchMedia('(pointer:coarse)').matches?'block':'none';$('#wpill').style.display=v==='walk'?'block':'none';if(v==='walk'){$('#wpill').textContent=matchMedia('(pointer:coarse)').matches?'동그라미를 끌면 걷기 · 빈 곳을 끌면 둘러보기 · 가구를 끌면 옮기기':'↑↓ 앞뒤 · ←→ 옆걸음 · 빈 곳을 끌면 둘러보기 · 가구를 끌면 옮기기 · 휠로 앞뒤';drawMini();}
 }
 /* ---------- 둘러보기 작은 지도 ---------- */
 let MM=null;
