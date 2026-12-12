@@ -851,7 +851,7 @@ createApp({
       if (/^wall/.test(S.mode)) { wall = { x0: Math.min(S.W, Math.max(0, sn(p.x))), y0: Math.min(S.D, Math.max(0, sn(p.y))) }; S.draft = null; return; }
       const sl = e.target.closest('[data-slot]'); if (sl) { clickSlot(+sl.dataset.slot); return; }
       const g = e.target.closest('g[data-i]');
-      if (!g) { S.sel = -1; pan = { cx: e.clientX, cy: e.clientY, vb: { ...VB.value } }; return; }
+      if (!g) { const had = S.sel >= 0 || !!ui.tapPick; S.sel = -1; ui.tapPick = null; tapS = had ? null : { cx: e.clientX, cy: e.clientY, p, t: Date.now() }; pan = { cx: e.clientX, cy: e.clientY, vb: { ...VB.value } }; return; }
       const i = +g.dataset.i, t = S.items[i]; S.sel = i; const kids = t.g ? groupOf(i) : ui.mag ? kidsOf(i) : [];
       drag = { i, dx: p.x - t.x, dy: p.y - t.y, moved: false, sx: e.clientX, sy: e.clientY, kids, kp: kids.map(j => [S.items[j].x - t.x, S.items[j].y - t.y]) };
       clearTimeout(lpT); const cx0 = e.clientX, cy0 = e.clientY; lpT = setTimeout(() => { if (drag && !drag.moved && ptrs.size === 1) { drag = null; openMenu(i, cx0, cy0); try { navigator.vibrate && navigator.vibrate(25); } catch (er) { } } }, 480);
@@ -897,8 +897,16 @@ createApp({
         if (d && Math.max(d.w, d.h) >= 300) { snapH(); S.items.push({ k: 'iwall', n: '벽', x: d.x, y: d.y, w: d.w, h: d.h, u: 1 }); S.dirty = true; toast('벽을 추가했어요 (' + (Math.max(d.w, d.h) / 1000).toFixed(2) + 'm)'); } }
       if (drag && drag.moved && S.push && S.items[drag.i] && S.items[drag.i].k === 'wall') { const n2 = applyPush(S.push); if (n2) toast(`파티션 두께만큼 책상 ${n2}개를 밀었어요`); } S.push = null;
       if (drag && drag.moved) aisleAfter([drag.i, ...(drag.kids || [])]);
+      /* 빈 곳을 톡 누르면(끌지 않고) 그 자리에 놓을 가구 고르기 */
+      if (tapS && pan && ptrs.size === 0 && Math.hypot(e.clientX - tapS.cx, e.clientY - tapS.cy) < 10 && Date.now() - tapS.t < 600 && S.mode === 'select' && (ui.step === 2 || ui.step === 3) && tapS.p.x > 0 && tapS.p.y > 0 && tapS.p.x < S.W && tapS.p.y < S.D) ui.tapPick = { x: e.clientX, y: e.clientY, p: tapS.p };
+      tapS = null;
       drag = null; pan = null; S.dragI = -1; if (!S.placing) { S.guides = []; S.target = null; }
     }
+    let tapS = null;
+    const TAPQ = { 2: [[0, 0], [0, 2], [0, 3], [0, 5], [0, 6], [1, 2], [1, 3], [1, 5], [1, 7], [2, 0], [2, 2], [3, 2], [3, 5], [4, 1], [4, 3], [5, 0], [5, 2], [5, 3]], 3: [[6, 1], [6, 3], [6, 4], [6, 5], [6, 10], [6, 11], [6, 12]] };
+    const tapList = computed(() => (TAPQ[ui.step] || []).filter(([c, i]) => CAT[c] && CAT[c][1][i]).map(([c, i]) => { const q = CAT[c][1][i]; return { ci: c, pi: i, n: q[3] || ({ desk: '책상', mtable: '회의 테이블' }[q[0]] || q[0]), s: (q[1] / 1000).toFixed(1) + '×' + (q[2] / 1000).toFixed(1) + 'm' }; }));
+    const tapStyle = computed(() => { const t = ui.tapPick; if (!t) return {}; return { left: Math.max(8, Math.min(t.x - 170, window.innerWidth - 348)) + 'px', top: Math.max(8, Math.min(t.y + 14, window.innerHeight - 380)) + 'px' }; });
+    function tapPlace(ci, pi) { const t = ui.tapPick; ui.tapPick = null; if (!t) return; startItem(CAT[ci][1][pi], ci + '-' + pi); const g = S.ghost; if (!g) return; g.x = sn(Math.min(Math.max(0, t.p.x - g.w / 2), Math.max(0, S.W - g.w))); g.y = sn(Math.min(Math.max(0, t.p.y - g.h / 2), Math.max(0, S.D - g.h))); try { magnet(g, -1); } catch (er) { } placeGhost(false); }
     function wheel(e) { const p = pt(e); zoomBy(e.deltaY > 0 ? 1.15 : 0.87, p.x, p.y); }
     function dbl(e) { if (S.mode === 'select' && !e.target.closest('g[data-i]')) fitView(); }
     function ctx(e) { e.preventDefault(); if (S.placing) { cancelPlace(); return; } const g = e.target.closest('g[data-i]'); if (g && S.mode === 'select') { clearTimeout(lpT); drag = null; openMenu(+g.dataset.i, e.clientX, e.clientY); } }
@@ -1388,7 +1396,7 @@ createApp({
       rep,
       mp, openMap, mapSearch, mapGo, mapUse, quickStart, LIB, libList, libPy, libThumb, thumbFill, loadLib, useRec,
       planQuery, calClick, calLen, calPlain, calApply, detectPlan, bgRect, doorPosV, doorNum, isBlk, isStr,
-      PROD, prodPick, planKinds, fillOf, darkOf, isCur, mixedKind, pickOf, prodSheet, openProd, prodOfSel, choose, prodUrl, cateUrl,
+      tapList, tapStyle, tapPlace, PROD, prodPick, planKinds, fillOf, darkOf, isCur, mixedKind, pickOf, prodSheet, openProd, prodOfSel, choose, prodUrl, cateUrl,
       TPLS, useTpl, byPeople, setPpl, pickHo, chairBack, dims, dimFs, copyLink, printPlan, open3DTab, goPicks, goCanvas, CAT, TYPES, typeName, lblFs, onSize, selGroup, ungroup, UNITS, unitSize, pickSeats, pickTotal, addPick, relayout, STEPS, PCAT, fitSeats, goStep, nextStep, canGo, aisleList, undoAisle, setAisle, palName, palSize, recs, startRec, barDown, slotView, isSnapSlot, clickSlot, fillChairs, slotCount, selPos, selbarEl, closeGuide, freshStart, to3D, closeMenu, menuCopy, menuDel, menuRot, f, S, auto, srch, ui, lead, svg, ratioLabel, viewBox, bad, gridX, gridY, doorX, seats, fp, groups, added, addedTotal, sel, ghostState,
       fill, strokeOf, swOf, doorPath, doorGap, rxOf, showLabel, sizeText, fmtQty, icon, isW, nameOf, selLen, selDep,
       update, pick, rebuild, onPy, onArea, search, pickAddr, pickFloor, closeSearch, undo, redo, setMode, zoomBy, fitView, startPlace, cancelPlace,

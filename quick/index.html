@@ -20,7 +20,7 @@
 <meta name="twitter:card" content="summary_large_image">
 <link rel="preconnect" href="https://cdn.jsdelivr.net">
 <link rel="stylesheet" href="https://cdn.jsdelivr.net/gh/orioncactus/pretendard@v1.3.9/dist/web/variable/pretendardvariable.min.css">
-<link rel="stylesheet" href="style.css?v=113">
+<link rel="stylesheet" href="style.css?v=114">
 <script src="https://cdn.jsdelivr.net/npm/vue@3.4.38/dist/vue.global.prod.js"></script>
 </head>
 <body>
@@ -46,7 +46,7 @@
   <header class="top">
     <a class="brand" href="../" title="홈으로"><span class="logo">TAVEN</span><span class="sub">공간 플래너</span></a>
     <a class="homebtn" href="../" title="홈으로 가기"><svg viewBox="0 0 16 16" width="14" height="14" aria-hidden="true"><path d="M2 7.5 8 2.5l6 5M3.8 6.3V13.5h3V10h2.4v3.5h3V6.3" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linejoin="round" stroke-linecap="round"/></svg><span>홈</span></a>
-    <form class="search" @submit.prevent="search">
+    <form class="search" :class="{nobar: ui.blank}" @submit.prevent="search">
       <svg class="sicon" viewBox="0 0 24 24"><circle cx="11" cy="11" r="7" fill="none" stroke="currentColor" stroke-width="2"/><path d="M20 20l-4-4" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></svg>
       <input v-model="srch.q" placeholder="사무실 주소나 건물명 + 층·호수  (예: 센텀사이언스파크 5층)">
       <button type="button" class="btn ghost mapbtn" @click="openMap" title="지도에서 건물 찾기">지도</button><button class="btn gold" :disabled="srch.busy">{{ srch.busy ? '찾는 중' : '면적 불러오기' }}</button>
@@ -163,7 +163,7 @@
       <div class="stepbox" :class="{fin:ui.fin}">
         <div class="sx" v-if="ui.fin"><b class="t">배치가 완성됐어요</b><span>3D로 둘러보거나, 이 배치도로 바로 상담을 받아보세요.</span></div>
         <div class="sx" v-else-if="ui.step===1"><b class="t">1단계 · 벽</b><span>주소를 찾거나 평수를 넣고, 방을 나누는 <b>가로 벽·세로 벽</b>과 <b>문</b>을 그려요. 나눌 벽이 없으면 바로 다음으로 가도 돼요.</span></div>
-        <div class="sx" v-else-if="ui.step===2"><b class="t">2단계 · 가구 배치</b><span><b>직원 수·업종</b>으로 바로 배치하거나, <b>가구 수</b>를 정하고 <b>배치 버튼</b>을 눌러요. 가구를 하나씩 직접 놓아도 돼요.</span></div>
+        <div class="sx" v-else-if="ui.step===2"><b class="t">2단계 · 가구 배치</b><span><b>직원 수·업종</b>으로 바로 배치하거나, <b>가구 수</b>를 정하고 <b>배치 버튼</b>을 눌러요. 도면 빈 곳을 누르면 그 자리에 가구를 바로 놓을 수도 있어요.</span></div>
         <div class="sx" v-else><b class="t">3단계 · 파티션 배치</b><span>책상 앞·사이에 파티션을 놓아요. <b>풀커버</b>는 바닥부터 막고, <b>반커버</b>는 책상 위에 올려요.</span></div>
         <div class="sb">
           <template v-if="ui.fin"><button class="btn ghost" @click="ui.fin=false">더 고치기</button><button class="btn dark" @click="to3D">3D로 보기</button><button class="btn gold" @click="ui.lead=true">견적 상담</button></template>
@@ -323,7 +323,13 @@
           <button @click="closeGuide">알겠어요</button>
         </div>
         <div class="restored" v-if="ui.restored && !ui.guide && !sel">전에 만들던 배치를 불러왔어요 <button @click="freshStart">새로 시작</button><button class="x" @click="ui.restored=false">✕</button></div>
-        <div class="emptyhint" v-if="ui.step===2 && !S.placing && !S.items.some(o=>!isStr(o))"><b>아직 가구가 없어요</b><span>{{ ui.coarse ? '아래' : '오른쪽' }} <b>가구 고르고 배치</b>에서 넣을 가구 수를 정하고<br>아래 배치 버튼(기본·랜덤·최대한 많이)을 눌러주세요</span></div>
+        <div class="emptyhint" v-if="ui.step===2 && !S.placing && !S.items.some(o=>!isStr(o))"><b>아직 가구가 없어요</b><span>👆 도면에서 가구를 놓고 싶은 곳을 <b>{{ ui.coarse ? '톡 눌러' : '클릭해' }}</b> 보세요<br>그 자리에 놓을 가구를 바로 고를 수 있어요<small>여러 개를 한 번에 놓으려면 {{ ui.coarse ? '아래' : '오른쪽' }} 가구 고르고 배치를 쓰세요</small></span></div>
+        <div class="taphint" v-if="(ui.step===2||ui.step===3) && S.mode==='select' && !S.placing && !sel && !ui.tapPick && S.items.some(o=>!isStr(o))">👆 빈 곳을 {{ ui.coarse ? '누르면' : '클릭하면' }} 그 자리에 {{ ui.step===3 ? '파티션' : '가구' }}를 놓아요</div>
+        <div class="tappick" v-if="ui.tapPick" :style="tapStyle" @pointerdown.stop>
+          <div class="tph"><b>여기에 무엇을 놓을까요?</b><button type="button" class="x" @click="ui.tapPick=null" aria-label="닫기">✕</button></div>
+          <div class="tpgrid"><button type="button" v-for="o in tapList" :key="o.ci+'-'+o.pi" @click="tapPlace(o.ci,o.pi)"><b>{{ o.n }}</b><small>{{ o.s }}</small></button></div>
+          <div class="tpf">누른 자리에 바로 놓여요 · 놓은 뒤 끌어서 옮길 수 있어요</div>
+        </div>
         <div class="modehint" v-if="S.mode==='door'">문을 달 벽 근처를 {{ ui.coarse ? '눌러' : '클릭해' }} 주세요 · 다시 누르면 취소</div>
         <div class="modehint" v-if="/^wall/.test(S.mode)">{{ S.mode==='wallH' ? '가로 벽' : '세로 벽' }} · {{ ui.coarse ? '톡 누르면 점선 폭 전체 · 끌면 원하는 길이' : '클릭하면 점선 폭 전체 · 끌면 원하는 길이 · Esc 끝' }}</div>
 
@@ -569,7 +575,7 @@
 </div>
 </script>
 <script src="looks.js?v=1"></script>
-<script src="app.js?v=113"></script>
+<script src="app.js?v=114"></script>
 <script src="easy.js?v=104" data-page="quick"></script>
 </body>
 </html>
