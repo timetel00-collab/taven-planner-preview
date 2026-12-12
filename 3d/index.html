@@ -658,7 +658,9 @@ function init3D(){
       const tu=(k.tl?1:0)-(k.tr?1:0)+0;if(tu)T.yaw+=tu*1.6*dt*(k.shift?1.4:1);const lk=(k.lu?1:0)-(k.ld?1:0);if(lk)T.pitch=Math.max(-1.2,Math.min(1.2,T.pitch+lk*0.9*dt));if(tu||lk){if(T.pathA)clearPath();}
       if((f||s)&&T.pathA)clearPath();f=T.vf;s=T.vs;
       if(T.pathA)pathStep(dt);
-      if(f||s){const mx=(Math.sin(T.yaw)*-f+Math.cos(T.yaw)*s)*sp,mz=(Math.cos(T.yaw)*-f-Math.sin(T.yaw)*s)*sp,px=cam.position.x,pz=cam.position.z;if(!navHit(px+mx,pz+mz)){cam.position.x+=mx;cam.position.z+=mz;}else if(!navHit(px+mx,pz)){cam.position.x+=mx;}else if(!navHit(px,pz+mz)){cam.position.z+=mz;}}
+      if(f||s){const mx=(Math.sin(T.yaw)*-f+Math.cos(T.yaw)*s)*sp,mz=(Math.cos(T.yaw)*-f-Math.sin(T.yaw)*s)*sp,px=cam.position.x,pz=cam.position.z;if(!navHit(px+mx,pz+mz)){cam.position.x+=mx;cam.position.z+=mz;}else if(!navHit(px+mx,pz)){cam.position.x+=mx;}else if(!navHit(px,pz+mz)){cam.position.z+=mz;}
+        /* 가구에 막혀 못 움직이면 0.35초 뒤 앞을 막은 의자 등을 자동으로 정돈 */
+        if(Math.hypot(cam.position.x-px,cam.position.z-pz)<sp*0.2&&(Math.abs(f)>0.3||Math.abs(s)>0.3)){T.blk=(T.blk||0)+dt;if(T.blk>0.35&&performance.now()-(T.blkT||0)>700){T.blk=0;T.blkT=performance.now();wClear(mx,mz);}}else T.blk=0;}
       if(T.stepA&&T.stepA.t===0&&navHit(T.stepA.tx,T.stepA.tz))T.stepA=null;
       if(T.stepA){const a=T.stepA;a.t=Math.min(1,a.t+dt/0.4);const e2=a.t<.5?2*a.t*a.t:1-Math.pow(-2*a.t+2,2)/2;cam.position.x=a.fx+(a.tx-a.fx)*e2;cam.position.z=a.fz+(a.tz-a.fz)*e2;if(a.t>=1)T.stepA=null;}
       cam.rotation.set(T.pitch,T.yaw,0,'YXZ');wFocusTick();T._mm=(T._mm||0)+1;if(T._mm%3===0)drawMini();}
@@ -914,6 +916,22 @@ $$('#walk [data-wx]').forEach(b=>b.addEventListener('click',()=>{if(!T)return;if
 document.getElementById('three').addEventListener('wheel',e=>{if(view!=='walk'||!T)return;e.preventDefault();const dir=e.deltaY<0?1:-1,st=0.5*(T.spd||1),x=T.cam.position.x-Math.sin(T.yaw)*st*dir,z=T.cam.position.z-Math.cos(T.yaw)*st*dir;if(T.pathA)clearPath();if(!navHit(x,z))T.stepA={fx:T.cam.position.x,fz:T.cam.position.z,tx:x,tz:z,t:0};},{passive:false});
 $('#ibar').addEventListener('click',e=>{const b=e.target.closest('[data-ia]');if(b)itemAct(b.dataset.ia);});
 
+/* ---------- 걷다가 막히면: 앞을 막은 의자·보조 가구를 책상 쪽으로 넣거나 옆으로 비켜 놓기 ---------- */
+const MOVABLE=['chair','execchair','gchair','stool','drawer','plant','side','coffee'],TABLES3=['desk','execdesk','ldesk','standdesk','mtable','round','reception'];
+function wClear(mx,mz){if(!T)return;const L=Math.hypot(mx,mz);if(!L)return;const dx=mx/L,dz=mz/L,cx=T.cam.position.x,cz=T.cam.position.z,pd=NAV.pad||0.25;
+  let best=null,bd=9;P.items.forEach(i=>{if(!MOVABLE.includes(i.model)||i.locked)return;const a=aabb(i),x0=a.x/1000-pd,z0=a.y/1000-pd,x1=(a.x+a.w)/1000+pd,z1=(a.y+a.h)/1000+pd;
+    for(let t=0.15;t<=1.0;t+=0.05){const x=cx+dx*t,z=cz+dz*t;if(x>x0&&x<x1&&z>z0&&z<z1){if(t<bd){bd=t;best=i;}break;}}});
+  if(!best)return;const it=best,ix=it.x/1000,iz=it.y/1000;let tx=ix,tz=iz,how='';
+  /* 1) 의자는 가장 가까운 책상·테이블 쪽으로 밀어 넣기 */
+  if(/chair|stool/.test(it.model)){let tb=null,td=9;P.items.forEach(o=>{if(!TABLES3.includes(o.model))return;const d=Math.hypot(o.x/1000-ix,o.y/1000-iz);if(d<td){td=d;tb=o;}});
+    if(tb&&td<2.2){const a=aabb(tb),ax=a.x/1000,az=a.y/1000,bx=(a.x+a.w)/1000,bz=(a.y+a.h)/1000,ca=aabb(it),hw=ca.w/2000,hd=ca.h/2000;
+      const ox=ix<ax?ax-ix:ix>bx?ix-bx:0,oz=iz<az?az-iz:iz>bz?iz-bz:0;
+      if(oz>=ox){const dir=iz<az?1:-1,edge=iz<az?az:bz,goal=edge-dir*(hd-0.22);tz=Math.abs(goal-iz)<0.8?goal:iz+dir*0.5;}else{const dir=ix<ax?1:-1,edge=ix<ax?ax:bx,goal=edge-dir*(hw-0.22);tx=Math.abs(goal-ix)<0.8?goal:ix+dir*0.5;}how='책상 쪽으로 넣었어요';}}
+  /* 2) 넣을 데가 없으면 걷는 방향 옆으로 0.6m 비켜 놓기 */
+  if(!how){const sx=-dz,sz=dx,side=((ix-cx)*sx+(iz-cz)*sz)>=0?1:-1;tx=ix+sx*side*0.6;tz=iz+sz*side*0.6;how='옆으로 비켜 놓았어요';}
+  const xs=P.walls.flatMap(w=>[w.x1,w.x2]),zs=P.walls.flatMap(w=>[w.y1,w.y2]);if(xs.length){const m=0.3;tx=Math.max(Math.min(...xs)/1000+m,Math.min(Math.max(...xs)/1000-m,tx));tz=Math.max(Math.min(...zs)/1000+m,Math.min(Math.max(...zs)/1000-m,tz));}
+  snap();it.x=Math.round(tx*100)*10;it.y=Math.round(tz*100)*10;const o=T.root.children.find(c=>c.userData.id===it.id);if(o){o.position.x=it.x/1000;o.position.z=it.y/1000;}
+  T.navG=null;T.focus=undefined;render2D();autosave();drawMini();toast('길을 막던 '+(it.name||'가구')+'를 '+how);}
 /* ---------- 둘러보기: 들어가기 카드 · 마우스 잠금 시점 · 조준점 · 가구 살펴보기 (Graffico Office 참고) ---------- */
 const COARSE=matchMedia('(pointer:coarse)').matches;let WLOCK=false,WMODE='';
 function wKeysHtml(resume){return COARSE?'<div class="wlb">이렇게 움직여요</div><div class="wr"><span class="wk"><kbd>◎</kbd></span>왼쪽 동그라미를 끌면 걷기</div><div class="wr"><span class="wk"><kbd>☝</kbd></span>다른 곳을 끌면 둘러보기</div><div class="wr"><span class="wk"><kbd class="g">👆</kbd></span>가구 가까이 가면 <b>살펴보기</b> 버튼</div><div class="wr"><span class="wk"><kbd>✋</kbd></span>가구를 끌면 옮기기</div>'
