@@ -141,7 +141,8 @@ label{display:block;font-size:12px;color:#555;margin:9px 0 4px}
  body.walking #wInfo{left:8px!important;right:8px!important;top:auto!important;bottom:calc(8px + env(safe-area-inset-bottom))!important;width:auto!important;max-width:none!important;transform:none!important;max-height:62%!important;overflow-y:auto!important;border-radius:16px;padding:14px 14px 12px!important;box-sizing:border-box}
  body.walking #wInfo h3{font-size:18px}
  body.walking #wInfo .wcs button{width:34px;height:34px}
- body.winfo #joy,body.winfo #walk,body.winfo #wAct,body.winfo #wpill,body.winfo #wEsc,body.winfo #wDot{display:none!important}
+ body.winfo #joy,body.winfo #walk,body.winfo #wAct,body.winfo #wpill,body.winfo #wEsc,body.winfo #three canvas{touch-action:none;-webkit-tap-highlight-color:transparent;-webkit-user-select:none;user-select:none;-webkit-touch-callout:none}
+#wDot{display:none!important}
  body.walking #wpill{max-width:78%;font-size:12px;line-height:1.45;white-space:normal;text-align:center}
 }
 #wDot{position:absolute;left:50%;top:50%;width:8px;height:8px;margin:-4px 0 0 -4px;border-radius:50%;background:rgba(255,255,255,.9);box-shadow:0 0 0 2px rgba(0,0,0,.25);z-index:8;pointer-events:none;display:none;transition:transform .15s}#wDot.on{transform:scale(1.8);background:#f3d9a8}
@@ -683,7 +684,7 @@ function init3D(){
   renderer.outputColorSpace=THREE.SRGBColorSpace;renderer.toneMapping=THREE.ACESFilmicToneMapping;renderer.toneMappingExposure=1.2;el.appendChild(renderer.domElement);
   const scene=new THREE.Scene();scene.background=new THREE.Color('#ebe6de');
   const cam=new THREE.PerspectiveCamera(50,1,0.05,300);const ctl=new OrbitControls(cam,renderer.domElement);ctl.enableDamping=true;ctl.maxPolarAngle=Math.PI*0.495;ctl.minDistance=1;ctl.maxDistance=120;
-  scene.add(new THREE.HemisphereLight('#ffffff','#c9c0b3',1.6));const dir=new THREE.DirectionalLight('#fff5e8',1.5);dir.castShadow=true;dir.shadow.mapSize.set(2048,2048);dir.shadow.bias=-0.0004;dir.shadow.normalBias=0.02;scene.add(dir,dir.target);
+  scene.add(new THREE.HemisphereLight('#ffffff','#c9c0b3',1.6));const dir=new THREE.DirectionalLight('#fff5e8',1.5);dir.castShadow=true;dir.shadow.mapSize.set(2048,2048);dir.shadow.bias=COARSE?-0.0015:-0.0004;dir.shadow.normalBias=COARSE?0.05:0.02;if(COARSE)dir.shadow.mapSize.set(1024,1024);scene.add(dir,dir.target);
   scene.add(new THREE.AmbientLight('#ffffff',0.25));
   const root=new THREE.Group();scene.add(root);const helper=new THREE.BoxHelper(undefined,'#c08a3e');helper.visible=false;scene.add(helper);
   T={renderer,scene,cam,ctl,dir,root,helper,yaw:0,pitch:0,keys:{},ray:new THREE.Raycaster()};
@@ -712,9 +713,11 @@ function init3D(){
   cv.addEventListener('pointerdown',e=>{if(WLOCK){e.stopImmediatePropagation();if(T.focus)wInfo(T.focus);}},true);
   cv.addEventListener('pointerdown',e=>{
     T.ray.setFromCamera(ndc(e),cam);const hits=T.ray.intersectObjects(root.children.filter(o=>o.userData.id),true);
+    /* 휴대폰 둘러보기: 가구는 잡히지 않게 (끌면 시선만 돌고, 톡 누르면 살펴보기) */
+    if(view==='walk'&&COARSE){let tid=null;if(hits.length&&hits[0].distance<=6){let o=hits[0].object;while(o&&!o.userData.id)o=o.parent;tid=o&&o.userData.id;}d3={look:true,x:e.clientX,y:e.clientY,sx:e.clientX,sy:e.clientY,t0:performance.now(),tapId:tid};cv.setPointerCapture(e.pointerId);return;}
     if(view==='walk'&&(!hits.length||hits[0].distance>9)){d3={look:true,x:e.clientX,y:e.clientY};cv.setPointerCapture(e.pointerId);return;}
     if(hits.length){let o=hits[0].object;while(o&&!o.userData.id)o=o.parent;const it=getItem(o.userData.id);sel={k:'item',id:it.id};showSel3D();props();render2D();openRight();
-      const p=floorHit(e);if(view==='walk')dblDone&&dblDone();if(!it.locked&&p){ctl.enabled=false;d3={it,obj:o,dx:p.x-o.position.x,dz:p.z-o.position.z,moved:false};cv.setPointerCapture(e.pointerId);}}
+      const p=floorHit(e);if(view==='walk')dblDone&&dblDone();if(!it.locked&&p){ctl.enabled=false;d3={it,obj:o,dx:p.x-o.position.x,dz:p.z-o.position.z,moved:false,sx:e.clientX,sy:e.clientY};cv.setPointerCapture(e.pointerId);}}
     else d3={click:true,x:e.clientX,y:e.clientY};});
   /* 둘러보기: 화면을 두 번 누르면 누른 쪽으로 한 걸음(0.6m)만 이동 (벽 밖으로 못 나감) */
   let tapT=0,tapX=0,tapY=0,downX=0,downY=0;
@@ -729,9 +732,10 @@ function init3D(){
     if(xs.length){const m=0.35;tx=Math.max(Math.min(...xs)/1000+m,Math.min(Math.max(...xs)/1000-m,tx));tz=Math.max(Math.min(...zs)/1000+m,Math.min(Math.max(...zs)/1000-m,tz));}
     T.stepA={fx:cam.position.x,fz:cam.position.z,tx,tz,t:0};}  cv.addEventListener('pointermove',e=>{if(!d3)return;
     if(d3.look){T.yaw-=(e.clientX-d3.x)*0.004;T.pitch=Math.max(-1.2,Math.min(1.2,T.pitch-(e.clientY-d3.y)*0.004));d3.x=e.clientX;d3.y=e.clientY;return;}
-    if(d3.it){const p=floorHit(e);if(!p)return;if(!d3.moved){snap();d3.moved=true;}d3.obj.position.x=p.x-d3.dx;d3.obj.position.z=p.z-d3.dz;d3.it.x=Math.round(d3.obj.position.x*100)*10;d3.it.y=Math.round(d3.obj.position.z*100)*10;}});
+    if(d3.it){if(!d3.moved&&Math.hypot(e.clientX-(d3.sx||e.clientX),e.clientY-(d3.sy||e.clientY))<(COARSE?14:6))return;const p=floorHit(e);if(!p)return;if(!d3.moved){snap();d3.moved=true;}d3.obj.position.x=p.x-d3.dx;d3.obj.position.z=p.z-d3.dz;d3.it.x=Math.round(d3.obj.position.x*100)*10;d3.it.y=Math.round(d3.obj.position.z*100)*10;}});
   cv.addEventListener('pointerup',e=>{if(d3&&d3.click&&Math.abs(e.clientX-d3.x)+Math.abs(e.clientY-d3.y)<5){sel=null;showSel3D();props();render2D();closeRight();}
     if(d3&&d3.it&&!d3.moved&&view==='walk'){wInfo(d3.it.id);}
+    if(d3&&d3.look&&d3.tapId&&Math.hypot(e.clientX-d3.sx,e.clientY-d3.sy)<10&&performance.now()-d3.t0<500){wInfo(d3.tapId);}
     if(d3&&d3.it){ctl.enabled=view!=='walk';if(d3.moved){render2D();props();autosave();T.navG=null;if(view==='walk')drawMini();}}d3=null;});
 }
 function pick3DFloor(e){if(!T)return null;const p=T.floorHit(e);return p?[p.x*1000,p.z*1000]:null;}
@@ -839,8 +843,11 @@ function sunDeco(dg){const c=T.center;P.openings.filter(o=>o.kind==='window').fo
   const ux=(w.x2-w.x1)/L,uz=(w.y2-w.y1)/L,mx=(w.x1+(w.x2-w.x1)*o.t)/1000,mz=(w.y1+(w.y2-w.y1)*o.t)/1000;let nx=-uz,nz=ux;if(nx*(c.x-mx)+nz*(c.z-mz)<0){nx=-nx;nz=-nz;}
   const ww=o.w/1000,sill=o.sill/1000,hh=Math.min(o.h/1000,2.6-sill),off=w.t/2000+0.04,ang=Math.atan2(nx,nz);
   const sm=mat('#eee8dd',{r:0.6});const top=sill+hh,bl=hh*0.42,n=Math.round(bl/0.045);
-  for(let k=0;k<n;k++){const m=new THREE.Mesh(new THREE.BoxGeometry(ww,0.004,0.035),sm);m.position.set(mx+nx*off,top-0.03-k*0.045,mz+nz*off);m.rotation.y=ang;m.rotation.x=0;m.userData.noEdge=true;dg.add(m);}
+  /* 휴대폰: 얇은 블라인드 살은 흰 가로줄처럼 깜빡여서 한 장짜리 판으로 */
+  if(COARSE){const pn=new THREE.Mesh(new THREE.BoxGeometry(ww,bl,0.01),mat('#ece6da',{r:0.8}));pn.position.set(mx+nx*off,top-0.02-bl/2,mz+nz*off);pn.rotation.y=ang;pn.userData.noEdge=true;dg.add(pn);}
+  else for(let k=0;k<n;k++){const m=new THREE.Mesh(new THREE.BoxGeometry(ww,0.004,0.035),sm);m.position.set(mx+nx*off,top-0.03-k*0.045,mz+nz*off);m.rotation.y=ang;m.rotation.x=0;m.userData.noEdge=true;dg.add(m);}
   const rail=new THREE.Mesh(new THREE.BoxGeometry(ww+0.04,0.04,0.05),mat('#e2dbcf'));rail.position.set(mx+nx*off,top-0.01,mz+nz*off);rail.rotation.y=ang;rail.userData.noEdge=true;dg.add(rail);
+  if(COARSE)return; /* 휴대폰은 줄무늬 햇살·빛줄기 생략 (깨져 보임) */
   /* 바닥 햇살: 창 아래쪽 열린 부분 크기만큼, 방 안쪽으로 비스듬히 */
   const dep=Math.min(3.2,(hh-bl)*1.6+0.6),fm=new THREE.MeshBasicMaterial({map:sunTex(),transparent:true,opacity:0.32,depthWrite:false,blending:THREE.AdditiveBlending});
   const fp=new THREE.Mesh(new THREE.PlaneGeometry(ww*0.95,dep),fm);fp.rotation.order='YXZ';fp.rotation.y=ang;fp.rotation.x=-Math.PI/2;fp.position.set(mx+nx*(off+dep/2+0.3),0.006,mz+nz*(off+dep/2+0.3));fp.userData.noEdge=true;fp.raycast=()=>{};dg.add(fp);
