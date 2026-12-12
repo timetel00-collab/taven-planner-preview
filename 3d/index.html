@@ -123,6 +123,7 @@ label{display:block;font-size:12px;color:#555;margin:9px 0 4px}
 #wEnter .wr small{color:#bfae94;font-size:13px}
 #wEnter .wgo{margin-top:16px;display:inline-flex;gap:8px;align-items:center;font:700 16px inherit;letter-spacing:.06em;padding:14px 26px;border-radius:12px;border:0;background:linear-gradient(135deg,#c79a55,#a87a3a);color:#fff;cursor:pointer;box-shadow:0 8px 22px rgba(0,0,0,.35)}
 #wEnter .wsub{display:block;margin:10px auto 0;font:600 14.5px inherit;color:#f1dfc0;background:none;border:1px solid rgba(241,223,192,.4);border-radius:10px;padding:10px 16px;cursor:pointer}
+#wEnter .wend{display:none;gap:8px;justify-content:center;margin-top:14px}#wEnter .wend button{font:600 14px inherit;color:#f1dfc0;background:rgba(255,255,255,.06);border:1px solid rgba(241,223,192,.3);border-radius:10px;padding:9px 14px;cursor:pointer}#wEnter .wend button:first-child{background:#f1dfc0;color:#3d3127;border-color:#f1dfc0}#wEnter .wsubt{font-size:14px;color:#cfc4b2;margin:-6px 0 14px}#wpill.fade{opacity:0;transition:opacity 1.2s}
 #wEnter .wpt{margin-top:10px;font-size:13px;color:#e9cf9f}
 #wDot{position:absolute;left:50%;top:50%;width:8px;height:8px;margin:-4px 0 0 -4px;border-radius:50%;background:rgba(255,255,255,.9);box-shadow:0 0 0 2px rgba(0,0,0,.25);z-index:8;pointer-events:none;display:none;transition:transform .15s}#wDot.on{transform:scale(1.8);background:#f3d9a8}
 #wPrompt{position:absolute;left:50%;top:calc(50% + 34px);transform:translateX(-50%);z-index:8;pointer-events:none;display:none;background:rgba(30,26,21,.78);color:#fff;font-size:15px;padding:8px 14px;border-radius:10px;white-space:nowrap}#wPrompt kbd{display:inline-block;border:1.5px solid #d6ab68;color:#f3d9a8;border-radius:6px;padding:1px 7px;margin-right:6px;font-weight:700}
@@ -184,7 +185,7 @@ label{display:block;font-size:12px;color:#555;margin:9px 0 4px}
     <svg id="svg" xmlns="http://www.w3.org/2000/svg"></svg>
     <div id="three" hidden></div><div id="photoBar" hidden><b>🖼 내 사진에 놓기</b><span class="pbtxt">화면을 끌어 돌리고 휠(두 손가락)로 크기를 맞춰 사진과 각도를 맞춰보세요<br><small>사진은 이 기기 안에서만 쓰이고 어디에도 올라가지 않아요 · 참고용이며 최종 치수는 실측 후 확정</small></span><button id="pbSave">사진으로 저장</button><button id="pbNew">다른 사진</button><button id="pbOff">끄기</button></div>
     <div id="mobTog"><button class="dark" id="openLib">＋ 가구</button></div>
-    <div id="hint"></div><canvas id="mmap" width="360" height="280" title="가고 싶은 곳을 누르면 길을 안내해요"></canvas><div id="mmcap"><b>📍 지도를 눌러 이동</b><span>가고 싶은 곳을 누르면 바닥에 길이 표시되고 그 길로 걸어가요</span><button type="button" id="ghostBtn" title="문이 없어 못 가는 곳도 벽을 지나 갈 수 있게 해요">🚪 임시로 통과</button></div><div id="wpill"></div><div id="dblhint"></div><div id="wEnter" hidden><div class="wc"><h2>우리 사무실 걸어보기</h2><div class="wbx" id="wKeys"></div><button type="button" class="wgo" id="wGo">사무실 들어가기 →</button><button type="button" class="wsub" id="wBtn">버튼으로 천천히 둘러보기</button><div class="wpt" id="wTurn"></div></div></div><div id="wDot"></div><div id="wPrompt"></div><button type="button" id="wAct">👆<br>살펴보기</button><div id="wInfo" hidden></div>
+    <div id="hint"></div><canvas id="mmap" width="360" height="280" title="가고 싶은 곳을 누르면 길을 안내해요"></canvas><div id="mmcap"><b>📍 지도를 눌러 이동</b><span>가고 싶은 곳을 누르면 바닥에 길이 표시되고 그 길로 걸어가요</span><button type="button" id="ghostBtn" title="문이 없어 못 가는 곳도 벽을 지나 갈 수 있게 해요">🚪 임시로 통과</button></div><div id="wpill"></div><div id="dblhint"></div><div id="wEnter" hidden><div class="wc"><h2 id="wTitle">우리 사무실 걸어보기</h2><div class="wsubt" id="wSub"></div><div class="wbx" id="wKeys"></div><button type="button" class="wgo" id="wGo">사무실 들어가기 →</button><button type="button" class="wsub" id="wBtn">버튼으로 천천히 둘러보기</button><div class="wend" id="wEnd"><button type="button" data-we="quote">💬 이 배치로 견적 상담</button><button type="button" data-we="out">둘러보기 끝내기</button></div><div class="wpt" id="wTurn"></div></div></div><div id="wDot"></div><div id="wPrompt"></div><button type="button" id="wAct">👆<br>살펴보기</button><div id="wInfo" hidden></div>
     <div id="ibar">
       <button data-ia="rot">⟳ 회전</button><button data-ia="flip">⇋ 반전</button><button data-ia="dup">복사</button>
       <button data-ia="arr">배열</button><button data-ia="lock">잠금</button><button data-ia="hide">숨김</button><button data-ia="del">삭제</button>
@@ -652,7 +653,7 @@ function init3D(){
   new ResizeObserver(()=>{const r=el.getBoundingClientRect();if(!r.width)return;renderer.setSize(r.width,r.height);cam.aspect=r.width/r.height;cam.updateProjectionMatrix();}).observe(el);
   const clock=new THREE.Clock();
   renderer.setAnimationLoop(()=>{const dt=Math.min(0.05,clock.getDelta());
-    if(view==='walk'){T.root.children.forEach(o=>{if(o.userData.wall)o.scale.y=1;});const k=T.keys,J=T.joy;let f=(k.f?1:0)-(k.b?1:0)+(J?-J.y:0),s=(k.r?1:0)-(k.l?1:0)+(J?J.x:0);T.vf=(T.vf||0)+(f-(T.vf||0))*Math.min(1,dt*9);T.vs=(T.vs||0)+(s-(T.vs||0))*Math.min(1,dt*9);if(Math.abs(T.vf)<0.01&&!f)T.vf=0;if(Math.abs(T.vs)<0.01&&!s)T.vs=0;const sp=2.4*dt*(T.spd||1)*(k.shift?1.8:1);
+    if(view==='walk'){T.root.children.forEach(o=>{if(o.userData.wall)o.scale.y=1;});if(wIntroTick(dt)){cam.rotation.set(T.pitch,T.yaw,0,'YXZ');if(helper.visible)helper.update();renderer.render(scene,cam);return;}const k=T.keys,J=T.joy;let f=(k.f?1:0)-(k.b?1:0)+(J?-J.y:0),s=(k.r?1:0)-(k.l?1:0)+(J?J.x:0);T.vf=(T.vf||0)+(f-(T.vf||0))*Math.min(1,dt*9);T.vs=(T.vs||0)+(s-(T.vs||0))*Math.min(1,dt*9);if(Math.abs(T.vf)<0.01&&!f)T.vf=0;if(Math.abs(T.vs)<0.01&&!s)T.vs=0;const sp=2.4*dt*(T.spd||1)*(k.shift?1.8:1);
       const tu=(k.tl?1:0)-(k.tr?1:0)+0;if(tu)T.yaw+=tu*1.6*dt*(k.shift?1.4:1);const lk=(k.lu?1:0)-(k.ld?1:0);if(lk)T.pitch=Math.max(-1.2,Math.min(1.2,T.pitch+lk*0.9*dt));if(tu||lk){if(T.pathA)clearPath();}
       if((f||s)&&T.pathA)clearPath();f=T.vf;s=T.vs;
       if(T.pathA)pathStep(dt);
@@ -917,14 +918,23 @@ const COARSE=matchMedia('(pointer:coarse)').matches;let WLOCK=false,WMODE='';
 function wKeysHtml(resume){return COARSE?'<div class="wlb">이렇게 움직여요</div><div class="wr"><span class="wk"><kbd>◎</kbd></span>왼쪽 동그라미를 끌면 걷기</div><div class="wr"><span class="wk"><kbd>☝</kbd></span>다른 곳을 끌면 둘러보기</div><div class="wr"><span class="wk"><kbd class="g">👆</kbd></span>가구 가까이 가면 <b>살펴보기</b> 버튼</div><div class="wr"><span class="wk"><kbd>✋</kbd></span>가구를 끌면 옮기기</div>'
  :'<div class="wlb">조작 방법</div><div class="wr"><span class="wk"><kbd>W</kbd><kbd>A</kbd><kbd>S</kbd><kbd>D</kbd></span><span>걷기 <small>· 방향키도 돼요</small></span></div><div class="wr"><span class="wk"><kbd>🖱</kbd></span>마우스로 둘러보기</div><div class="wr"><span class="wk"><kbd>Shift</kbd></span>빨리 걷기</div><div class="wr"><span class="wk"><kbd class="g">E</kbd></span><span>가구 살펴보기 <small>· 가구에 불이 들어오면</small></span></div><div class="wr"><span class="wk"><kbd>Esc</kbd></span>마우스 풀기</div>';}
 function wEnterShow(mode){const e=$('#wEnter');if(!e)return;WMODE=mode;$('#wKeys').innerHTML=wKeysHtml(mode==='resume');$('#wGo').textContent=mode==='resume'?'이어서 둘러보기 →':'사무실 들어가기 →';$('#wBtn').style.display=COARSE?'none':'block';
+  $('#wTitle').textContent=mode==='resume'?'잠시 멈췄어요':'우리 사무실 걸어보기';$('#wSub').textContent=mode==='resume'?'이어서 걷거나, 이 배치로 바로 상담을 받을 수 있어요':'방금 만든 배치 그대로, 사무실 안을 직접 걸어봐요';$('#wEnd').style.display=mode==='resume'?'flex':'none';if(mode==='start'){wIntro();}else T.intro=null;
   $('#wTurn').textContent=COARSE&&innerHeight>innerWidth?'📱 휴대폰을 가로로 돌리면 더 넓게 보여요':'';e.hidden=false;wUi();}
 function wHide(){const e=$('#wEnter');if(e)e.hidden=true;wUi();}
-function wUi(){const walk=view==='walk',ov=!$('#wEnter').hidden;$('#walk').style.display=walk&&!WLOCK&&!ov&&!COARSE?'flex':'none';$('#wDot').style.display=walk&&!ov&&!COARSE?'block':'none';$('#wpill').style.display=walk&&!WLOCK&&!ov?'block':'none';$('#joy').style.display=walk&&COARSE&&!ov?'block':'none';if(!walk){$('#wPrompt').style.display='none';$('#wAct').style.display='none';}}
+function wUi(){const walk=view==='walk',ov=!$('#wEnter').hidden;{const h=$('#dblhint');if(h&&ov)h.style.display='none';}$('#walk').style.display=walk&&!WLOCK&&!ov&&!COARSE?'flex':'none';$('#wDot').style.display=walk&&!ov&&!COARSE?'block':'none';$('#wpill').style.display=walk&&!WLOCK&&!ov?'block':'none';$('#joy').style.display=walk&&COARSE&&!ov?'block':'none';if(!walk){$('#wPrompt').style.display='none';$('#wAct').style.display='none';}}
 function wLock(){const cv=T&&T.renderer.domElement;if(!cv||COARSE)return;try{const p=cv.requestPointerLock();if(p&&p.catch)p.catch(()=>{});}catch(e){}}
 document.addEventListener('pointerlockchange',()=>{const cv=T&&T.renderer.domElement;WLOCK=!!cv&&document.pointerLockElement===cv;if(!WLOCK&&view==='walk'&&$('#wInfo').hidden&&WMODE==='lock')wEnterShow('resume');wUi();});
 document.addEventListener('mousemove',e=>{if(!WLOCK||!T)return;T.yaw-=e.movementX*0.0022;T.pitch=Math.max(-1.2,Math.min(1.2,T.pitch-e.movementY*0.0022));});
-$('#wGo').onclick=()=>{wHide();if(!COARSE){WMODE='lock';wLock();}};
-$('#wBtn').onclick=()=>{WMODE='btn';wHide();};
+/* 들어가는 흐름: 카드 뒤에서 입구 시점이 천천히 둘러보다가 → 들어가기를 누르면 한 걸음 걸어 들어가며 눈높이로 */
+function wIntro(){if(!T)return;const p=T.cam.position;T.intro={x:p.x,z:p.z,yaw:T.yaw,t0:performance.now()};const bx=-Math.sin(T.yaw),bz=-Math.cos(T.yaw);p.set(p.x-bx*0.7,1.85,p.z-bz*0.7);T.pitch=-0.2;}
+function wGlide(){if(!T)return;const I=T.intro;T.intro=null;if(!I)return;const p=T.cam.position;T.glide={fx:p.x,fz:p.z,fy:p.y,fyaw:T.yaw,fp:T.pitch,tx:I.x,tz:I.z,tyaw:I.yaw,t:0};}
+function wIntroTick(dt){if(!T)return false;if(T.intro){const I=T.intro,t=(performance.now()-I.t0)/1000;T.yaw=I.yaw+Math.sin(t*0.16)*0.2;return true;}
+  if(T.glide){const g=T.glide;g.t=Math.min(1,g.t+dt/0.9);const e=g.t<.5?2*g.t*g.t:1-Math.pow(-2*g.t+2,2)/2;const p=T.cam.position;p.x=g.fx+(g.tx-g.fx)*e;p.z=g.fz+(g.tz-g.fz)*e;p.y=g.fy+(1.55-g.fy)*e;T.yaw=g.fyaw+(g.tyaw-g.fyaw)*e;T.pitch=g.fp+(-0.08-g.fp)*e;if(g.t>=1){T.glide=null;p.y=1.55;}return true;}return false;}
+let wPillT=0;function wPill(){const p=$('#wpill');if(!p)return;p.classList.remove('fade');clearTimeout(wPillT);wPillT=setTimeout(()=>p.classList.add('fade'),7000);}
+function wQuote(){if(window.top!==window){try{const s=parent.document.getElementById('app').__vue_app__._container._vnode.component.setupState;s.ui.v3d=null;s.ui.lead=true;return;}catch(e){}}const b=[...document.querySelectorAll('button')].find(x=>/견적 상담/.test(x.textContent)&&x.offsetParent!==null);if(b)b.click();}
+$('#wGo').onclick=()=>{const st=WMODE!=='resume';wHide();if(st)wGlide();wPill();if(!COARSE){WMODE='lock';wLock();}else WMODE='btn';};
+$('#wBtn').onclick=()=>{const st=WMODE!=='resume';WMODE='btn';wHide();if(st)wGlide();wPill();};
+$('#wEnd').onclick=e=>{const b=e.target.closest('[data-we]');if(!b)return;if(b.dataset.we==='quote'){wHide();wQuote();}else{wHide();setView('3d');}};
 /* 가운데 조준점이 가구를 2.8m 안에서 보면 불이 들어오고 살펴보기 */
 let wFT=0;function wFocusTick(){if(!T||view!=='walk')return;if((wFT++)%4)return;const ov=!$('#wEnter').hidden;let id=null;
   if(!ov){T.ray.setFromCamera(new THREE.Vector2(0,0),T.cam);const hs=T.ray.intersectObjects(T.root.children.filter(o=>o.userData.id),true);if(hs.length&&hs[0].distance<2.8){let o=hs[0].object;while(o&&!o.userData.id)o=o.parent;if(o)id=o.userData.id;}}
@@ -943,6 +953,7 @@ const KM={w:'f',arrowup:'f',s:'b',arrowdown:'b',a:'l',d:'r',arrowleft:'l',arrowr
 document.addEventListener('keydown',e=>{if(/INPUT|TEXTAREA|SELECT/.test(document.activeElement.tagName))return;const k=e.key.toLowerCase();
   if(view==='walk'&&k==='e'){e.preventDefault();if(!$('#wInfo').hidden)wInfoClose();else if(T.focus)wInfo(T.focus);return;}
   if(view==='walk'&&k==='escape'&&!$('#wInfo').hidden){wInfoClose();return;}
+  if(view==='walk'&&k==='escape'&&!WLOCK&&$('#wEnter').hidden){wEnterShow('resume');return;}
   if(view==='walk'&&KM[k]){if(!$('#wEnter').hidden)return;T.keys[KM[k]]=true;e.preventDefault();return;}
   if((e.ctrlKey||e.metaKey)&&k==='z'){e.preventDefault();e.shiftKey?redo():undo();return;}
   if((e.ctrlKey||e.metaKey)&&k==='y'){e.preventDefault();redo();return;}
