@@ -111,6 +111,27 @@ label{display:block;font-size:12px;color:#555;margin:9px 0 4px}
   .starts{grid-template-columns:1fr}
 }
 .homebtn3{display:inline-flex;align-items:center;gap:5px;color:inherit;text-decoration:none;font-size:12.5px;font-weight:600;border:1px solid rgba(255,255,255,.28);border-radius:999px;padding:5px 10px;margin:0 6px;white-space:nowrap;opacity:.9}.homebtn3:hover{background:rgba(255,255,255,.1);opacity:1}@media(max-width:700px){.homebtn3 span{display:none}.homebtn3{padding:5px 7px;margin:0 2px}}
+
+/* 둘러보기: 들어가기 카드·조준점·살펴보기 (Graffico Office 참고) */
+#wEnter{position:absolute;inset:0;z-index:30;display:flex;align-items:center;justify-content:center;background:rgba(24,20,15,.55);backdrop-filter:blur(2px)}#wEnter[hidden]{display:none}
+#wEnter .wc{width:min(440px,calc(100% - 28px));text-align:center;color:#f3e9d8;font-family:inherit}
+#wEnter h2{font-family:'Cormorant Garamond',Georgia,'Nanum Myeongjo',serif;font-size:34px;font-weight:600;margin:0 0 14px;color:#f1dfc0;letter-spacing:.02em}
+#wEnter .box{background:rgba(30,26,21,.72);border:1px solid rgba(241,223,192,.28);border-radius:16px;padding:16px 18px;text-align:left}
+#wEnter .lb{font-size:11.5px;letter-spacing:.18em;color:#bfae94;padding-bottom:10px;border-bottom:1px solid rgba(241,223,192,.18);margin-bottom:6px}
+#wEnter .r{display:flex;align-items:center;gap:12px;padding:7px 0;font-size:15.5px}#wEnter .r .k{min-width:142px;display:flex;gap:5px;flex-wrap:wrap}
+#wEnter kbd{display:inline-flex;align-items:center;justify-content:center;min-width:28px;height:28px;padding:0 7px;border:1.5px solid rgba(241,223,192,.75);border-radius:7px;font:700 13px/1 inherit;color:#fff;background:rgba(255,255,255,.06)}#wEnter kbd.g{border-color:#d6ab68;color:#f3d9a8}
+#wEnter .r small{color:#bfae94;font-size:13px}
+#wEnter .go{margin-top:16px;display:inline-flex;gap:8px;align-items:center;font:700 16px inherit;letter-spacing:.06em;padding:14px 26px;border-radius:12px;border:0;background:linear-gradient(135deg,#c79a55,#a87a3a);color:#fff;cursor:pointer;box-shadow:0 8px 22px rgba(0,0,0,.35)}
+#wEnter .sub{display:block;margin:10px auto 0;font:600 14.5px inherit;color:#f1dfc0;background:none;border:1px solid rgba(241,223,192,.4);border-radius:10px;padding:10px 16px;cursor:pointer}
+#wEnter .pt{margin-top:10px;font-size:13px;color:#e9cf9f}
+#wDot{position:absolute;left:50%;top:50%;width:8px;height:8px;margin:-4px 0 0 -4px;border-radius:50%;background:rgba(255,255,255,.9);box-shadow:0 0 0 2px rgba(0,0,0,.25);z-index:8;pointer-events:none;display:none;transition:transform .15s}#wDot.on{transform:scale(1.8);background:#f3d9a8}
+#wPrompt{position:absolute;left:50%;top:calc(50% + 34px);transform:translateX(-50%);z-index:8;pointer-events:none;display:none;background:rgba(30,26,21,.78);color:#fff;font-size:15px;padding:8px 14px;border-radius:10px;white-space:nowrap}#wPrompt kbd{display:inline-block;border:1.5px solid #d6ab68;color:#f3d9a8;border-radius:6px;padding:1px 7px;margin-right:6px;font-weight:700}
+#wAct{position:absolute;right:18px;bottom:250px;z-index:9;width:78px;height:78px;border-radius:50%;border:3px solid #fff;background:rgba(199,154,85,.92);color:#fff;font:700 14px/1.2 inherit;display:none;box-shadow:0 6px 18px rgba(0,0,0,.3)}
+#wInfo{position:absolute;right:16px;top:160px;z-index:20;width:min(320px,calc(100% - 24px));background:rgba(30,26,21,.9);color:#f3e9d8;border-radius:16px;padding:16px;box-shadow:0 12px 30px rgba(0,0,0,.35)}#wInfo[hidden]{display:none}
+#wInfo .n{font-size:12px;letter-spacing:.14em;color:#bfae94}#wInfo h3{margin:4px 0 2px;font-size:19px;color:#fff}#wInfo .sz{font-size:13.5px;color:#cfc4b2}#wInfo .lab{margin:12px 0 6px;font-size:13px;color:#e9cf9f}
+#wInfo .cs{display:flex;flex-wrap:wrap;gap:7px}#wInfo .cs button{width:34px;height:34px;border-radius:50%;border:2px solid rgba(255,255,255,.35);cursor:pointer}#wInfo .cs button.on{border:3px solid #f3d9a8;transform:scale(1.08)}
+#wInfo .cn{margin-top:6px;font-size:13.5px}#wInfo .bt{display:flex;gap:8px;margin-top:14px}#wInfo .bt button{flex:1;font:700 14.5px inherit;padding:11px;border-radius:10px;border:0;cursor:pointer;background:#c79a55;color:#fff}
+@media(max-width:760px){#wEnter h2{font-size:27px}#wEnter .r{font-size:14.5px}#wEnter .r .k{min-width:108px}#wInfo{top:auto;bottom:200px}}
 </style>
 <script type="importmap">{"imports":{"three":"https://cdn.jsdelivr.net/npm/three@0.160.0/build/three.module.js","three/addons/":"https://cdn.jsdelivr.net/npm/three@0.160.0/examples/jsm/"}}</script>
 </head>
@@ -163,7 +184,7 @@ label{display:block;font-size:12px;color:#555;margin:9px 0 4px}
     <svg id="svg" xmlns="http://www.w3.org/2000/svg"></svg>
     <div id="three" hidden></div><div id="photoBar" hidden><b>🖼 내 사진에 놓기</b><span class="pbtxt">화면을 끌어 돌리고 휠(두 손가락)로 크기를 맞춰 사진과 각도를 맞춰보세요<br><small>사진은 이 기기 안에서만 쓰이고 어디에도 올라가지 않아요 · 참고용이며 최종 치수는 실측 후 확정</small></span><button id="pbSave">사진으로 저장</button><button id="pbNew">다른 사진</button><button id="pbOff">끄기</button></div>
     <div id="mobTog"><button class="dark" id="openLib">＋ 가구</button></div>
-    <div id="hint"></div><canvas id="mmap" width="360" height="280" title="가고 싶은 곳을 누르면 길을 안내해요"></canvas><div id="mmcap"><b>📍 지도를 눌러 이동</b><span>가고 싶은 곳을 누르면 바닥에 길이 표시되고 그 길로 걸어가요</span><button type="button" id="ghostBtn" title="문이 없어 못 가는 곳도 벽을 지나 갈 수 있게 해요">🚪 임시로 통과</button></div><div id="wpill"></div><div id="dblhint"></div>
+    <div id="hint"></div><canvas id="mmap" width="360" height="280" title="가고 싶은 곳을 누르면 길을 안내해요"></canvas><div id="mmcap"><b>📍 지도를 눌러 이동</b><span>가고 싶은 곳을 누르면 바닥에 길이 표시되고 그 길로 걸어가요</span><button type="button" id="ghostBtn" title="문이 없어 못 가는 곳도 벽을 지나 갈 수 있게 해요">🚪 임시로 통과</button></div><div id="wpill"></div><div id="dblhint"></div><div id="wEnter" hidden><div class="wc"><h2>우리 사무실 걸어보기</h2><div class="box" id="wKeys"></div><button type="button" class="go" id="wGo">사무실 들어가기 →</button><button type="button" class="sub" id="wBtn">버튼으로 천천히 둘러보기</button><div class="pt" id="wTurn"></div></div></div><div id="wDot"></div><div id="wPrompt"></div><button type="button" id="wAct">👆<br>살펴보기</button><div id="wInfo" hidden></div>
     <div id="ibar">
       <button data-ia="rot">⟳ 회전</button><button data-ia="flip">⇋ 반전</button><button data-ia="dup">복사</button>
       <button data-ia="arr">배열</button><button data-ia="lock">잠금</button><button data-ia="hide">숨김</button><button data-ia="del">삭제</button>
@@ -638,7 +659,7 @@ function init3D(){
       if(f||s){const mx=(Math.sin(T.yaw)*-f+Math.cos(T.yaw)*s)*sp,mz=(Math.cos(T.yaw)*-f-Math.sin(T.yaw)*s)*sp,px=cam.position.x,pz=cam.position.z;if(!navHit(px+mx,pz+mz)){cam.position.x+=mx;cam.position.z+=mz;}else if(!navHit(px+mx,pz)){cam.position.x+=mx;}else if(!navHit(px,pz+mz)){cam.position.z+=mz;}}
       if(T.stepA&&T.stepA.t===0&&navHit(T.stepA.tx,T.stepA.tz))T.stepA=null;
       if(T.stepA){const a=T.stepA;a.t=Math.min(1,a.t+dt/0.4);const e2=a.t<.5?2*a.t*a.t:1-Math.pow(-2*a.t+2,2)/2;cam.position.x=a.fx+(a.tx-a.fx)*e2;cam.position.z=a.fz+(a.tz-a.fz)*e2;if(a.t>=1)T.stepA=null;}
-      cam.rotation.set(T.pitch,T.yaw,0,'YXZ');T._mm=(T._mm||0)+1;if(T._mm%3===0)drawMini();}
+      cam.rotation.set(T.pitch,T.yaw,0,'YXZ');wFocusTick();T._mm=(T._mm||0)+1;if(T._mm%3===0)drawMini();}
     else{ctl.update();if(!lowWall&&T.center){const c=T.center;T.root.children.forEach(o=>{if(!o.userData.wall)return;const mx=o.position.x-c.x,mz=o.position.z-c.z,ml=Math.hypot(mx,mz)||1;
       const vx=cam.position.x-o.position.x,vz=cam.position.z-o.position.z;const cut=(mx*vx+mz*vz)/ml>0.3&&ml>0.4;const tgt=cut?0.06:1;o.scale.y+= (tgt-o.scale.y)*0.25;});}}
     if(helper.visible)helper.update();renderer.render(scene,cam);});
@@ -647,6 +668,8 @@ function init3D(){
   const ndc=e=>{const r=cv.getBoundingClientRect();return new THREE.Vector2((e.clientX-r.left)/r.width*2-1,-(e.clientY-r.top)/r.height*2+1);};
   const floorHit=e=>{T.ray.setFromCamera(ndc(e),cam);const p=new THREE.Vector3();return T.ray.ray.intersectPlane(new THREE.Plane(new THREE.Vector3(0,1,0),0),p)?p:null;};
   T.floorHit=floorHit;
+  /* 마우스가 잠긴 동안 클릭 = 살펴보기 */
+  cv.addEventListener('pointerdown',e=>{if(WLOCK){e.stopImmediatePropagation();if(T.focus)wInfo(T.focus);}},true);
   cv.addEventListener('pointerdown',e=>{
     T.ray.setFromCamera(ndc(e),cam);const hits=T.ray.intersectObjects(root.children.filter(o=>o.userData.id),true);
     if(view==='walk'&&(!hits.length||hits[0].distance>9)){d3={look:true,x:e.clientX,y:e.clientY};cv.setPointerCapture(e.pointerId);return;}
@@ -767,6 +790,22 @@ function loftCeil(par,X0,X1,Z0,Z1,H){const g=new THREE.Group();g.userData.ceil=1
   const n=Math.min(4,LP.length);for(let k=0;k<n;k++){const p=LP[Math.floor((k+0.5)*LP.length/n)],l=new THREE.PointLight('#ffeed6',1.3,8,1.5);l.position.set(p[0],H-0.8,p[1]);g.add(l);}
   g.traverse(o=>{if(o.isMesh){o.castShadow=false;o.receiveShadow=false;o.userData.noEdge=true;}});par.add(g);return g;}
 function wallBox(){const xs=[],zs=[];P.walls.forEach(w=>{xs.push(w.x1/1000,w.x2/1000);zs.push(w.y1/1000,w.y2/1000);});return xs.length?[Math.min(...xs),Math.max(...xs),Math.min(...zs),Math.max(...zs)]:null;}
+/* 창문 블라인드 + 바닥에 떨어지는 햇살 줄무늬 + 은은한 빛줄기 (둘러보기 전용) */
+function sunTex(){if(matC.sunT)return matC.sunT;const c=document.createElement('canvas');c.width=64;c.height=256;const g=c.getContext('2d');for(let y=0;y<256;y+=16){const gr=g.createLinearGradient(0,y,0,y+16);gr.addColorStop(0,'rgba(255,214,150,0)');gr.addColorStop(.25,'rgba(255,214,150,.95)');gr.addColorStop(.7,'rgba(255,214,150,.95)');gr.addColorStop(1,'rgba(255,214,150,0)');g.fillStyle=gr;g.fillRect(0,y,64,11);}
+  const m=c.getContext('2d');const f=m.createLinearGradient(0,0,64,0);return matC.sunT=new THREE.CanvasTexture(c);}
+function beamTex(){if(matC.beamT)return matC.beamT;const c=document.createElement('canvas');c.width=8;c.height=128;const g=c.getContext('2d');const gr=g.createLinearGradient(0,0,0,128);gr.addColorStop(0,'rgba(255,220,160,.55)');gr.addColorStop(1,'rgba(255,220,160,0)');g.fillStyle=gr;g.fillRect(0,0,8,128);return matC.beamT=new THREE.CanvasTexture(c);}
+function sunDeco(dg){const c=T.center;P.openings.filter(o=>o.kind==='window').forEach(o=>{const w=getWall(o.wall);if(!w)return;const L=Math.hypot(w.x2-w.x1,w.y2-w.y1);if(!L)return;
+  const ux=(w.x2-w.x1)/L,uz=(w.y2-w.y1)/L,mx=(w.x1+(w.x2-w.x1)*o.t)/1000,mz=(w.y1+(w.y2-w.y1)*o.t)/1000;let nx=-uz,nz=ux;if(nx*(c.x-mx)+nz*(c.z-mz)<0){nx=-nx;nz=-nz;}
+  const ww=o.w/1000,sill=o.sill/1000,hh=Math.min(o.h/1000,2.6-sill),off=w.t/2000+0.04,ang=Math.atan2(nx,nz);
+  const sm=mat('#eee8dd',{r:0.6});const top=sill+hh,bl=hh*0.42,n=Math.round(bl/0.045);
+  for(let k=0;k<n;k++){const m=new THREE.Mesh(new THREE.BoxGeometry(ww,0.004,0.035),sm);m.position.set(mx+nx*off,top-0.03-k*0.045,mz+nz*off);m.rotation.y=ang;m.rotation.x=0;m.userData.noEdge=true;dg.add(m);}
+  const rail=new THREE.Mesh(new THREE.BoxGeometry(ww+0.04,0.04,0.05),mat('#e2dbcf'));rail.position.set(mx+nx*off,top-0.01,mz+nz*off);rail.rotation.y=ang;rail.userData.noEdge=true;dg.add(rail);
+  /* 바닥 햇살: 창 아래쪽 열린 부분 크기만큼, 방 안쪽으로 비스듬히 */
+  const dep=Math.min(3.2,(hh-bl)*1.6+0.6),fm=new THREE.MeshBasicMaterial({map:sunTex(),transparent:true,opacity:0.32,depthWrite:false,blending:THREE.AdditiveBlending});
+  const fp=new THREE.Mesh(new THREE.PlaneGeometry(ww*0.95,dep),fm);fp.rotation.order='YXZ';fp.rotation.y=ang;fp.rotation.x=-Math.PI/2;fp.position.set(mx+nx*(off+dep/2+0.3),0.006,mz+nz*(off+dep/2+0.3));fp.userData.noEdge=true;fp.raycast=()=>{};dg.add(fp);
+  /* 공중 빛줄기: 창에서 바닥 햇살까지 이어지는 아주 옅은 판 */
+  const bm=new THREE.MeshBasicMaterial({map:beamTex(),transparent:true,opacity:0.18,depthWrite:false,side:THREE.DoubleSide,blending:THREE.AdditiveBlending});
+  const y0=top-bl,len=Math.hypot(y0,dep+0.3),bp=new THREE.Mesh(new THREE.PlaneGeometry(ww*0.9,len),bm);bp.rotation.order='YXZ';bp.rotation.y=ang;bp.rotation.x=-Math.atan2(dep+0.3,y0)-0;bp.position.set(mx+nx*(off+(dep+0.3)/2),y0/2,mz+nz*(off+(dep+0.3)/2));bp.userData.noEdge=true;bp.raycast=()=>{};dg.add(bp);});}
 function applyLook(){if(!T||PHOTO)return;const L=LOOK.loft,sc=T.scene,walk=view==='walk',hemi=sc.children.find(o=>o.isHemisphereLight),amb=sc.children.find(o=>o.isAmbientLight);
   EDGE.visible=!L;const lb=$('#loftTog');if(lb)lb.classList.toggle('on',L);
   const cvs=T.renderer.domElement;cvs.style.filter=L?'sepia(.16) saturate(1.15) contrast(1.12) brightness(.97)':'';let vg=document.getElementById('loftVg');if(!vg){vg=document.createElement('div');vg.id='loftVg';vg.style.cssText='position:absolute;inset:0;pointer-events:none;background:radial-gradient(ellipse at center,rgba(0,0,0,0) 55%,rgba(40,25,10,.28) 100%)';$('#three').appendChild(vg);}vg.style.display=L&&walk?'block':'none';
@@ -778,6 +817,7 @@ function applyLook(){if(!T||PHOTO)return;const L=LOOK.loft,sc=T.scene,walk=view=
   const c=T.center,R=T.R||8,win=P.openings.find(o=>o.kind==='window');if(win){const w=getWall(win.wall);if(w){const mx=(w.x1+(w.x2-w.x1)*win.t)/1000,mz=(w.y1+(w.y2-w.y1)*win.t)/1000;let nx=-(w.y2-w.y1),nz=w.x2-w.x1;const nl=Math.hypot(nx,nz)||1;nx/=nl;nz/=nl;if(nx*(c.x-mx)+nz*(c.z-mz)>0){nx=-nx;nz=-nz;}T.dir.position.set(c.x+nx*R*1.3,R*0.9+4,c.z+nz*R*1.3);}}
   const dg=new THREE.Group();dg.userData.deco=1;T.root.add(dg);const wb=wallBox();
   if(walk&&!lowWall&&wb)loftCeil(dg,...wb,2.7);
+  if(walk&&!lowWall)sunDeco(dg);
   const occ=P.items.filter(i=>!i.hidden).map(i=>({x:i.x/1000,z:i.y/1000,r:Math.max(i.w,i.d)/2000}));
   P.rooms.forEach(r=>{const b=bbox(r.pts),x0=b.x/1000+0.4,x1=(b.x+b.w)/1000-0.4,z0=b.y/1000+0.4,z1=(b.y+b.h)/1000-0.4;if(x1-x0<1.5||z1-z0<1.5)return;
     [[x0,z0],[x1,z0],[x0,z1],[x1,z1]].forEach(([x,z])=>{if(occ.some(o=>Math.hypot(o.x-x,o.z-z)<o.r+0.4))return;const p=model3D({model:'plant',w:480,d:480,h:1350,x:x*1000,y:z*1000,rot:0,color:'white'});p.userData.deco=1;delete p.userData.id;dg.add(p);occ.push({x,z,r:0.3});});});
@@ -812,7 +852,8 @@ function setView(v){
   T._walked=v==='walk';
   {const h=$('#dblhint'),seen=localStorage.getItem('taven_dbl');h.classList.remove('off');h.style.display=v==='walk'&&!seen?'block':'none';h.textContent=matchMedia('(pointer:coarse)').matches?'가고 싶은 바닥을 두 번 톡톡 누르면 그곳으로 걸어가요':'가고 싶은 바닥을 더블클릭하면 그곳으로 걸어가요';}
   $('#mmcap').style.display=v==='walk'?'block':'none';if(v==='walk'){['#mmap','#mmcap'].forEach(s=>{const el=$(s);el.classList.remove('pulse');void el.offsetWidth;el.classList.add('pulse');});}else{clearPath();if(NAV.ghost)setGhost(false);}
-  $('#mmap').style.display=v==='walk'?'block':'none';$('#joy').style.display=v==='walk'&&matchMedia('(pointer:coarse)').matches?'block':'none';$('#wpill').style.display=v==='walk'?'block':'none';if(v==='walk'){$('#wpill').textContent=matchMedia('(pointer:coarse)').matches?'동그라미를 끌면 걷기 · 빈 곳을 끌면 둘러보기 · 가구를 끌면 옮기기':'↑↓ 앞뒤 · ←→ 옆걸음 · 빈 곳을 끌면 둘러보기 · 가구를 끌면 옮기기 · 휠로 앞뒤';drawMini();}
+  $('#mmap').style.display=v==='walk'?'block':'none';$('#joy').style.display=v==='walk'&&matchMedia('(pointer:coarse)').matches?'block':'none';$('#wpill').style.display=v==='walk'?'block':'none';if(v==='walk'){$('#wpill').textContent=matchMedia('(pointer:coarse)').matches?'동그라미를 끌면 걷기 · 빈 곳을 끌면 둘러보기 · 가구를 끌면 옮기기':'W A S D 걷기 · 빈 곳을 끌면 둘러보기 · 가구를 끌면 옮기기 · E 살펴보기';drawMini();}
+  if(v==='walk'){WMODE='';wEnterShow('start');}else{if(WLOCK)document.exitPointerLock();$('#wEnter').hidden=true;$('#wInfo').hidden=true;if(T.fh)T.fh.visible=false;T.focus=null;wUi();}
 }
 /* ---------- 둘러보기 작은 지도 ---------- */
 let MM=null;
@@ -871,10 +912,38 @@ $$('#walk [data-wx]').forEach(b=>b.addEventListener('click',()=>{if(!T)return;if
 document.getElementById('three').addEventListener('wheel',e=>{if(view!=='walk'||!T)return;e.preventDefault();const dir=e.deltaY<0?1:-1,st=0.5*(T.spd||1),x=T.cam.position.x-Math.sin(T.yaw)*st*dir,z=T.cam.position.z-Math.cos(T.yaw)*st*dir;if(T.pathA)clearPath();if(!navHit(x,z))T.stepA={fx:T.cam.position.x,fz:T.cam.position.z,tx:x,tz:z,t:0};},{passive:false});
 $('#ibar').addEventListener('click',e=>{const b=e.target.closest('[data-ia]');if(b)itemAct(b.dataset.ia);});
 
+/* ---------- 둘러보기: 들어가기 카드 · 마우스 잠금 시점 · 조준점 · 가구 살펴보기 (Graffico Office 참고) ---------- */
+const COARSE=matchMedia('(pointer:coarse)').matches;let WLOCK=false,WMODE='';
+function wKeysHtml(resume){return COARSE?'<div class="lb">이렇게 움직여요</div><div class="r"><span class="k"><kbd>◎</kbd></span>왼쪽 동그라미를 끌면 걷기</div><div class="r"><span class="k"><kbd>☝</kbd></span>다른 곳을 끌면 둘러보기</div><div class="r"><span class="k"><kbd class="g">👆</kbd></span>가구 가까이 가면 <b>살펴보기</b> 버튼</div><div class="r"><span class="k"><kbd>✋</kbd></span>가구를 끌면 옮기기</div>'
+ :'<div class="lb">조작 방법</div><div class="r"><span class="k"><kbd>W</kbd><kbd>A</kbd><kbd>S</kbd><kbd>D</kbd></span><span>걷기 <small>· 방향키도 돼요</small></span></div><div class="r"><span class="k"><kbd>🖱</kbd></span>마우스로 둘러보기</div><div class="r"><span class="k"><kbd>Shift</kbd></span>빨리 걷기</div><div class="r"><span class="k"><kbd class="g">E</kbd></span><span>가구 살펴보기 <small>· 가구에 불이 들어오면</small></span></div><div class="r"><span class="k"><kbd>Esc</kbd></span>마우스 풀기</div>';}
+function wEnterShow(mode){const e=$('#wEnter');if(!e)return;WMODE=mode;$('#wKeys').innerHTML=wKeysHtml(mode==='resume');$('#wGo').textContent=mode==='resume'?'이어서 둘러보기 →':'사무실 들어가기 →';$('#wBtn').style.display=COARSE?'none':'block';
+  $('#wTurn').textContent=COARSE&&innerHeight>innerWidth?'📱 휴대폰을 가로로 돌리면 더 넓게 보여요':'';e.hidden=false;wUi();}
+function wHide(){const e=$('#wEnter');if(e)e.hidden=true;wUi();}
+function wUi(){const walk=view==='walk',ov=!$('#wEnter').hidden;$('#walk').style.display=walk&&!WLOCK&&!ov&&!COARSE?'flex':'none';$('#wDot').style.display=walk&&!ov&&!COARSE?'block':'none';$('#wpill').style.display=walk&&!WLOCK&&!ov?'block':'none';$('#joy').style.display=walk&&COARSE&&!ov?'block':'none';if(!walk){$('#wPrompt').style.display='none';$('#wAct').style.display='none';}}
+function wLock(){const cv=T&&T.renderer.domElement;if(!cv||COARSE)return;try{const p=cv.requestPointerLock();if(p&&p.catch)p.catch(()=>{});}catch(e){}}
+document.addEventListener('pointerlockchange',()=>{const cv=T&&T.renderer.domElement;WLOCK=!!cv&&document.pointerLockElement===cv;if(!WLOCK&&view==='walk'&&$('#wInfo').hidden&&WMODE==='lock')wEnterShow('resume');wUi();});
+document.addEventListener('mousemove',e=>{if(!WLOCK||!T)return;T.yaw-=e.movementX*0.0022;T.pitch=Math.max(-1.2,Math.min(1.2,T.pitch-e.movementY*0.0022));});
+$('#wGo').onclick=()=>{wHide();if(!COARSE){WMODE='lock';wLock();}};
+$('#wBtn').onclick=()=>{WMODE='btn';wHide();};
+/* 가운데 조준점이 가구를 2.8m 안에서 보면 불이 들어오고 살펴보기 */
+let wFT=0;function wFocusTick(){if(!T||view!=='walk')return;if((wFT++)%4)return;const ov=!$('#wEnter').hidden;let id=null;
+  if(!ov){T.ray.setFromCamera(new THREE.Vector2(0,0),T.cam);const hs=T.ray.intersectObjects(T.root.children.filter(o=>o.userData.id),true);if(hs.length&&hs[0].distance<2.8){let o=hs[0].object;while(o&&!o.userData.id)o=o.parent;if(o)id=o.userData.id;}}
+  if(id!==T.focus){T.focus=id;if(!T.fh){T.fh=new THREE.BoxHelper(undefined,'#f3c26b');T.fh.material.depthTest=false;T.fh.renderOrder=9;T.scene.add(T.fh);}
+    const o=id&&T.root.children.find(c=>c.userData.id===id);T.fh.visible=!!o;if(o)T.fh.setFromObject(o);const it=id&&getItem(id);
+    $('#wDot').classList.toggle('on',!!it);const pr=$('#wPrompt');pr.style.display=it&&!COARSE?'block':'none';if(it)pr.innerHTML='<kbd>E</kbd>'+esc3(it.pn||it.name||'가구')+' 살펴보기';$('#wAct').style.display=it&&COARSE?'block':'none';}}
+const esc3=s=>String(s).replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
+function wInfo(id){const it=getItem(id);if(!it)return;const relock=WLOCK;if(WLOCK)document.exitPointerLock();const el=$('#wInfo'),pal=palOf(it),cur=pal.find(p=>p[1]===it.color);
+  el.innerHTML='<div class="n">'+(it.pn?'TAVEN 제품':'가구 살펴보기')+'</div><h3>'+esc3(it.pn||it.name||'가구')+'</h3><div class="sz">가로 '+it.w+' × 깊이 '+it.d+' × 높이 '+it.h+' mm</div><div class="lab">색상 바꾸기 · TAVEN 판매 색상</div><div class="cs">'+pal.map(([n,h,s])=>'<button type="button" title="'+n+'" aria-label="'+n+'" data-c="'+h+'" data-s="'+(s||'')+'" style="background:'+h+'" class="'+(it.color===h?'on':'')+'"></button>').join('')+'</div><div class="cn">지금 색: <b>'+(cur?cur[0]:'기본 색')+'</b></div><div class="bt"><button type="button" data-x="1">'+(COARSE?'닫고 계속 걷기':'닫고 계속 걷기 (E)')+'</button></div>';
+  el.hidden=false;el.dataset.id=id;el.dataset.relock=relock?'1':'';}
+function wInfoClose(){const el=$('#wInfo');if(el.hidden)return;el.hidden=true;if(el.dataset.relock)wLock();}
+$('#wInfo').addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;if(b.dataset.x)return wInfoClose();if(b.dataset.c){const it=getItem($('#wInfo').dataset.id);if(!it)return;snap();it.color=b.dataset.c;if(b.dataset.s)it.st=b.dataset.s;else if(/glass|leather/.test(it.st||''))delete it.st;const rl=$('#wInfo').dataset.relock;changed();T.focus=undefined;wInfo(it.id);$('#wInfo').dataset.relock=rl;}});
+$('#wAct').onclick=()=>{if(T&&T.focus)wInfo(T.focus);};
 /* ---------- 키보드 ---------- */
-const KM={w:'f',arrowup:'f',s:'b',arrowdown:'b',a:'l',d:'r',arrowleft:'l',arrowright:'r',q:'tl',e:'tr',r:'lu',f:'ld',pageup:'lu',pagedown:'ld',shift:'shift'};
+const KM={w:'f',arrowup:'f',s:'b',arrowdown:'b',a:'l',d:'r',arrowleft:'l',arrowright:'r',q:'tl',r:'lu',f:'ld',pageup:'lu',pagedown:'ld',shift:'shift'};
 document.addEventListener('keydown',e=>{if(/INPUT|TEXTAREA|SELECT/.test(document.activeElement.tagName))return;const k=e.key.toLowerCase();
-  if(view==='walk'&&KM[k]){T.keys[KM[k]]=true;e.preventDefault();return;}
+  if(view==='walk'&&k==='e'){e.preventDefault();if(!$('#wInfo').hidden)wInfoClose();else if(T.focus)wInfo(T.focus);return;}
+  if(view==='walk'&&k==='escape'&&!$('#wInfo').hidden){wInfoClose();return;}
+  if(view==='walk'&&KM[k]){if(!$('#wEnter').hidden)return;T.keys[KM[k]]=true;e.preventDefault();return;}
   if((e.ctrlKey||e.metaKey)&&k==='z'){e.preventDefault();e.shiftKey?redo():undo();return;}
   if((e.ctrlKey||e.metaKey)&&k==='y'){e.preventDefault();redo();return;}
   if((e.ctrlKey||e.metaKey)&&k==='d'){e.preventDefault();itemAct('dup');return;}
