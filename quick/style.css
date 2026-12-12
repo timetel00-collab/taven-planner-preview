@@ -471,4 +471,4 @@ header.top form.search.nobar>:not(.drop){display:none!important}
 .tappick .tpgrid button{display:flex;flex-direction:column;align-items:center;justify-content:center;gap:2px;min-height:58px;padding:6px 4px;border:1px solid #e6dccd;border-radius:10px;background:#faf7f2;cursor:pointer;font-size:12.5px;line-height:1.25;color:#2b2620}
 .tappick .tpgrid button:hover{background:#f3eadb;border-color:#c9b48f}.tappick .tpgrid small{font-size:11px;color:#8a7f73}
 .tappick .tpf{margin-top:8px;font-size:11.5px;color:#8a7f73;text-align:center}
-@media (max-width:760px){.tappick{left:8px!important;right:8px!important;top:auto!important;bottom:calc(74px + env(safe-area-inset-bottom))!important;width:auto}.tappick .tpgrid button{min-height:64px;font-size:13.5px}.tappick .tpgrid{max-height:46vh}body:has(.tappick) #ezbar{display:none!important}}
+@media (max-width:760px){.tappick{left:8px!important;right:8px!important;top:auto!important;bottom:calc(74px + env(safe-area-inset-bottom))!important;width:auto}.tappick .tpgrid button{min-height:64px;font-size:13.5px}.tappick .tpgrid{max-height:34vh}body:has(.tappick) #ezbar{display:none!important}}
