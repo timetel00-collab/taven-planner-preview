@@ -1248,6 +1248,11 @@ createApp({
           let best = null, bd = 1e9; tables.forEach(o => { const d = Math.hypot(o.x + o.w / 2 - cx, o.y + o.h / 2 - cy); if (d < bd) { bd = d; best = o; } });
           if (best && bd < 2500) { const ox = best.x + best.w / 2, oy = best.y + best.h / 2, ddx = ox - cx, ddy = oy - cy;
             rot = Math.abs(ddy) * best.w >= Math.abs(ddx) * best.h ? (ddy > 0 ? 180 : 0) : (ddx > 0 ? 90 : 270); }
+        } else if (t.k === 'sofa') {
+          /* 소파는 가장 가까운 소파 테이블을 바라보게 (등받이가 바깥쪽) */
+          let best = null, bd = 1e9; tables.forEach(o => { const d = Math.hypot(o.x + o.w / 2 - cx, o.y + o.h / 2 - cy); if (d < bd) { bd = d; best = o; } });
+          if (best && bd < 3000) { const ddx = best.x + best.w / 2 - cx, ddy = best.y + best.h / 2 - cy; rot = Math.abs(ddy) >= Math.abs(ddx) ? (ddy > 0 ? 0 : 180) : (ddx > 0 ? 270 : 90); }
+          else if (t.h > t.w) rot = 90;
         } else if (t.h > t.w) rot = 90;
         if (t.k === 'desk' || t.k === 'ceodesk') { const ch = S.items.find(c => /chair/.test(c.k) && Math.abs(c.x + c.w / 2 - cx) < t.w / 2 + 200 && Math.abs(c.y + c.h / 2 - cy) < t.h / 2 + 900); if (ch && ch.y + ch.h / 2 < cy && t.w >= t.h) rot = 180; }
         const sw = rot % 180 !== 0;
@@ -1255,7 +1260,7 @@ createApp({
       });
       const P3 = { v: 1, name: S.addr ? S.addr.slice(0, 40) : '내 사무실', walls, openings, rooms: [{ id: id(), name: '사무실', pts, floor: 'carpet', walls: ids }], items, wallColor: 'white', bg: null, addr: S.addr || '' };
       const code = 'j' + btoa(unescape(encodeURIComponent(JSON.stringify(P3)))).replace(/\+/g, '-').replace(/\//g, '_').replace(/=+$/, '');
-      const url = new URL('../3d/?v=94', location.href).href + '#d=' + code;
+      const url = new URL('../3d/?v=95', location.href).href + '#d=' + code;
       ui.v3d = url; S.sel = -1; /* 새 창 대신 같은 화면 위에 3D를 열기 */
     }
     function open3DTab() { const u = ui.v3d; if (u) window.open(u, '_blank'); }
