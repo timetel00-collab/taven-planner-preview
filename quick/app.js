@@ -1280,16 +1280,17 @@ createApp({
         const it3 = { id: id(), model: m[0], name: t.n.replace(/\s*Ø?\d{3,4}(×\d{3,4})?$/, ''), x: cx, y: cy, w: sw ? t.h : t.w, d: sw ? t.w : t.h, h: m[1], rot, color: m[2], elev: t.k === 'hwall' ? 720 : 0 };
         /* 고른 TAVEN 제품 느낌으로 모형 바꾸기 (색·다리 모양·재질) */
         const lk = lookOf(t);
+        { const pk = pickOf(t); if (pk) { it3.pn = pk.name; it3.pno = pk.no; it3.pimg = pk.img || ''; } }
         if (it3.model === 'coffee') { it3.st = 'glass'; it3.fc = '#b8b8b8'; }
         if (it3.model === 'partition') it3.fc = '#8a877f';
-        if (lk) { it3.color = lk[0]; it3.fc = lk[1]; if (lk[2]) it3.st = lk[2]; it3.pn = pickOf(t).name; it3.name = pickOf(t).name.replace(/\s*[-·]\s*$/, '');
+        if (lk) { it3.color = lk[0]; it3.fc = lk[1]; if (lk[2]) it3.st = lk[2]; it3.pn = pickOf(t).name; it3.pno = pickOf(t).no; it3.pimg = pickOf(t).img || ''; it3.name = pickOf(t).name.replace(/\s*[-·]\s*$/, '');
           if (t.k === 'chair' && lk[2] === 'exec') it3.model = 'execchair';
           if (t.k === 'cabinet' && /open|frame/.test(lk[2] || '')) it3.model = 'bookcase'; }
         items.push(it3);
       });
       const P3 = { v: 1, name: S.addr ? S.addr.slice(0, 40) : '내 사무실', walls, openings, rooms: [{ id: id(), name: '사무실', pts, floor: 'carpet', walls: ids }], items, wallColor: 'white', bg: null, addr: S.addr || '' };
       const code = 'j' + btoa(unescape(encodeURIComponent(JSON.stringify(P3)))).replace(/\+/g, '-').replace(/\//g, '_').replace(/=+$/, '');
-      const url = new URL('../3d/?v=106', location.href).href + '#d=' + code;
+      const url = new URL('../3d/?v=107', location.href).href + '#d=' + code;
       ui.v3d = url; S.sel = -1; /* 새 창 대신 같은 화면 위에 3D를 열기 */
     }
     function open3DTab() { const u = ui.v3d; if (u) window.open(u, '_blank'); }
