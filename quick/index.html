@@ -20,7 +20,7 @@
 <meta name="twitter:card" content="summary_large_image">
 <link rel="preconnect" href="https://cdn.jsdelivr.net">
 <link rel="stylesheet" href="https://cdn.jsdelivr.net/gh/orioncactus/pretendard@v1.3.9/dist/web/variable/pretendardvariable.min.css">
-<link rel="stylesheet" href="style.css?v=80">
+<link rel="stylesheet" href="style.css?v=83">
 <script src="https://cdn.jsdelivr.net/npm/vue@3.4.38/dist/vue.global.prod.js"></script>
 </head>
 <body>
@@ -184,6 +184,7 @@
           <button class="tb wallbtn" :class="{on:S.mode==='wallV'}" @click="setMode(S.mode==='wallV'?'select':'wallV')" title="세로 벽 (V)"><svg viewBox="0 0 16 16" width="15" height="15"><rect x="6.5" y="1" width="3" height="14" fill="currentColor"/></svg><span>세로 벽</span></button>
           <button class="tb doorbtn" :class="{on:S.mode==='door'}" @click="setMode(S.mode==='door'?'select':'door')" title="문 추가 (D)"><svg viewBox="0 0 16 16" width="15" height="15"><path d="M3 14V3h7v11M3 14h10M10 3a7 7 0 0 1 0 0" fill="none" stroke="currentColor" stroke-width="1.6"/><circle cx="8" cy="8.6" r=".9" fill="currentColor"/></svg><span>문 추가</span></button><button class="tb" :class="{on:S.mode==='col'}" @click="setMode(S.mode==='col'?'select':'col')" title="기둥·막힌 곳"><svg viewBox="0 0 16 16" width="15" height="15"><rect x="4" y="4" width="8" height="8" fill="currentColor"/></svg><span>기둥</span></button></template>
           <button v-if="ui.step>1" class="tb mag" :class="{on:ui.mag}" @click="toggleMag" title="자석 배치 (M)">⌖<span>자석 {{ ui.mag ? 'ON' : 'OFF' }}</span></button>
+          <button v-if="ui.step>1" class="tb resetbtn" @click="clearFurn" :title="ui.step===3 ? '놓은 파티션을 모두 지워요 (벽·문은 그대로)' : '놓은 가구를 모두 지워요 (벽·문은 그대로)'">⟲<span>{{ ui.step===3 ? '파티션 초기화' : '가구 초기화' }}</span></button>
           <i></i>
           <button class="tb" @click="undo" title="되돌리기 (Ctrl+Z)">↶</button>
           <button class="tb" @click="redo" title="다시 (Ctrl+Y)">↷</button>
@@ -566,7 +567,7 @@
   </div>
 </div>
 </script>
-<script src="app.js?v=80"></script>
+<script src="app.js?v=83"></script>
 <script src="easy.js?v=82" data-page="quick"></script>
 </body>
 </html>

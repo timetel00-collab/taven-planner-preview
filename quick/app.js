@@ -563,6 +563,7 @@ createApp({
     const palSize = p => isP({ k: p[0] }) ? '가로 ' + p[1] : p[0] === 'set' ? '약 ' + (p[1] / 1000).toFixed(1) + '×' + (p[2] / 1000).toFixed(1) + 'm' : p[0] === 'round' ? 'Ø' + p[1] : p[1] + '×' + p[2];
 
     /* --- 조작 --- */
+    function clearFurn() { const part = ui.step === 3, keep = o => isStr(o) || (part && !(o.k === 'wall' || o.k === 'hwall')); if (!S.items.some(o => !keep(o))) return toast(part ? '지울 파티션이 없어요' : '지울 가구가 없어요'); if (S.placing) cancelPlace(); snapH(); S.items = S.items.filter(keep); S.sel = -1; S.warn = []; S.dirty = true; toast((part ? '파티션을' : '가구를') + ' 모두 지웠어요 · 잘못 눌렀으면 ↶ 되돌리기'); }
     function undo() { if (!HIST.length) return toast('되돌릴 게 없어요'); FUT.push(JSON.stringify(S.items)); S.items = JSON.parse(HIST.pop()); S.sel = -1; S.dirty = true; }
     function redo() { if (!FUT.length) return; HIST.push(JSON.stringify(S.items)); S.items = JSON.parse(FUT.pop()); S.sel = -1; S.dirty = true; }
 
@@ -1347,7 +1348,7 @@ createApp({
     function freshStart() { ui.restored = false; try { localStorage.removeItem('taven_plan'); } catch (e) { } S.addr = ''; S.items = []; S.W = 0; ui.step = 1; ui.done = [false, false, false]; ui.fin = false; ui.fitKey = null; ui.left = 'space'; if (ui.cat === PCAT) ui.cat = 0; update(true); toast('새 배치로 시작해요'); }
     onBeforeUnmount(() => { document.removeEventListener('keydown', onKey); document.removeEventListener('pointermove', onDocMove); });
 
-    return { nl, nlStart, nlVoice, goEasy, blankPy, blankSearch,
+    return { nl, nlStart, nlVoice, goEasy, clearFurn, blankPy, blankSearch,
       rep,
       mp, openMap, mapSearch, mapGo, mapUse, quickStart, LIB, libList, libPy, libThumb, thumbFill, loadLib, useRec,
       planQuery, calClick, calLen, calPlain, calApply, detectPlan, bgRect, doorPosV, doorNum, isBlk, isStr,

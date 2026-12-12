@@ -440,3 +440,5 @@ body.dropping::after{content:'여기에 놓으면 도면 사진으로 올려요'
 .dhelp{padding:10px 12px;border-top:1px solid #eee6da;background:#fbf8f3}.dhelp b{display:block;color:#8a6a3a;margin-bottom:3px}.dhelp span{display:block;font-size:13px;color:#5f584e;margin-bottom:8px}
 .dhb{display:flex;flex-wrap:wrap;gap:6px}.dhb button,.dhb label{position:relative;font:inherit;font-size:13.5px;padding:8px 11px;border-radius:9px;border:1px solid #d9cfc0;background:#fff;cursor:pointer;color:#26241f}.dhb label input{position:absolute;inset:0;opacity:0;cursor:pointer}
 @media(max-width:760px){.blankcard{justify-content:flex-start;padding:12px;gap:10px}.blankcard .bcg{grid-template-columns:1fr}.blankcard .bct b{font-size:17px}.blankcard p{margin-left:0}}
+
+.tools .resetbtn{color:#a0472c}.tools .resetbtn:hover{background:#fbeee8}
