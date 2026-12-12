@@ -930,12 +930,16 @@ function wTarget(it,dx,dz){const cx=T.cam.position.x,cz=T.cam.position.z,ix=it.x
   if(/chair|stool/.test(it.model)){let tb=null,td=9;P.items.forEach(o=>{if(!TABLES3.includes(o.model))return;const d=Math.hypot(o.x/1000-ix,o.y/1000-iz);if(d<td){td=d;tb=o;}});
     if(tb&&td<2.2){const a=aabb(tb),ax=a.x/1000,az=a.y/1000,bx=(a.x+a.w)/1000,bz=(a.y+a.h)/1000,ca=aabb(it),hw=ca.w/2000,hd=ca.h/2000;
       const ox=ix<ax?ax-ix:ix>bx?ix-bx:0,oz=iz<az?az-iz:iz>bz?iz-bz:0;
-      if(oz>=ox){const dir=iz<az?1:-1,edge=iz<az?az:bz;tz=edge-dir*(hd-0.18);}else{const dir=ix<ax?1:-1,edge=ix<ax?ax:bx;tx=edge-dir*(hw-0.18);}
-      if(Math.hypot(tx-ix,tz-iz)>0.02)how='in';}}
+      /* 실제처럼: 등받이(책상 높이보다 위쪽)가 책상 모서리에 닿는 데까지만 넣기 */
+      const o=T.root.children.find(c=>c.userData.id===it.id),bb=new THREE.Box3(),tmp=new THREE.Box3();let got=false;
+      if(o){o.updateMatrixWorld(true);o.traverse(m=>{if(!m.isMesh)return;tmp.setFromObject(m);if(tmp.max.y>0.8){const c=tmp.clone();c.min.y=Math.max(c.min.y,0.8);if(c.min.y<c.max.y){bb.union(c);got=true;}}});}
+      if(oz>=ox){const dir=iz<az?1:-1,edge=iz<az?az:bz;if(got){const off=(dir>0?bb.max.z:bb.min.z)-o.position.z;tz=edge-off-dir*0.01;}else tz=edge-dir*(hd-0.05);if(dir*(tz-iz)<0)tz=iz;}
+      else{const dir=ix<ax?1:-1,edge=ix<ax?ax:bx;if(got){const off=(dir>0?bb.max.x:bb.min.x)-o.position.x;tx=edge-off-dir*0.01;}else tx=edge-dir*(hw-0.05);if(dir*(tx-ix)<0)tx=ix;}
+      how=Math.hypot(tx-ix,tz-iz)>0.02?'in':'tucked';}}
   if(!how){const sx=-dz,sz=dx,side=((ix-cx)*sx+(iz-cz)*sz)>=0?1:-1;tx=ix+sx*side*0.65;tz=iz+sz*side*0.65;how='side';}
   const xs=P.walls.flatMap(w=>[w.x1,w.x2]),zs=P.walls.flatMap(w=>[w.y1,w.y2]);if(xs.length){const m=0.3;tx=Math.max(Math.min(...xs)/1000+m,Math.min(Math.max(...xs)/1000-m,tx));tz=Math.max(Math.min(...zs)/1000+m,Math.min(Math.max(...zs)/1000-m,tz));}
   return [tx,tz,how];}
-function wMoveItem(it,dx,dz){const [tx,tz,how]=wTarget(it,dx,dz),o=T.root.children.find(c=>c.userData.id===it.id);snap();
+function wMoveItem(it,dx,dz){const [tx,tz,how]=wTarget(it,dx,dz),o=T.root.children.find(c=>c.userData.id===it.id);if(how==='tucked'){it._mv=performance.now();return;}snap();
   if(o){T.anims=(T.anims||[]).filter(a=>a.o!==o);T.anims.push({o,fx:o.position.x,fz:o.position.z,tx:Math.round(tx*100)/100,tz:Math.round(tz*100)/100,t:0});}
   it.x=Math.round(tx*100)*10;it.y=Math.round(tz*100)*10;it._mv=performance.now();T.navG=null;T.focus=undefined;render2D();autosave();
   if(performance.now()-(T.mvT||0)>8000){T.mvT=performance.now();toast(how==='in'?'지나가는 길의 의자를 책상 안으로 넣었어요':'지나가는 길의 '+(it.name||'가구')+'를 옆으로 비켜 놓았어요');}}
