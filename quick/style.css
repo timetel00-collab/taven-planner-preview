@@ -482,3 +482,6 @@ header.top form.search.nobar>:not(.drop){display:none!important}
 .aislebox .aisleok{color:#2f7a3d;font-weight:700;font-size:14px;text-align:center;margin:4px 0 8px}
 .aislebox .aislebad{color:#b4543a;font-size:13px;text-align:center;margin:4px 0 8px}
 .aislebox .aislefit{display:block;margin:0 auto 10px;border:0;background:none;color:#8a6f4e;text-decoration:underline;font-size:13px;cursor:pointer}
+
+/* 휴대폰 꾹 누르기: 글자 선택·확대 메뉴가 뜨지 않게 */
+svg.plan,.mback,.pmenu{-webkit-touch-callout:none;-webkit-user-select:none;user-select:none}

@@ -1335,9 +1335,10 @@ createApp({
     /* 길게 누르기 메뉴: 복사·회전·삭제 (책상·테이블은 의자까지 함께) */
     function openMenu(i, x, y) {
       S.sel = i; const t = S.items[i], kids = t.g ? groupOf(i) : kidsOf(i);
-      ui.menu = { i, kids, grp: !!t.g, name: t.g ? '세트' : isW(t) ? (t.k === 'iwall' ? '벽' : t.k === 'hwall' ? '반커버 파티션' : '풀커버 파티션') : t.n.replace(/\s*Ø?\d{3,4}(×\d{3,4})?$/, ''), x: Math.min(Math.max(x, 110), window.innerWidth - 110), y: Math.max(y - 20, 90) };
+      ui.menu = { i, kids, grp: !!t.g, name: t.g ? '세트' : isW(t) ? (t.k === 'iwall' ? '벽' : t.k === 'hwall' ? '반커버 파티션' : '풀커버 파티션') : t.n.replace(/\s*Ø?\d{3,4}(×\d{3,4})?$/, ''), x: Math.min(Math.max(x, 110), window.innerWidth - 110), y: Math.max(y - 20, 90), t: Date.now() };
     }
-    const closeMenu = () => { ui.menu = null; };
+    /* 꾹 누른 손을 떼거나 휴대폰이 보내는 길게 누르기 신호(contextmenu)로 바로 닫히지 않게, 열린 뒤 0.8초는 바깥 터치로 안 닫음 */
+    const closeMenu = e => { if (e && e.type && ui.menu && Date.now() - (ui.menu.t || 0) < 800) { e.preventDefault && e.preventDefault(); return; } ui.menu = null; };
     function menuCopy(withKids) {
       const m = ui.menu; if (!m) return; if (m.grp && withKids) { S.sel = m.i; closeMenu(); dupSel(); return; } if (S.items[m.i].k === 'door') { S.sel = m.i; closeMenu(); dupSel(); toast('문을 복사했어요'); return; } const idx = [m.i, ...(withKids ? m.kids : [])], its = idx.map(j => S.items[j]);
       const bx = Math.min(...its.map(t => t.x)), by = Math.min(...its.map(t => t.y)), bw = Math.max(...its.map(t => t.x + t.w)) - bx, bh = Math.max(...its.map(t => t.y + t.h)) - by;
