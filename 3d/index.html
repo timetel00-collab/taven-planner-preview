@@ -255,6 +255,8 @@ const PAL=(()=>{const DK=[['화이트','#ebeae6'],['아이보리','#e6e3d6'],['�
  partition:[['라이트그레이','#d6d6d2'],['화이트','#eeeeee'],['마블','#e4e2df'],['오크','#c99a5a'],['네이비','#2f4a6e'],['다크그레이','#4a4b4d'],['블루 유리','#bcd9ea','glass']],
  _:[['화이트','#efefed'],['메이플','#d6a96a'],['월넛','#8b5e3c'],['그레이','#9a9895'],['네이비','#3c4f72'],['블랙','#2e2e2e']]};})();
 const palOf=it=>PAL[it.model]||PAL._;
+/* 새로 넣는 가구도 TAVEN 판매 색상 중 가장 비슷한 색으로 */
+function tavenCol(model,k){const L=(PAL[model]||PAL._).filter(p=>!p[2]);if(!L.length)return k;const h=/^#/.test(k||'')?k:(COLORS[k]||COLORS.gray)[1];const rgb=x=>{const n=parseInt(x.slice(1),16);return[(n>>16)&255,(n>>8)&255,n&255];};const a=rgb(h);let b=L[0][1],bd=1e9;L.forEach(p=>{const q=rgb(p[1]),dd=(a[0]-q[0])**2+(a[1]-q[1])**2+(a[2]-q[2])**2;if(dd<bd){bd=dd;b=p[1];}});return b;}
 const col=k=>/^#[0-9a-f]{6}$/i.test(k||'')?k:(COLORS[k]||COLORS.gray)[1];
 const FLOORS={carpet:['타일카펫 그레이','#8f9193',500,500],carpetC:['타일카펫 차콜','#55575a',500,500],oak:['데코타일 오크','#dcc6a2',1260,1260],walnut:['데코타일 월넛','#87674b',1260,1260],tile:['포세린 타일 화이트','#e3e0db',600,600],tileG:['포세린 타일 그레이 (600×1200)','#bdbab5',1200,1200],marble:['대리석 타일','#eceae6',800,800],terrazzo:['테라조','#e4dfd6',1000,1000],herring:['헤링본 오크','#d6bf98',720,720],carpetM:['타일카펫 방향교차','#7f8286',1000,1000],concrete:['폴리싱 콘크리트','#b3b0aa',2400,2400],epoxy:['에폭시','#b9bdc0',2000,2000]};
 const WALLC={white:['화이트','#f1eee8'],warm:['웜그레이','#d8d3cb'],beige:['베이지','#e4d7c2'],sage:['세이지','#b9c4b2'],navy:['네이비','#45516b']};
@@ -476,7 +478,7 @@ function loadBg(file){const r=new FileReader();r.onload=()=>{const img=new Image
 /* ---------- 아이템 조작 ---------- */
 function addFromLib(ci,ii,at){const d=LIB[ci][1][ii];snap();
   let x,y;if(at){[x,y]=at;}else{const f=findFree(d[2],d[3],d[6]>0);if(f)[x,y]=f;else{x=vb.x+vb.w/2;y=vb.y+vbH()/2;const R=P.rooms[0];if(R&&view!=='2d'){const b=bbox(R.pts);x=b.x+b.w/2;y=b.y+b.h/2;}}}
-  const it={id:uid(),model:d[0],name:d[1],w:d[2],d:d[3],h:d[4],color:d[5],elev:d[6]||0,x:Math.round(x/10)*10,y:Math.round(y/10)*10,rot:0};
+  const it={id:uid(),model:d[0],name:d[1],w:d[2],d:d[3],h:d[4],color:tavenCol(d[0],d[5]),elev:d[6]||0,x:Math.round(x/10)*10,y:Math.round(y/10)*10,rot:0};
   P.items.push(it);sel={k:'item',id:it.id};changed();closeLeft();toast('놓았어요. 끌어서 옮겨보세요');}
 function findFree(w,d,onTop){if(onTop)return null;const rooms=[...P.rooms].sort((a,b)=>polyArea(b.pts)-polyArea(a.pts));const cx=vb.x+vb.w/2,cy=vb.y+vbH()/2;
   const inR=rooms.find(r=>{const b=bbox(r.pts);return cx>b.x&&cx<b.x+b.w&&cy>b.y&&cy<b.y+b.h;});const order=inR?[inR,...rooms.filter(r=>r!==inR)]:rooms;
