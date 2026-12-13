@@ -485,3 +485,19 @@ header.top form.search.nobar>:not(.drop){display:none!important}
 
 /* 휴대폰 꾹 누르기: 글자 선택·확대 메뉴가 뜨지 않게 */
 svg.plan,.mback,.pmenu{-webkit-touch-callout:none;-webkit-user-select:none;user-select:none}
+
+/* ===== 휴대폰 화면 정리: 겹치고 잘리는 것 없애기 ===== */
+@media (max-width:760px){
+ body:has(.canvas.blank) .tools, body:has(.canvas.blank) .stepbox, body:has(.canvas.blank) .mbar{display:none!important}
+ .tools{flex-wrap:nowrap!important;overflow-x:auto;scrollbar-width:none;gap:4px!important}
+ .tools::-webkit-scrollbar{display:none}
+ .tools>.tb:first-child{display:none!important}
+ .tools .tb{flex:0 0 auto;white-space:nowrap}
+ .mbar{gap:6px!important}
+ .mbar .ezgo{display:none!important}
+ .mbar .btn{flex:1 1 0!important;min-width:0!important;padding-left:6px!important;padding-right:6px!important;white-space:nowrap}
+ .go3d{display:none!important}
+ .stepbox .sx span{font-size:12.5px;line-height:1.5}
+ #ezbar{transform:scale(.8);transform-origin:bottom left;opacity:.94}
+ .aislebar{transform:scale(.9);transform-origin:top left}
+}

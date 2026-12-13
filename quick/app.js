@@ -286,7 +286,7 @@ createApp({
       if (from === 1 && n >= 2) {
         const hasF = S.items.some(o => !isStr(o)); if (!ui.picks || !Object.keys(ui.picks).length) { const p = {}; UNITS.forEach(u => p[u[0]] = 0); ui.picks = p; }
         if (hasF && pickTotal.value && ui.custom && ui.fitKey !== structKey() && confirm('벽이 바뀌었어요. 고른 가구로 다시 배치할까요?')) relayout();
-        if (!hasF) setTimeout(() => toast('빠른 시작을 고르거나, 가구 수를 정하고 배치 버튼을 눌러주세요'), 30);
+        /* 빈 도면 안내는 도면 가운데 안내 카드가 대신함 (토스트 겹침 방지) */
         ui.ppl = Math.max(1, Math.min(120, +f.people || 8));
       }
       ui.left = n === 1 ? 'space' : n === 2 ? 'auto' : ui.left;
