@@ -512,3 +512,5 @@ svg.plan{touch-action:none}
  .modal .sheet::before,.tappick::before{content:"";display:block;width:40px;height:5px;border-radius:3px;background:#d8cfc2;margin:-2px auto 10px}
  .toast{max-width:calc(100vw - 24px);display:flex;align-items:center;justify-content:center;gap:4px;text-align:center}
 }
+.toast .tundo{white-space:nowrap;flex:none}
+@media (max-width:760px){.toast{width:max-content;word-break:keep-all}}
