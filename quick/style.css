@@ -501,3 +501,14 @@ svg.plan,.mback,.pmenu{-webkit-touch-callout:none;-webkit-user-select:none;user-
  #ezbar{transform:scale(.8);transform-origin:bottom left;opacity:.94}
  .aislebar{transform:scale(.9);transform-origin:top left}
 }
+
+/* ===== 휴대폰 앱처럼 쓰기 ===== */
+.toast .tundo{pointer-events:auto;margin-left:12px;border:0;background:none;color:#f3d9a8;font-weight:800;font-size:13.5px;padding:4px 2px;cursor:pointer}
+.toast.on:has(.tundo){pointer-events:auto}
+svg.plan{touch-action:none}
+.canvas{overscroll-behavior:contain}
+@media (max-width:760px){
+ input,select,textarea{font-size:16px!important} /* 아이폰: 입력칸 누를 때 화면이 확대되지 않게 */
+ .modal .sheet::before,.tappick::before{content:"";display:block;width:40px;height:5px;border-radius:3px;background:#d8cfc2;margin:-2px auto 10px}
+ .toast{max-width:calc(100vw - 24px);display:flex;align-items:center;justify-content:center;gap:4px;text-align:center}
+}

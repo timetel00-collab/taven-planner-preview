@@ -211,7 +211,7 @@ createApp({
     const svg = ref(null);
     const HIST = [], FUT = [];
     let toastT = null;
-    const toast = t => { ui.toast = t; ui.toastOn = true; clearTimeout(toastT); toastT = setTimeout(() => ui.toastOn = false, 2200); };
+    const toast = t => { ui.toast = t; ui.toastOn = true; clearTimeout(toastT); toastT = setTimeout(() => ui.toastOn = false, /되돌리기|↶/.test(t) ? 4500 : 2200); };
 
     /* --- 배치 생성 --- */
     const opts = () => ({ area: +f.area || 0, ratio: +f.ratio, manual: f.manual, mW: +f.mW || 0, mD: +f.mD || 0, people: Math.min(200, Math.max(1, +f.people || 1)), dw: +f.deskW, dd: +f.deskD, cs: +f.chairS, aisle: Math.max(0, Math.round((+f.aisle || 0) * 1000)), meet: +f.meet, ceo: f.ceo, storage: f.storage });
@@ -910,10 +910,37 @@ createApp({
     const TAPQ = { 2: [['자주 쓰는 세트', [[0, 0], [0, 2], [0, 3], [0, 5], [0, 6]]], ['책상', [[1, 2], [1, 3], [1, 5], [1, 7]]], ['의자', [[2, 0], [2, 2]]], ['테이블', [[3, 2], [3, 5]]], ['수납', [[4, 1], [4, 3]]], ['소파', [[5, 0], [5, 2], [5, 3]]]], 3: [['풀커버 · 바닥부터 막기', [[6, 1], [6, 3], [6, 4], [6, 5]]], ['반커버 · 책상 위에 올리기', [[6, 10], [6, 11], [6, 12]]]] };
     const tapList = computed(() => (TAPQ[ui.step] || []).map(([h, arr]) => ({ h, items: arr.filter(([c, i]) => CAT[c] && CAT[c][1][i]).map(([c, i]) => { const q = CAT[c][1][i]; return { ci: c, pi: i, w: q[1], d: q[2], n: q[3] || ({ desk: '책상', mtable: '회의 테이블' }[q[0]] || q[0]), s: (q[1] / 1000).toFixed(1) + '×' + (q[2] / 1000).toFixed(1) + 'm' }; }) })));
     const tapFits = o => { const t = ui.tapPick; return !t || (o.w <= S.W && o.d <= S.D); };
+
+    /* ===== 휴대폰 앱처럼: 뒤로가기(안드로이드 뒤로 버튼·아이폰 밀어서 뒤로)로 열린 창부터 닫기 ===== */
+    const LAYERS = [
+      [() => ui.menu, () => { ui.menu = null; }],
+      [() => ui.tapPick, () => { ui.tapPick = null; }],
+      [() => ui.aisle, () => { ui.aisle = null; }],
+      [() => ui.prod, () => { ui.prod = null; }],
+      [() => ui.lead, () => { ui.lead = false; }],
+      [() => ui.map, () => { ui.map = false; }],
+      [() => ui.libOpen, () => { ui.libOpen = false; }],
+      [() => ui.cal, () => { ui.cal = null; }],
+      [() => S.placing, () => cancelPlace()],
+      [() => ui.v3d, () => { ui.v3d = null; }],
+    ];
+    let backDepth = 0, popping = false, skipPop = 0;
+    watch(() => LAYERS.filter(l => !!l[0]()).length, n => {
+      if (popping) { backDepth = n; return; }
+      if (n > backDepth) { for (let k = backDepth; k < n; k++) history.pushState({ tvb: k + 1 }, ''); backDepth = n; }
+      else if (n < backDepth) { const d = backDepth - n; backDepth = n; skipPop++; history.go(-d); }
+    });
+    window.addEventListener('popstate', () => { if (skipPop > 0) { skipPop--; return; } const top = LAYERS.find(l => !!l[0]()); if (!top) return; popping = true; top[1](); nextTick(() => { popping = false; }); });
+    /* 아래에서 올라온 창은 위쪽 손잡이를 아래로 쓸어내리면 닫기 */
+    (() => { let sw = null;
+      document.addEventListener('touchstart', e => { if (window.innerWidth > 760) return; const sh = e.target.closest('.modal .sheet, .tappick'); if (!sh) return; const t = e.touches[0], r = sh.getBoundingClientRect(); if (t.clientY - r.top > 64 || e.target.closest('input,select,textarea,button')) return; sw = { sh, y0: t.clientY, dy: 0 }; sh.style.transition = 'none'; }, { passive: true });
+      document.addEventListener('touchmove', e => { if (!sw) return; sw.dy = Math.max(0, e.touches[0].clientY - sw.y0); sw.sh.style.transform = 'translateY(' + sw.dy + 'px)'; }, { passive: true });
+      document.addEventListener('touchend', () => { if (!sw) return; const { sh, dy } = sw; sw = null; sh.style.transition = 'transform .2s'; sh.style.transform = ''; if (dy > 90) history.back(); }, { passive: true });
+    })();
     const tapStyle = computed(() => { const t = ui.tapPick; if (!t) return {}; const W0 = window.innerWidth, H0 = window.innerHeight, L = t.x + 28 + 340 < W0 - 8 ? t.x + 28 : Math.max(8, t.x - 28 - 340); return { left: L + 'px', top: Math.max(8, Math.min(t.y - 170, H0 - 470)) + 'px' }; });
     function tapPlace(ci, pi) { const t = ui.tapPick; ui.tapPick = null; ui.tapHov = null; if (!t) return; startItem(CAT[ci][1][pi], ci + '-' + pi); const g = S.ghost; if (!g) return; g.x = sn(Math.min(Math.max(0, t.p.x - g.w / 2), Math.max(0, S.W - g.w))); g.y = sn(Math.min(Math.max(0, t.p.y - g.h / 2), Math.max(0, S.D - g.h))); try { magnet(g, -1); } catch (er) { } placeGhost(false); setTimeout(() => toast('놓았어요 · 끌어서 옮기고, 회전으로 방향을 바꿔요 · 잘못 놓았으면 ↶'), 60); }
     function wheel(e) { const p = pt(e); zoomBy(e.deltaY > 0 ? 1.15 : 0.87, p.x, p.y); }
-    function dbl(e) { if (S.mode === 'select' && !e.target.closest('g[data-i]')) fitView(); }
+    function dbl(e) { if (S.mode === 'select' && !e.target.closest('g[data-i]')) { if (ui.coarse) { const p = pt(e); zoomBy(0.55, p.x, p.y); } else fitView(); } }
     function ctx(e) { e.preventDefault(); if (S.placing) { cancelPlace(); return; } const g = e.target.closest('g[data-i]'); if (g && S.mode === 'select') { clearTimeout(lpT); drag = null; openMenu(+g.dataset.i, e.clientX, e.clientY); } }
     const onDocMove = e => { ui.badge.x = e.clientX + 16; ui.badge.y = e.clientY + 18; };
     function onKey(e) {
